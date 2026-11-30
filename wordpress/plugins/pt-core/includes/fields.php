@@ -354,7 +354,7 @@ add_action('carbon_fields_register_fields', function () {
             Field::make('text', 'pt_road_factor', 'Коэффициент дороги для оценки по координатам')
                 ->set_default_value((string) $calc_defaults['road_factor'])
                 ->set_attribute('type', 'number')
-                ->set_attribute('step', '0.01'),
+                ->set_attribute('step', '1'),
             Field::make('text', 'pt_km_round', 'Округление км')
                 ->set_default_value((string) $calc_defaults['km_round'])
                 ->set_attribute('type', 'number'),
@@ -378,7 +378,7 @@ add_action('carbon_fields_register_fields', function () {
             Field::make('text', 'pt_round_trip_factor', 'Коэффициент туда-обратно')
                 ->set_default_value((string) $calc_defaults['round_trip_factor'])
                 ->set_attribute('type', 'number')
-                ->set_attribute('step', '0.01'),
+                ->set_attribute('step', '1'),
             Field::make('text', 'pt_extra_stop_price', 'Доп. остановка, ₽')
                 ->set_default_value((string) $calc_defaults['extra_stop_price'])
                 ->set_attribute('type', 'number'),
@@ -400,7 +400,7 @@ add_action('carbon_fields_register_fields', function () {
     };
     $route_points_help = 'Переименование точки не меняет её код, поэтому маршрут продолжит работать. Если изменить код (slug) точки, сохранённые маршруты сломаются. «точка не найдена» — сохранённый код без опубликованной точки.';
     $route_help = $route_points_help . ' Км нужны только для маршрутов, которые считаются без карт.';
-    $route_price_help = $route_help . ' Цена за км на маршруте переопределяет ставку тарифа; пустое поле оставляет цену тарифа.';
+    $route_price_help = $route_help . ' Цена за весь маршрут задаёт итог для выбранного тарифа. Если поле пустое, стоимость рассчитывается по километражу.';
 
     // One own-price field per published tariff: the client asked for a price
     // per route and per tariff, so the tariff list drives these fields.
@@ -410,6 +410,11 @@ add_action('carbon_fields_register_fields', function () {
             ->set_attribute('type', 'number')
             ->set_attribute('min', '0')
             ->set_attribute('step', 'any')
+            ->set_width(25);
+        $route_price_fields[] = Field::make('text', 'fixed_' . $key, 'Цена за весь маршрут — ' . $title . ' (₽)')
+            ->set_attribute('type', 'number')
+            ->set_attribute('min', '1')
+            ->set_attribute('step', '1')
             ->set_width(25);
     }
 

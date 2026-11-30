@@ -378,6 +378,7 @@ function pt_create_order(array $input): array|WP_Error
         'base' => $quote['base'],
         'per_km' => $quote['per_km'],
         'tariff_per_km' => $quote['tariff_per_km'] ?? $quote['per_km'],
+        'fixed_price' => $quote['fixed_price'] ?? null,
         'per_km_source' => $quote['per_km_source'] ?? 'tariff',
         'min_price' => $quote['min_price'],
         'formula_price' => $quote['formula_price'],
@@ -495,7 +496,9 @@ function pt_order_notification_rows(WP_Post $order): array
 
     $tariff = (string) get_post_meta($order->ID, 'pt_tariff', true);
     $route_rate = (string) ($quote['per_km_source'] ?? '') === 'route';
-    if ($base !== null && $per_km !== null && $per_km > 0) {
+    if (isset($quote['fixed_price'])) {
+        $tariff .= ' — фиксированная цена ' . pt_order_money((float) $quote['fixed_price']);
+    } elseif ($base !== null && $per_km !== null && $per_km > 0) {
         $tariff .= ' — ' . pt_order_money($base) . ' база + ' . pt_order_money($per_km) . '/км'
             . ($route_rate ? ' (цена маршрута)' : '');
     }

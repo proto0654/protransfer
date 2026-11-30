@@ -92,3 +92,14 @@ test('priceBreakdown accepts a per-route rate without mutating the tariff', () =
   assert.equal(routed.formula, 200 + 50 * 10)
   assert.equal(tariff.perKm, 20)
 })
+
+test('a fixed route total overrides only its tariff and matches the server', () => {
+  const view = instance([{ ...overrides[0], fixedPrices: { test: 18001 } }])
+  const php = phpQuote([{ from_slug: 'a', to_slug: 'b', km: '70', price_test: '35', fixed_price_test: '18001' }])
+  assert.equal(php.total, 18001)
+  assert.equal(view.priceFor(tariff), php.total)
+  assert.equal(view.priceFor(secondTariff), instance().priceFor(secondTariff))
+  view.fromName = 'B'
+  view.toName = 'A'
+  assert.equal(view.priceFor(tariff), 18001)
+})

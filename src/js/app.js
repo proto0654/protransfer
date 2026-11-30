@@ -10,7 +10,6 @@ import {
   isMainlandPoint,
   formatDuration,
   money,
-  roundPrice,
   formatDate,
   plural,
   todayISO,
@@ -39,6 +38,7 @@ export default function app(data) {
   const routesData = data.routes
   const overrides = buildOverrides(routesData.overrides || [])
   const routePrices = buildRoutePrices(routesData.overrides || [])
+  const fixedPrices = buildRoutePrices(routesData.overrides || [], 'fixedPrices')
   const calc = calculatorSettings(data.calc)
   // Пересечение Керченского пролива: станции и объезд задаются в «Маршрутах».
   const crossingSettings = routesData.crossing || {}
@@ -888,7 +888,9 @@ export default function app(data) {
     breakdownFor(tariff) {
       const info = this.routeInfo
       if (!info) return null
-      const options = { roundTrip: this.roundTrip, extraStop: this.extraStop, childSeat: this.childSeat }
+      const fixedPrice = fixedPrices[`${this.fromPoint.id}|${this.toPoint.id}|${tariff?.id}`]
+      const options = { roundTrip: this.roundTrip, extraStop: this.extraStop, childSeat: this.childSeat, fixedPrice }
+      if (fixedPrice !== undefined) return priceBreakdown(tariff, info.km, options, this.calc)
       if (info.mode === 'train' && Array.isArray(info.legs)) {
         const autoLegs = info.legs
           .filter((leg) => leg.type === 'auto' && leg.km > 0)
@@ -929,13 +931,13 @@ export default function app(data) {
 
     get totalLabel() {
       if (!this.routeInfo) return '—'
-      if (this.selectedTariff && this.selectedTariff.onRequest) return 'По запросу'
+      if (this.breakdownFor(this.selectedTariff)?.onRequest) return 'По запросу'
       return this.total ? money(this.total) : '—'
     },
 
     get canBook() {
       if (this.labMode || !this.routeInfo || !this.selectedTariff) return false
-      if (this.selectedTariff.onRequest) return true
+      if (this.breakdownFor(this.selectedTariff)?.onRequest) return true
       return Boolean(this.total) && this.passengers <= this.selectedTariff.seats
     },
 
@@ -952,9 +954,9 @@ export default function app(data) {
           const km = route?.km
           if (!km) return null
           const minutes = route.minutes ?? estimateMinutes(km, this.calc)
-          const perKm = routePrices[`${from.id}|${to.id}|${economy.id}`] ?? economy.perKm
-          const price = roundPrice(Math.max(economy.minPrice, economy.base + perKm * km), this.calc)
-          return { from, to, km, duration: formatDuration(minutes), price: economy.onRequest ? null : price, tariffName: economy.name }
+          const key = `${from.id}|${to.id}|${economy.id}`
+          const price = priceBreakdown(economy, km, { perKm: routePrices[key], fixedPrice: fixedPrices[key] }, this.calc).total
+          return { from, to, km, duration: formatDuration(minutes), price, tariffName: economy.name }
         })
         .filter(Boolean)
     },
@@ -1095,7 +1097,7 @@ export default function app(data) {
     },
 
     buildOrder(tariff) {
-      const isRequest = Boolean(tariff.onRequest)
+      const isRequest = Boolean(this.breakdownFor(tariff)?.onRequest)
       const info = this.routeInfo
       const autoLegs = info?.mode === 'train' && Array.isArray(info.legs)
         ? info.legs.filter((leg) => leg.type === 'auto').map((leg) => ({ from: leg.from, to: leg.to, km: leg.km }))

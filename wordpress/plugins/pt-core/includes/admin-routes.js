@@ -18,7 +18,7 @@
     // (`...[_pt_route_overrides][3][_from_slug]`), so `_?` is required to read
     // the real DOM; the canonical key returned stays unprefixed. The hidden
     // row marker `[value]` never matches the allowed slugs.
-    const match = /^carbon_fields_compact_input\[[^\]]*\]\[[^\]]*\]\[_?(from_slug|to_slug|km|price_[A-Za-z0-9_]+)\]$/.exec(String(name || ''))
+    const match = /^carbon_fields_compact_input\[[^\]]*\]\[[^\]]*\]\[_?(from_slug|to_slug|km|(?:fixed_)?price_[A-Za-z0-9_]+)\]$/.exec(String(name || ''))
     return match ? match[1] : ''
   }
 
@@ -39,13 +39,15 @@
     // Own route prices are the point of this screen, so a saved one is visible
     // in the collapsed header without opening the row.
     const own = (Array.isArray(prices) ? prices : [])
-      .map(({ label, value }) => {
-        const price = String(value ?? '').trim()
-        return price === '' ? '' : String(label ?? '').trim() + ' ' + price
-      })
-      .filter(Boolean)
+      .filter(({ value }) => String(value ?? '').trim() !== '')
+    if (!own.length) return base
 
-    return own.length === 0 ? base : base + ' · свои цены: ' + own.join(', ') + PRICE_UNIT
+    const hasFixed = own.some(({ fixed }) => fixed)
+    const labels = own.map(({ label, value, fixed }) => {
+      const unit = fixed ? ' ₽ за маршрут' : (hasFixed ? PRICE_UNIT : '')
+      return String(label ?? '').trim() + ' ' + String(value).trim() + unit
+    })
+    return base + ' · свои цены: ' + labels.join(', ') + (hasFixed ? '' : PRICE_UNIT)
   }
 
   function selectedLabel(select) {
@@ -87,8 +89,8 @@
     // A field the tariff list no longer describes (tariff unpublished) still
     // shows its saved price instead of disappearing from the header.
     Object.keys(byKey).forEach((key) => {
-      if (seen[key] || key.indexOf('price_') !== 0) return
-      prices.push({ label: key.slice('price_'.length).replace(/_/g, ' '), value: controlValue(byKey[key]) })
+      if (seen[key] || key.search(/^(fixed_)?price_/) !== 0) return
+      prices.push({ label: labels[key.replace(/^fixed_/, '')] || key.replace(/^(fixed_)?price_/, '').replace(/_/g, ' '), fixed: key.startsWith('fixed_'), value: controlValue(byKey[key]) })
     })
     return prices
   }
@@ -108,7 +110,7 @@
 
   function priceControls(row) {
     return Array.from(row.querySelectorAll('select, input'))
-      .filter((control) => fieldSlug(control.name).indexOf('price_') === 0)
+      .filter((control) => fieldSlug(control.name).search(/^(fixed_)?price_/) === 0)
   }
 
   function injectStyles() {
@@ -157,7 +159,7 @@
       toggle.className = TOGGLE_CLASS
       const text = document.createElement('span')
       text.className = 'pt-route-prices-toggle__text'
-      text.innerHTML = '<strong>Свои цены за км</strong> — переопределяют ставку тарифа. Пустое поле — цена из тарифа.'
+      text.innerHTML = '<strong>Цены по тарифам</strong> — укажите итог за маршрут или свою ставку за километр.'
       const button = document.createElement('button')
       button.type = 'button'
       button.className = 'button button-small'

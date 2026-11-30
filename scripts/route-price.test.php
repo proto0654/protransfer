@@ -113,4 +113,19 @@ expect(count($payload) === 2, 'Rows without both points or without any value mus
 expect($payload[0] === ['from' => 'sip-air', 'to' => 'yalta', 'km' => 50.0, 'prices' => ['comfort' => 40.0, 'comfort-pl' => 55.0]], 'The bootstrap row must carry km and prices keyed by tariff slug');
 expect($payload[1] === ['from' => 'sip-air', 'to' => 'sevastopol', 'prices' => ['comfort' => 45.0]], 'A price-only row must not gain a fake distance');
 
+$simferopol = ['id' => 'simferopol', 'lat' => 44.95, 'lon' => 34.10];
+foreach (['krasnodar', 'krasnodar-air'] as $destination) {
+    $krasnodar = ['id' => $destination, 'lat' => 45.03, 'lon' => 38.98];
+    $GLOBALS['theme_options']['pt_route_overrides'] = [[
+        'from_slug' => 'simferopol', 'to_slug' => $destination, 'fixed_price_standard' => '18000',
+    ]];
+    $payload = pt_route_override_payload(['standard', 'comfort']);
+    expect($payload === [['from' => 'simferopol', 'to' => $destination, 'fixedPrices' => ['standard' => 18000.0]]],
+        'A fixed-only route must reach the browser without manual kilometres');
+    $quote = pt_calculate_quote($simferopol, $krasnodar, $standard, ['crossing_mode' => 'bypass', 'distance_km' => 1000]);
+    expect($quote['total'] === 18000, 'Standard to Krasnodar must use the exact fixed price');
+    $quote = pt_calculate_quote($simferopol, $krasnodar, $comfort, ['crossing_mode' => 'bypass', 'distance_km' => 1000]);
+    expect($quote['total'] === 31000, 'Comfort to Krasnodar must continue using kilometres');
+}
+
 echo "Route prices: {$GLOBALS['pt_checks']} checks passed\n";

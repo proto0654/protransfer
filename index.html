@@ -666,8 +666,8 @@
                         <span x-text="seatsLabel(t.seats)"></span> · <span x-text="t.bags + ' баг.'"></span>
                       </span>
                       <span class="mt-2 block text-[14px] font-extrabold leading-none" :class="tariffId === t.id ? 'text-accent' : 'text-ink'">
-                        <span x-show="t.onRequest">По запросу</span>
-                        <span x-show="!t.onRequest" x-text="t.price ? money(t.price) : '—'"></span>
+                        <span x-show="t.onRequest && t.price == null">По запросу</span>
+                        <span x-show="!t.onRequest || t.price != null" x-text="t.price ? money(t.price) : '—'"></span>
                       </span>
                       <span x-show="!t.fits" class="absolute inset-0 grid place-items-center rounded-xl bg-white/75 text-[10px] font-extrabold text-ink/60">
                         мало мест

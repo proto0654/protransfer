@@ -220,9 +220,12 @@ function pt_render_calc_debug_page(): void
         <?php else : ?>
           <table class="widefat striped" style="max-width:48rem"><tbody>
             <?php foreach ([
-                'Источник расстояния' => ['manual' => 'Введено вручную', 'override' => 'Ручной маршрут', 'haversine' => 'Оценка по координатам'][$result['km_source']],
+                'Источник расстояния' => ['manual' => 'Введено вручную', 'override' => 'Ручной маршрут', 'haversine' => 'Оценка по координатам'][$result['km_source']] ?? $result['km_source'],
                 'Расстояние' => $result['km'] . ' км',
                 'Время (оценка)' => $result['minutes'] . ' мин',
+            ] + ($result['fixed_price'] !== null ? [
+                'Цена за весь маршрут' => $result['total_label'],
+            ] : [
                 'База + ставка × км' => $result['formula_price'] . ' ₽',
                 'Ставка за км' => $result['per_km'] . ' ₽ (' . (($result['per_km_source'] ?? 'tariff') === 'route' ? 'цена маршрута' : 'тариф') . ')',
                 'Минимальная цена' => $result['min_price'] . ' ₽',
@@ -230,12 +233,15 @@ function pt_render_calc_debug_page(): void
                 'Туда-обратно' => $result['round_trip'] ? '× ' . $result['round_trip_factor'] : 'Нет',
                 'Остановка' => $result['extra_stop'] ? '+ ' . $result['extra_stop_price'] . ' ₽' : 'Нет',
                 'Детское кресло' => $result['child_seat'] ? '+ ' . $result['child_seat_price'] . ' ₽' : 'Нет',
+            ]) + [
                 'Итого' => $result['total_label'],
             ] as $label => $value) : ?>
               <tr><th scope="row"><?php echo esc_html($label); ?></th><td><?php echo esc_html((string) $value); ?></td></tr>
             <?php endforeach; ?>
           </tbody></table>
+          <?php if ($result['fixed_price'] === null) : ?>
           <p>Итог округляется до <?php echo esc_html((string) $result['settings']['price_round']); ?> ₽.</p>
+          <?php endif; ?>
         <?php endif; ?>
       <?php endif; ?>
       </noscript>

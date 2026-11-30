@@ -28,10 +28,10 @@ export function buildOverrides(list) {
  * Per-route prices from «Маршруты»: «from|to|tariff» => ₽/км, both directions.
  * The bootstrap payload keys prices by tariff slug.
  */
-export function buildRoutePrices(list) {
+export function buildRoutePrices(list, field = 'prices') {
   const map = {}
   for (const item of list) {
-    const prices = item.prices || {}
+    const prices = item[field] || {}
     for (const [tariffId, raw] of Object.entries(prices)) {
       const price = Number(raw)
       if (!Number.isFinite(price) || price <= 0) continue
@@ -85,6 +85,9 @@ export function roundPrice(value, settings = defaults) {
 
 export function priceBreakdown(tariff, km, options, settings = defaults) {
   if (!tariff || !Number.isFinite(km) || km <= 0) return null
+  if (Number.isInteger(options.fixedPrice) && options.fixedPrice > 0) {
+    return { km, fixedPrice: options.fixedPrice, onRequest: false, total: options.fixedPrice }
+  }
   // A route may carry its own ₽/км for this tariff; it replaces the tariff rate
   // while the base, minimum and surcharges stay as configured.
   const override = Number(options.perKm)

@@ -30,14 +30,16 @@
       const rows = [
         ['Источник расстояния', source],
         ['Расстояние и время', `${r.km} км · ${r.minutes} мин (оценка)`],
-        ['Формула тарифа', `${r.base} + ${r.per_km} × ${r.km} = ${r.formula_price} ₽`],
-        ['Ставка за км', `${r.per_km} ₽ (${r.per_km_source === 'route' ? 'цена маршрута' : 'тариф'})`],
-        ['Минимальная цена', `${r.min_price} ₽`],
-        ['После применения минимума', `${r.after_base_or_min} ₽`],
-        ['Туда-обратно', r.round_trip ? `× ${r.round_trip_factor}` : 'Нет'],
-        ['Дополнительная остановка', r.extra_stop ? `+ ${r.extra_stop_price} ₽` : 'Нет'],
-        ['Детское кресло', r.child_seat ? `+ ${r.child_seat_price} ₽` : 'Нет'],
-        ['Округление', `до ${r.settings.price_round} ₽`],
+        ...(r.fixed_price != null ? [['Цена за весь маршрут', r.total_label]] : [
+          ['Формула тарифа', `${r.base} + ${r.per_km} × ${r.km} = ${r.formula_price} ₽`],
+          ['Ставка за км', `${r.per_km} ₽ (${r.per_km_source === 'route' ? 'цена маршрута' : 'тариф'})`],
+          ['Минимальная цена', `${r.min_price} ₽`],
+          ['После применения минимума', `${r.after_base_or_min} ₽`],
+          ['Туда-обратно', r.round_trip ? `× ${r.round_trip_factor}` : 'Нет'],
+          ['Дополнительная остановка', r.extra_stop ? `+ ${r.extra_stop_price} ₽` : 'Нет'],
+          ['Детское кресло', r.child_seat ? `+ ${r.child_seat_price} ₽` : 'Нет'],
+          ['Округление', `до ${r.settings.price_round} ₽`],
+        ]),
         ['Итого', r.total_label],
       ]
       output.replaceChildren()

@@ -56,9 +56,9 @@ function pt_route_overrides_map(): array
  * Field key that holds a route's own price for one tariff. Tariff slugs are
  * normalised because a Carbon child field name must not carry hyphens.
  */
-function pt_route_price_field(string $tariff_slug): string
+function pt_route_price_field(string $tariff_slug, string $prefix = 'price_'): string
 {
-    return 'price_' . preg_replace('/[^a-z0-9]+/', '_', strtolower(trim($tariff_slug)));
+    return $prefix . preg_replace('/[^a-z0-9]+/', '_', strtolower(trim($tariff_slug)));
 }
 
 /**
@@ -68,7 +68,7 @@ function pt_route_price_field(string $tariff_slug): string
  *
  * @return array<string,float>
  */
-function pt_route_price_map(): array
+function pt_route_price_map(string $prefix = 'price_'): array
 {
     $map = [];
     if (!function_exists('carbon_get_theme_option')) {
@@ -87,11 +87,11 @@ function pt_route_price_map(): array
         }
         foreach ($row as $key => $value) {
             $key = (string) $key;
-            if (strpos($key, 'price_') !== 0 || !is_numeric($value)) {
+            if (strpos($key, $prefix) !== 0 || !is_numeric($value)) {
                 continue;
             }
             $price = (float) $value;
-            if (!is_finite($price) || $price <= 0) {
+            if (!is_finite($price) || $price <= 0 || ($prefix === 'fixed_price_' && floor($price) !== $price)) {
                 continue;
             }
             $map["{$from}|{$to}|{$key}"] = $price;
@@ -116,11 +116,12 @@ function pt_route_override_payload(array $tariff_ids = []): array
         return [];
     }
 
-    $price_ids = [];
+    $price_fields = [];
     foreach ($tariff_ids as $tariff_id) {
         $tariff_id = (string) $tariff_id;
         if ($tariff_id !== '') {
-            $price_ids[pt_route_price_field($tariff_id)] = $tariff_id;
+            $price_fields[pt_route_price_field($tariff_id)] = ['prices', $tariff_id];
+            $price_fields[pt_route_price_field($tariff_id, 'fixed_price_')] = ['fixedPrices', $tariff_id];
         }
     }
 
@@ -139,22 +140,19 @@ function pt_route_override_payload(array $tariff_ids = []): array
         if ($km > 0) {
             $entry['km'] = $km;
         }
-        $prices = [];
         foreach ($row as $key => $value) {
             $key = (string) $key;
-            if (!isset($price_ids[$key]) || !is_numeric($value)) {
+            if (!isset($price_fields[$key]) || !is_numeric($value)) {
                 continue;
             }
             $price = (float) $value;
-            if (!is_finite($price) || $price <= 0) {
+            if (!is_finite($price) || $price <= 0 || ($price_fields[$key][0] === 'fixedPrices' && floor($price) !== $price)) {
                 continue;
             }
-            $prices[$price_ids[$key]] = $price;
+            [$group, $tariff_id] = $price_fields[$key];
+            $entry[$group][$tariff_id] = $price;
         }
-        if ($prices) {
-            $entry['prices'] = $prices;
-        }
-        if (isset($entry['km']) || $prices) {
+        if (isset($entry['km']) || isset($entry['prices']) || isset($entry['fixedPrices'])) {
             $rows[] = $entry;
         }
     }
@@ -524,6 +522,10 @@ function pt_calculate_quote(array $from, array $to, array $tariff, array $option
         $source = $leg['km_source'];
     }
 
+    $fixed_key = ($from['id'] ?? '') . '|' . ($to['id'] ?? '') . '|'
+        . pt_route_price_field((string) ($tariff['id'] ?? ''), 'fixed_price_');
+    $fixed_price = pt_route_price_map('fixed_price_')[$fixed_key] ?? null;
+    $on_request = $fixed_price === null && !empty($tariff['on_request']);
     $price = $base_price;
     if ($round_trip) {
         $price *= $settings['round_trip_factor'];
@@ -534,7 +536,7 @@ function pt_calculate_quote(array $from, array $to, array $tariff, array $option
     if ($child_seat) {
         $price += $settings['child_seat_price'];
     }
-    $total = (int) pt_round_step($price, (int) $settings['price_round']);
+    $total = $fixed_price !== null ? (int) $fixed_price : (int) pt_round_step($price, (int) $settings['price_round']);
 
     return [
         'from' => (string) ($from['id'] ?? ''),
@@ -552,7 +554,8 @@ function pt_calculate_quote(array $from, array $to, array $tariff, array $option
         'raw_km' => $raw_km !== null ? round($raw_km, 2) : null,
         'km' => $km,
         'minutes' => $minutes,
-        'on_request' => !empty($tariff['on_request']),
+        'on_request' => $on_request,
+        'fixed_price' => $fixed_price,
         'base' => $base,
         'per_km' => $per_km,
         'tariff_per_km' => $tariff_per_km,
@@ -567,8 +570,8 @@ function pt_calculate_quote(array $from, array $to, array $tariff, array $option
         'extra_stop_price' => $settings['extra_stop_price'],
         'child_seat' => $child_seat,
         'child_seat_price' => $settings['child_seat_price'],
-        'total' => !empty($tariff['on_request']) ? null : $total,
-        'total_label' => !empty($tariff['on_request']) ? 'По запросу' : (number_format($total, 0, '', ' ') . ' ₽'),
+        'total' => $on_request ? null : $total,
+        'total_label' => $on_request ? 'По запросу' : (number_format($total, 0, '', ' ') . ' ₽'),
         'settings' => $settings,
     ];
 }

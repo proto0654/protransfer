@@ -194,6 +194,7 @@ function pt_route_public_lists(array $rows, array $legacy = []): array
 {
     $cards = [];
     $quick = [];
+    $has_flags = false;
     foreach ($rows as $row) {
         if (!is_array($row)) {
             continue;
@@ -203,10 +204,13 @@ function pt_route_public_lists(array $rows, array $legacy = []): array
         if ($from === '' || $to === '' || $from === $to) {
             continue;
         }
-        if (pt_route_flag($row['card'] ?? '')) {
+        $card = pt_route_flag($row['card'] ?? '');
+        $fast = pt_route_flag($row['quick'] ?? '');
+        $has_flags = $has_flags || $card || $fast;
+        if ($card) {
             $cards[] = ['from' => $from, 'to' => $to];
         }
-        if (pt_route_flag($row['quick'] ?? '')) {
+        if ($fast) {
             $quick[] = ['from' => $from, 'to' => $to];
         }
     }
@@ -235,7 +239,9 @@ function pt_route_public_lists(array $rows, array $legacy = []): array
     $popular = $merge($cards, $legacy);
     return [
         'popular' => $popular,
-        'quick' => $quick ? $merge($quick) : $popular,
+        // Once any row uses the new ticks, they define the quick list; before
+        // that, the calculator keeps showing the legacy card list.
+        'quick' => $has_flags ? $merge($quick) : $popular,
     ];
 }
 

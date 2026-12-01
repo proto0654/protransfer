@@ -151,7 +151,10 @@ expect($lists['quick'] === [
     ['from' => 'kerch', 'to' => 'anapa'],
 ], 'Quick picks must follow only the quick flags');
 $fallback = pt_route_public_lists([], [['from' => 'a', 'to' => 'b']]);
-expect($fallback['quick'] === [['from' => 'a', 'to' => 'b']], 'Without quick flags the calculator keeps the card list');
+expect($fallback['quick'] === [['from' => 'a', 'to' => 'b']], 'Before any route ticks the calculator keeps the card list');
+$cards_only = pt_route_public_lists([['from' => 'a', 'to' => 'b', 'card' => true]], [['from' => 'c', 'to' => 'd']]);
+expect($cards_only['quick'] === [], 'A card-only tick must not fill the quick list once ticks are used');
+expect($cards_only['popular'] === [['from' => 'a', 'to' => 'b'], ['from' => 'c', 'to' => 'd']], 'Legacy cards must stay after the ticked ones');
 $no_reverse = pt_route_public_lists([['from' => 'a', 'to' => 'a', 'card' => '1']], []);
 expect($no_reverse['popular'] === [], 'A row with identical points must stay out of the public lists');
 

@@ -89,8 +89,11 @@ test('quick picks and homepage cards use their own route lists', () => {
   const view = app(data)
   assert.equal(view.popularRoutes[0].from.id, 'a')
   assert.equal(view.quickRoutes[0].from.id, 'b')
-  // An empty quick list keeps the old behaviour: the calculator shows the cards.
+  // An explicit empty quick list turns the buttons off.
   view.routes.quick = []
+  assert.equal(view.quickRoutes.length, 0)
+  // Older data without the field keeps showing the cards.
+  delete view.routes.quick
   assert.equal(view.quickRoutes[0].from.id, 'a')
 })
 

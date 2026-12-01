@@ -90,7 +90,7 @@ The separate page still works for extra cards and the card tariff:
 2. Choose «Тариф для цен на карточках» and save. This tariff sets the displayed one-way estimate for both cards and quick-pick buttons. If the tariff is unavailable, the site uses the first available tariff.
 3. Refresh the homepage. Click the card and check that it opens the right pair in the calculator. Both points must be published for the card to appear. A pair that is already ticked in «Маршруты» is not repeated.
 
-When no route row is ticked for quick selection, the calculator keeps showing the card list, so the old page alone still fills both places.
+The ticks become authoritative as soon as any route row uses one. Until then, the calculator keeps showing the card list, so a site that still relies on the old page alone fills both places. Ticking «Карточка на главной» without any «Быстрый выбор» row leaves the calculator quick list empty.
 
 Use the link «Изменить заголовок и текст блока» to open the «Направления» tab in «Настройки сайта». That tab links back to the cards. The card editor requires the administrator's settings permission, as it did on the former routes page.
 

@@ -102,6 +102,18 @@ function pt_route_price_map(string $prefix = 'price_'): array
     return $map;
 }
 
+/** Carbon checkbox value normalised to a real flag. */
+function pt_route_flag($value): bool
+{
+    if (is_bool($value)) {
+        return $value;
+    }
+    if (is_int($value)) {
+        return $value === 1;
+    }
+    return in_array(strtolower(trim((string) $value)), ['1', 'yes', 'on', 'true'], true);
+}
+
 /**
  * Route rows for the public bootstrap: manual kilometres plus own prices keyed
  * by tariff slug. A row is kept when it carries either value, because a fixed
@@ -136,6 +148,14 @@ function pt_route_override_payload(array $tariff_ids = []): array
             continue;
         }
         $entry = ['from' => $from, 'to' => $to];
+        // Quick-pick and homepage-card flags let one route row feed both
+        // public lists without a second editor screen.
+        if (pt_route_flag($row['quick'] ?? '')) {
+            $entry['quick'] = true;
+        }
+        if (pt_route_flag($row['card'] ?? '')) {
+            $entry['card'] = true;
+        }
         $km = (float) ($row['km'] ?? 0);
         if ($km > 0) {
             $entry['km'] = $km;
@@ -152,12 +172,71 @@ function pt_route_override_payload(array $tariff_ids = []): array
             [$group, $tariff_id] = $price_fields[$key];
             $entry[$group][$tariff_id] = $price;
         }
-        if (isset($entry['km']) || isset($entry['prices']) || isset($entry['fixedPrices'])) {
+        if (isset($entry['km']) || isset($entry['prices']) || isset($entry['fixedPrices']) || isset($entry['quick']) || isset($entry['card'])) {
             $rows[] = $entry;
         }
     }
 
     return $rows;
+}
+
+/**
+ * Public route lists built from the «Маршруты» row flags. The legacy
+ * «Популярные направления» page stays supported: flagged cards come first,
+ * then its rows without duplicates. When no row is marked quick, the
+ * calculator keeps showing the card list as before.
+ *
+ * @param array<int,array<string,mixed>> $rows Route payload rows.
+ * @param array<int,array<string,string>> $legacy Card rows from the old page.
+ * @return array{popular: array<int,array{from:string,to:string}>, quick: array<int,array{from:string,to:string}>}
+ */
+function pt_route_public_lists(array $rows, array $legacy = []): array
+{
+    $cards = [];
+    $quick = [];
+    foreach ($rows as $row) {
+        if (!is_array($row)) {
+            continue;
+        }
+        $from = (string) ($row['from'] ?? '');
+        $to = (string) ($row['to'] ?? '');
+        if ($from === '' || $to === '' || $from === $to) {
+            continue;
+        }
+        if (pt_route_flag($row['card'] ?? '')) {
+            $cards[] = ['from' => $from, 'to' => $to];
+        }
+        if (pt_route_flag($row['quick'] ?? '')) {
+            $quick[] = ['from' => $from, 'to' => $to];
+        }
+    }
+
+    $merge = static function (array ...$lists): array {
+        $out = [];
+        $seen = [];
+        foreach ($lists as $list) {
+            foreach ($list as $item) {
+                $from = (string) ($item['from'] ?? '');
+                $to = (string) ($item['to'] ?? '');
+                if ($from === '' || $to === '') {
+                    continue;
+                }
+                $key = $from . '|' . $to;
+                if (isset($seen[$key])) {
+                    continue;
+                }
+                $seen[$key] = true;
+                $out[] = ['from' => $from, 'to' => $to];
+            }
+        }
+        return $out;
+    };
+
+    $popular = $merge($cards, $legacy);
+    return [
+        'popular' => $popular,
+        'quick' => $quick ? $merge($quick) : $popular,
+    ];
 }
 
 function pt_haversine_km(array $a, array $b): float
@@ -286,16 +365,10 @@ function pt_crossing_legs(array $from, array $to, array $settings): ?array
     $rail_from_id = (string) ($from_mainland ? ($settings['railTo'] ?? '') : ($settings['railFrom'] ?? ''));
     $rail_to_id = (string) ($from_mainland ? ($settings['railFrom'] ?? '') : ($settings['railTo'] ?? ''));
     $via_id = (string) ($settings['via'] ?? '');
-    if ($rail_from_id === '' || $rail_to_id === '' || $rail_from_id === $rail_to_id) {
-        return null;
-    }
-
-    $rail_from = pt_crossing_point($rail_from_id, [$from, $to]);
-    $rail_to = pt_crossing_point($rail_to_id, [$from, $to]);
+    $has_stations = $rail_from_id !== '' && $rail_to_id !== '' && $rail_from_id !== $rail_to_id;
+    $rail_from = $has_stations ? pt_crossing_point($rail_from_id, [$from, $to]) : null;
+    $rail_to = $has_stations ? pt_crossing_point($rail_to_id, [$from, $to]) : null;
     $via = $via_id !== '' ? pt_crossing_point($via_id, [$from, $to]) : null;
-    if (!$rail_from || !$rail_to) {
-        return null;
-    }
 
     // The land corridor around the Azov Sea: a single waypoint is not enough,
     // because a router otherwise returns from the isthmus to the bridge.
@@ -332,9 +405,33 @@ function pt_crossing_legs(array $from, array $to, array $settings): ?array
         'rail_to' => $rail_to,
         'via' => $via ?: $corridor[0],
         // Two cars around the train, and a chain of cars around the peninsula.
-        'train_legs' => [[$from, $rail_from], [$rail_to, $to]],
+        'train_legs' => $rail_from && $rail_to ? [[$from, $rail_from], [$rail_to, $to]] : [],
         'bypass_legs' => $bypass_legs,
     ];
+}
+
+function pt_distance_source($source): string
+{
+    return in_array($source, ['yandex', 'osrm', 'override', 'haversine', 'bypass'], true) ? $source : '';
+}
+
+/** Match client distances to the server's own route pairs. */
+function pt_route_input_legs($legs): array
+{
+    $result = [];
+    foreach (is_array($legs) ? $legs : [] as $leg) {
+        if (!is_array($leg) || !is_string($leg['from'] ?? null) || !is_string($leg['to'] ?? null)) {
+            continue;
+        }
+        $from = trim($leg['from']);
+        $to = trim($leg['to']);
+        $km = $leg['km'] ?? null;
+        if ($from === '' || $to === '' || !is_numeric($km) || !is_finite((float) $km) || $km < 0 || $km > 100000) {
+            continue;
+        }
+        $result[] = ['from' => $from, 'to' => $to, 'km' => (float) $km, 'source' => pt_distance_source($leg['source'] ?? '')];
+    }
+    return $result;
 }
 
 /**
@@ -446,13 +543,20 @@ function pt_calculate_quote(array $from, array $to, array $tariff, array $option
     $used_min = false;
     $applied_mode = 'direct';
 
-    if ($mode === 'train' && $cross_legs) {
+    $distance_source = '';
+    if ($mode === 'train' && !empty($cross_legs['train_legs'])) {
+        $leg_inputs = [];
+        foreach (pt_route_input_legs($options['legs'] ?? []) as $input) {
+            $leg_inputs[$input['from']][$input['to']] = $input;
+        }
         $legs_km = isset($options['legs_km']) && is_array($options['legs_km']) ? array_values($options['legs_km']) : [];
         foreach ($cross_legs['train_legs'] as $index => $pair) {
-            $distance = isset($legs_km[$index]) && is_numeric($legs_km[$index]) && (float) $legs_km[$index] > 0
-                ? (float) $legs_km[$index]
-                : null;
-            $leg = pt_quote_leg($pair[0], $pair[1], $tariff, $settings, $distance);
+            $input = $leg_inputs[$pair[0]['id']][$pair[1]['id']] ?? null;
+            $distance = $input['km'] ?? $legs_km[$index] ?? null;
+            $leg = pt_quote_leg($pair[0], $pair[1], $tariff, $settings, is_numeric($distance) ? (float) $distance : null);
+            $leg['distance_source'] = $leg['km_source'] === 'manual' && !empty($input['source']) ? $input['source'] : $leg['km_source'];
+            $leg['from_name'] = $pair[0]['name'] ?? $leg['from'];
+            $leg['to_name'] = $pair[1]['name'] ?? $leg['to'];
             $legs[] = $leg;
             $km += $leg['km'];
             $raw_km += $leg['raw_km'] ?? 0;
@@ -460,7 +564,6 @@ function pt_calculate_quote(array $from, array $to, array $tariff, array $option
             $base_price += $leg['base_price'];
             $formula += $leg['formula_price'];
             $base += $leg['base'];
-            $per_km += $leg['per_km'];
             $min_price += $leg['min_price'];
             $used_min = $used_min || $leg['used_min_price'];
         }
@@ -468,7 +571,7 @@ function pt_calculate_quote(array $from, array $to, array $tariff, array $option
         $minutes = (int) pt_round_step($minutes, (int) $settings['time_round']);
         $source = 'train';
         $applied_mode = 'train';
-    } elseif ($cross_legs && ($mode === 'bypass' || $mode === '')) {
+    } elseif ($cross_legs) {
         // A client on the bypass sends the real road distance; a legacy request
         // without a mode is recalculated through the isthmus and its own
         // on-the-bridge distance is deliberately ignored.
@@ -476,6 +579,7 @@ function pt_calculate_quote(array $from, array $to, array $tariff, array $option
             ? (float) $options['distance_km']
             : null;
         if ($distance === null) {
+            $distance_source = 'bypass';
             $distance = 0;
             $raw_km = 0;
             $minutes = 0;
@@ -486,6 +590,7 @@ function pt_calculate_quote(array $from, array $to, array $tariff, array $option
                 $minutes += $part['minutes'];
             }
         } else {
+            $distance_source = pt_distance_source($options['distance_source'] ?? '') ?: 'manual';
             $raw_km = $distance;
             $minutes = pt_estimate_minutes($distance, $settings);
         }
@@ -520,6 +625,7 @@ function pt_calculate_quote(array $from, array $to, array $tariff, array $option
         $min_price = $leg['min_price'];
         $used_min = $leg['used_min_price'];
         $source = $leg['km_source'];
+        $distance_source = $source === 'manual' ? (pt_distance_source($options['distance_source'] ?? '') ?: $source) : $source;
     }
 
     $fixed_key = ($from['id'] ?? '') . '|' . ($to['id'] ?? '') . '|'
@@ -549,15 +655,23 @@ function pt_calculate_quote(array $from, array $to, array $tariff, array $option
             'km' => $leg['km'],
             'minutes' => $leg['minutes'],
             'source' => $leg['km_source'],
+            'distance_source' => $leg['distance_source'] ?? $distance_source,
+            'from_name' => $leg['from_name'] ?? $from['name'] ?? $leg['from'],
+            'to_name' => $leg['to_name'] ?? $to['name'] ?? $leg['to'],
+            'base' => $leg['base'],
+            'per_km' => $leg['per_km'],
+            'per_km_source' => $leg['per_km_source'],
+            'base_price' => $leg['base_price'],
         ], $legs),
         'km_source' => $source,
+        'distance_source' => $distance_source,
         'raw_km' => $raw_km !== null ? round($raw_km, 2) : null,
         'km' => $km,
         'minutes' => $minutes,
         'on_request' => $on_request,
         'fixed_price' => $fixed_price,
         'base' => $base,
-        'per_km' => $per_km,
+        'per_km' => $applied_mode === 'train' ? null : $per_km,
         'tariff_per_km' => $tariff_per_km,
         'per_km_source' => $per_km_source,
         'min_price' => $min_price,

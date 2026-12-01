@@ -67,7 +67,7 @@ Run `node --test scripts/calculator.test.js` with PHP and Node installed to comp
 
 Edit **Контент сайта → Настройки сайта** to manage brand, contacts, SEO title/description, the hero image, and grouped landing copy. The content schema in `wordpress/plugins/pt-core/data/content.json` defines labels and initial text for the same fields used by PHP and Vite. An unset field receives its initial text; explicitly saving empty text keeps it empty. The historical files under `mvp` are not modified by content updates.
 
-FAQ, reviews, fleet and points retain their own editors. **Контент сайта → Популярные направления** controls the cards and their displayed tariff. **Маршруты** holds fallback distances, route prices and Kerch Strait settings. The passenger limit is derived from fleet capacity. Form control labels, SVG decoration and layout remain template code.
+FAQ, reviews, fleet and points retain their own editors. **Контент сайта → Популярные направления** controls extra cards and their displayed tariff. **Маршруты** holds fallback distances, route prices, the «Быстрый выбор»/«Карточка на главной» ticks and Kerch Strait settings. The passenger limit is derived from fleet capacity. Form control labels, SVG decoration and layout remain template code.
 
 The child theme renders the built landing through WordPress, applies escaped content and SEO metadata, embeds public bootstrap data, and calls `wp_head`, `wp_body_open` and `wp_footer`. The frontend uses that embedded data without a second bootstrap request. Local Vite still uses the REST proxy, with an eight-second timeout and bundled JSON fallback. The main and preview source entries must remain identical.
 

@@ -22,6 +22,7 @@ add_action('rest_api_init', function () {
             'extra_stop' => ['required' => false, 'type' => 'boolean', 'default' => false],
             'child_seat' => ['required' => false, 'type' => 'boolean', 'default' => false],
             'crossing_mode' => ['required' => false, 'type' => 'string', 'default' => ''],
+            'distance_km' => ['required' => false, 'type' => 'number'],
             'legs' => ['required' => false, 'type' => 'array', 'default' => []],
         ],
     ]);
@@ -97,6 +98,7 @@ function pt_rest_bootstrap(): WP_REST_Response
             $tariffs
         ));
     }
+    $route_lists = pt_route_public_lists($overrides, $popular);
 
     $settings_id = pt_settings_id();
     $site = [
@@ -166,7 +168,8 @@ function pt_rest_bootstrap(): WP_REST_Response
         'tariffs' => $tariffs,
         'routes' => [
             'tariff' => function_exists('carbon_get_theme_option') ? (string) carbon_get_theme_option('pt_popular_tariff') : '',
-            'popular' => $popular,
+            'popular' => $route_lists['popular'],
+            'quick' => $route_lists['quick'],
             'overrides' => $overrides,
             'crossing' => pt_crossing_settings(),
         ],
@@ -188,7 +191,8 @@ function pt_rest_quote(WP_REST_Request $request): WP_REST_Response|WP_Error
 
     $legs_km = [];
     $legs = $request['legs'];
-    if (is_array($legs)) {
+    // Older quote clients sent only the distances in travel order.
+    if (is_array($legs) && !array_filter($legs, static fn ($leg) => is_array($leg) && (isset($leg['from']) || isset($leg['to'])))) {
         foreach ($legs as $leg) {
             if (is_array($leg) && isset($leg['km']) && is_numeric($leg['km']) && (float) $leg['km'] > 0) {
                 $legs_km[] = (float) $leg['km'];
@@ -205,6 +209,8 @@ function pt_rest_quote(WP_REST_Request $request): WP_REST_Response|WP_Error
             'extra_stop' => (bool) $request['extra_stop'],
             'child_seat' => (bool) $request['child_seat'],
             'crossing_mode' => (string) $request['crossing_mode'],
+            'distance_km' => $request['distance_km'],
+            'legs' => $legs,
             'legs_km' => $legs_km,
         ]
     );

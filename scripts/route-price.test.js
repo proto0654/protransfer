@@ -83,6 +83,17 @@ test('popular route cards use the route price of the card tariff', () => {
   assert.equal(card.price, Math.round((200 + 35 * card.km) / view.calc.price_round) * view.calc.price_round)
 })
 
+test('quick picks and homepage cards use their own route lists', () => {
+  const data = { site: {}, points, tariffs: [tariff], reviews: [], faq: [],
+    routes: { overrides, popular: [{ from: 'a', to: 'b' }], quick: [{ from: 'b', to: 'a' }], tariff: 'test' } }
+  const view = app(data)
+  assert.equal(view.popularRoutes[0].from.id, 'a')
+  assert.equal(view.quickRoutes[0].from.id, 'b')
+  // An empty quick list keeps the old behaviour: the calculator shows the cards.
+  view.routes.quick = []
+  assert.equal(view.quickRoutes[0].from.id, 'a')
+})
+
 test('priceBreakdown accepts a per-route rate without mutating the tariff', () => {
   const settings = calculatorSettings({})
   const plain = priceBreakdown(tariff, 10, {}, settings)

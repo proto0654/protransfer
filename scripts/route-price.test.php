@@ -128,4 +128,31 @@ foreach (['krasnodar', 'krasnodar-air'] as $destination) {
     expect($quote['total'] === 31000, 'Comfort to Krasnodar must continue using kilometres');
 }
 
+// 9. Quick-pick and card flags travel with a row even without km or prices,
+//    and build both public lists from one editor screen.
+$GLOBALS['theme_options']['pt_route_overrides'] = [
+    ['from_slug' => 'sip-air', 'to_slug' => 'yalta', 'quick' => '1'],
+    ['from_slug' => 'sip-air', 'to_slug' => 'sevastopol', 'card' => '1'],
+    ['from_slug' => 'kerch', 'to_slug' => 'anapa', 'quick' => '1', 'card' => '1'],
+];
+$payload = pt_route_override_payload(['comfort']);
+expect(count($payload) === 3, 'A flags-only route row must reach the bootstrap');
+expect($payload[0] === ['from' => 'sip-air', 'to' => 'yalta', 'quick' => true], 'A quick-only row must carry its flag');
+expect($payload[1] === ['from' => 'sip-air', 'to' => 'sevastopol', 'card' => true], 'A card-only row must carry its flag');
+
+$lists = pt_route_public_lists($payload, [['from' => 'sip-air', 'to' => 'yalta']]);
+expect($lists['popular'] === [
+    ['from' => 'sip-air', 'to' => 'sevastopol'],
+    ['from' => 'kerch', 'to' => 'anapa'],
+    ['from' => 'sip-air', 'to' => 'yalta'],
+], 'Flagged cards must come first and legacy cards must not repeat');
+expect($lists['quick'] === [
+    ['from' => 'sip-air', 'to' => 'yalta'],
+    ['from' => 'kerch', 'to' => 'anapa'],
+], 'Quick picks must follow only the quick flags');
+$fallback = pt_route_public_lists([], [['from' => 'a', 'to' => 'b']]);
+expect($fallback['quick'] === [['from' => 'a', 'to' => 'b']], 'Without quick flags the calculator keeps the card list');
+$no_reverse = pt_route_public_lists([['from' => 'a', 'to' => 'a', 'card' => '1']], []);
+expect($no_reverse['popular'] === [], 'A row with identical points must stay out of the public lists');
+
 echo "Route prices: {$GLOBALS['pt_checks']} checks passed\n";

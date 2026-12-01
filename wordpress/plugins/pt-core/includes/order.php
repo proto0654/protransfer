@@ -140,10 +140,11 @@ function pt_order_prepare(array $input): array
         'extra_stop' => pt_order_bool($input['extra_stop'] ?? false),
         'child_seat' => pt_order_bool($input['child_seat'] ?? false),
         'distance_km' => null,
+        'distance_source' => pt_distance_source($input['distance_source'] ?? ''),
         'duration_minutes' => null,
         'client_total' => null,
         'crossing_mode' => '',
-        'legs' => [],
+        'legs' => pt_route_input_legs($input['legs'] ?? []),
         'company' => pt_order_text($input['company'] ?? ''),
         'consent' => pt_order_bool($input['consent'] ?? false),
     ];
@@ -170,21 +171,6 @@ function pt_order_prepare(array $input): array
     if (in_array($crossing_mode, ['bypass', 'train'], true)) {
         $data['crossing_mode'] = $crossing_mode;
     }
-    if (isset($input['legs']) && is_array($input['legs'])) {
-        foreach ($input['legs'] as $leg) {
-            if (!is_array($leg)) {
-                continue;
-            }
-            $leg_from = trim((string) ($leg['from'] ?? ''));
-            $leg_to = trim((string) ($leg['to'] ?? ''));
-            $leg_km = isset($leg['km']) && is_numeric($leg['km']) ? (float) $leg['km'] : 0;
-            if ($leg_from === '' || $leg_to === '' || $leg_km <= 0 || $leg_km > 100000) {
-                continue;
-            }
-            $data['legs'][] = ['from' => $leg_from, 'to' => $leg_to, 'km' => $leg_km];
-        }
-    }
-
     $from_post = $data['from'] !== '' ? pt_point_by_slug($data['from']) : null;
     $to_post = $data['to'] !== '' ? pt_point_by_slug($data['to']) : null;
     $tariff_post = $data['tariff'] !== '' ? pt_tariff_by_slug($data['tariff']) : null;
@@ -294,15 +280,16 @@ function pt_create_order(array $input): array|WP_Error
     ];
     if ($data['distance_km'] !== null) {
         $options['distance_km'] = $data['distance_km'];
+        $options['distance_source'] = $data['distance_source'];
     }
     if ($data['crossing_mode'] !== '') {
         $options['crossing_mode'] = $data['crossing_mode'];
     }
     if ($data['legs']) {
-        $options['legs_km'] = array_map(static fn (array $leg): float => (float) $leg['km'], $data['legs']);
+        $options['legs'] = $data['legs'];
     }
     $quote = pt_calculate_quote(pt_point_payload($from), pt_point_payload($to), pt_tariff_payload($tariff), $options);
-    if ($data['duration_minutes'] !== null) {
+    if ($data['duration_minutes'] !== null && ($data['crossing_mode'] === '' || $data['crossing_mode'] === $quote['mode'])) {
         // The browser shows the provider's road time; keep it in the order
         // instead of replacing it with the coarser coordinate estimate.
         $quote['minutes'] = $data['duration_minutes'];
@@ -333,6 +320,7 @@ function pt_create_order(array $input): array|WP_Error
         'extra_stop' => $data['extra_stop'],
         'child_seat' => $data['child_seat'],
         'distance_km' => $data['distance_km'],
+        'distance_source' => $quote['distance_source'],
         'duration_minutes' => $data['duration_minutes'],
         'total' => $data['client_total'],
         'crossing_mode' => $data['crossing_mode'],
@@ -374,6 +362,7 @@ function pt_create_order(array $input): array|WP_Error
         'km' => $quote['km'],
         'km_source' => $quote['km_source'],
         'raw_km' => $quote['raw_km'],
+        'distance_source' => $quote['distance_source'],
         'minutes' => $quote['minutes'],
         'base' => $quote['base'],
         'per_km' => $quote['per_km'],
@@ -386,6 +375,7 @@ function pt_create_order(array $input): array|WP_Error
         'round_trip_factor' => $quote['round_trip_factor'],
         'extra_stop_price' => $quote['extra_stop_price'],
         'child_seat_price' => $quote['child_seat_price'],
+        'price_round' => $quote['settings']['price_round'],
         'total' => $quote['total'],
     ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
     if ($quote['km'] !== null) {
@@ -486,35 +476,38 @@ function pt_order_notification_rows(WP_Post $order): array
     $base = isset($quote['base']) && is_numeric($quote['base']) ? (float) $quote['base'] : null;
     $per_km = isset($quote['per_km']) && is_numeric($quote['per_km']) ? (float) $quote['per_km'] : null;
     $min_price = isset($quote['min_price']) && is_numeric($quote['min_price']) ? (float) $quote['min_price'] : 0.0;
+    $crossing = (string) ($quote['mode'] ?? $payload['crossing_mode'] ?? '');
+    $itemized_price = !isset($quote['fixed_price']) && is_numeric($price);
     $km_sources = [
-        'manual' => 'километры клиента',
+        'manual' => 'километры из формы',
         'override' => 'ручные км маршрута',
         'haversine' => 'оценка по координатам',
-        'bypass' => 'объезд по материку',
-        'train' => 'авто + поезд',
+        'bypass' => 'оценка по участкам объезда',
+        'yandex' => 'Яндекс Карты',
+        'osrm' => 'OSRM',
     ];
 
     $tariff = (string) get_post_meta($order->ID, 'pt_tariff', true);
     $route_rate = (string) ($quote['per_km_source'] ?? '') === 'route';
     if (isset($quote['fixed_price'])) {
         $tariff .= ' — фиксированная цена ' . pt_order_money((float) $quote['fixed_price']);
-    } elseif ($base !== null && $per_km !== null && $per_km > 0) {
+    } elseif ($crossing !== 'train' && $base !== null && $per_km !== null && $per_km > 0) {
         $tariff .= ' — ' . pt_order_money($base) . ' база + ' . pt_order_money($per_km) . '/км'
             . ($route_rate ? ' (цена маршрута)' : '');
     }
 
     $options = [];
     if (!empty($payload['round_trip'])) {
-        $factor = isset($quote['round_trip_factor']) && is_numeric($quote['round_trip_factor']) ? (float) $quote['round_trip_factor'] : null;
+        $factor = $itemized_price && is_numeric($quote['round_trip_factor'] ?? null) ? (float) $quote['round_trip_factor'] : null;
         $options[] = 'туда и обратно' . ($factor !== null ? ' (×' . rtrim(rtrim(number_format($factor, 2, ',', ''), '0'), ',') . ')' : '');
     }
     if (!empty($payload['extra_stop'])) {
         $extra = isset($quote['extra_stop_price']) && is_numeric($quote['extra_stop_price']) ? (float) $quote['extra_stop_price'] : 0.0;
-        $options[] = 'дополнительная остановка' . ($extra > 0 ? ' (' . pt_order_money($extra) . ')' : '');
+        $options[] = 'дополнительная остановка' . ($itemized_price && $extra > 0 ? ' (' . pt_order_money($extra) . ')' : '');
     }
     if (!empty($payload['child_seat'])) {
         $seat = isset($quote['child_seat_price']) && is_numeric($quote['child_seat_price']) ? (float) $quote['child_seat_price'] : 0.0;
-        $options[] = 'детское кресло' . ($seat > 0 ? ' (' . pt_order_money($seat) . ')' : '');
+        $options[] = 'детское кресло' . ($itemized_price && $seat > 0 ? ' (' . pt_order_money($seat) . ')' : '');
     }
 
     $when = (string) get_post_meta($order->ID, 'pt_when', true);
@@ -529,7 +522,6 @@ function pt_order_notification_rows(WP_Post $order): array
         ['Тариф', $tariff],
     ];
 
-    $crossing = (string) ($payload['crossing_mode'] ?? '');
     if ($crossing === 'train') {
         $rows[] = ['Как добраться', 'авто + поезд через мост'];
     } elseif ($crossing === 'bypass') {
@@ -537,8 +529,24 @@ function pt_order_notification_rows(WP_Post $order): array
     }
 
     if ($km !== null) {
-        $source = $km_sources[(string) ($quote['km_source'] ?? '')] ?? '';
-        $rows[] = ['Километраж', trim(rtrim(rtrim(number_format($km, 1, ',', ''), '0'), ',') . ' км' . ($source !== '' ? ' (' . $source . ')' : ''))];
+        $legacy_source = $crossing === 'bypass' ? '' : ($quote['km_source'] ?? '');
+        $source = $km_sources[$quote['distance_source'] ?? $legacy_source] ?? '';
+        $rows[] = ['Километраж', pt_order_km($km) . ($crossing === 'train' ? ' на авто' : ($source !== '' ? ' (' . $source . ')' : ''))];
+    }
+    if ($crossing === 'train') {
+        foreach ($quote['legs'] ?? [] as $leg) {
+            if (empty($leg['from_name']) || empty($leg['to_name']) || empty($leg['km'])) {
+                continue;
+            }
+            $source = $km_sources[$leg['distance_source'] ?? ''] ?? '';
+            $detail = pt_order_km((float) $leg['km']) . ($source !== '' ? ' (' . $source . ')' : '');
+            if ($itemized_price && isset($leg['base_price'], $leg['base'], $leg['per_km'])) {
+                $detail .= ' · ' . pt_order_money((float) $leg['base_price'])
+                    . ' (база ' . pt_order_money((float) $leg['base'])
+                    . ', ставка ' . pt_order_money((float) $leg['per_km']) . '/км)';
+            }
+            $rows[] = ['Автоучасток', $leg['from_name'] . ' → ' . $leg['to_name'] . ' · ' . $detail];
+        }
     }
     if (isset($quote['minutes']) && is_numeric($quote['minutes']) && (int) $quote['minutes'] > 0) {
         $minutes = (int) $quote['minutes'];
@@ -547,8 +555,8 @@ function pt_order_notification_rows(WP_Post $order): array
 
     $rows[] = ['Пассажиров', (string) ($payload['passengers'] ?? '')];
 
-    if ($km !== null && $base !== null && $per_km !== null && $per_km > 0 && $crossing !== 'train') {
-        $formula = pt_order_money($base) . ' + ' . rtrim(rtrim(number_format($km, 1, ',', ''), '0'), ',') . ' км × ' . pt_order_money($per_km) . '/км';
+    if ($km !== null && $base !== null && $per_km !== null && $per_km > 0 && $crossing !== 'train' && $itemized_price) {
+        $formula = pt_order_money($base) . ' + ' . pt_order_km($km) . ' × ' . pt_order_money($per_km) . '/км';
         $formula_total = $base + $per_km * $km;
         if (!empty($quote['used_min_price'])) {
             $formula .= ' = ' . pt_order_money($formula_total) . ', но не меньше ' . pt_order_money($min_price);
@@ -558,6 +566,9 @@ function pt_order_notification_rows(WP_Post $order): array
         $rows[] = [$route_rate ? 'Расчёт по маршруту' : 'Расчёт по тарифу', $formula];
     }
 
+    if ($itemized_price && ($quote['price_round'] ?? 0) > 1) {
+        $rows[] = ['Округление итога', 'до ' . pt_order_money((float) $quote['price_round'])];
+    }
     $rows[] = ['Итого', $price_label];
     if ($options) {
         $rows[] = ['Опции', implode(', ', $options)];
@@ -586,6 +597,11 @@ function pt_order_notification_rows(WP_Post $order): array
 function pt_order_money(float $value): string
 {
     return number_format($value, 0, '', ' ') . ' ₽';
+}
+
+function pt_order_km(float $value): string
+{
+    return rtrim(rtrim(number_format($value, 1, ',', ''), '0'), ',') . ' км';
 }
 
 function pt_order_notification_message(WP_Post $order): string

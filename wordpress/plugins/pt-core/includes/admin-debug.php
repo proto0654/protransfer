@@ -98,6 +98,8 @@ function pt_debug_quote(array $input): array
         'extra_stop' => !empty($input['extra_stop']),
         'child_seat' => !empty($input['child_seat']),
         'settings' => $settings,
+        'crossing_mode' => sanitize_text_field(wp_unslash($input['crossing_mode'] ?? '')),
+        'legs' => is_string($input['legs'] ?? null) ? json_decode(wp_unslash($input['legs']), true) : [],
     ];
     if ($distance !== '') {
         $options['distance_km'] = (float) $distance;
@@ -109,7 +111,7 @@ add_action('admin_enqueue_scripts', function () {
     if (($_GET['page'] ?? '') !== 'pt-calc-debug') {
         return;
     }
-    wp_enqueue_script('pt-calc-debug', PT_CORE_URL . 'includes/admin-debug.js', [], PT_CORE_VERSION, true);
+    wp_enqueue_script('pt-calc-debug', PT_CORE_URL . 'includes/admin-debug.js', [], (string) filemtime(__DIR__ . '/admin-debug.js'), true);
 });
 
 function pt_render_calc_debug_page(): void
@@ -153,12 +155,13 @@ function pt_render_calc_debug_page(): void
       <iframe id="pt-calc-frontend" title="Калькулятор сайта для проверки" src="<?php echo esc_url(add_query_arg('pt_calc_debug', '1', home_url('/'))); ?>" style="width:100%;height:1150px;border:1px solid #ccd0d4;background:white" loading="lazy"></iframe>
       <h2>Серверная проверка и настройки</h2>
 
-      <p>Серверная проверка использует тарифы и точки. Сайт сначала запрашивает Яндекс или OSRM; чтобы сравнить цену, введите километраж с сайта вручную.</p>
+      <p>Серверная проверка использует тарифы, точки и расстояние из калькулятора сайта. Для поездки с пересадкой проверяются километры двух автоучастков. Для автомобильного маршрута можно задать расстояние вручную.</p>
       <p><a href="<?php echo esc_url(admin_url('edit.php?post_type=pt_tariff&page=pt-calculator')); ?>">Настройки расчёта</a> · <a href="<?php echo esc_url(admin_url('admin.php?page=pt-routes')); ?>">Маршруты: км и цены</a> · <a href="<?php echo esc_url(admin_url('edit.php?post_type=pt_tariff')); ?>">Тарифы</a></p>
       <div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
       <div style="flex:1 1 420px;min-width:0">
       <form method="post" id="pt-debug-form" data-ajax-url="<?php echo esc_url(admin_url('admin-ajax.php')); ?>" data-nonce="<?php echo esc_attr(wp_create_nonce('pt_calc_debug')); ?>">
         <?php wp_nonce_field('pt_calc_debug'); ?>
+        <input type="hidden" name="legs" value="">
         <table class="form-table" role="presentation">
           <tr>
             <th><label for="from">Откуда</label></th>
@@ -196,6 +199,13 @@ function pt_render_calc_debug_page(): void
               </select>
             </td>
           </tr>
+          <tr><th><label for="crossing_mode">Вариант проезда</label></th><td>
+            <select id="crossing_mode" name="crossing_mode">
+              <?php foreach (['' => 'Автоматически', 'bypass' => 'По материку', 'train' => 'С поездом'] as $mode => $label) : ?>
+                <option value="<?php echo esc_attr($mode); ?>" <?php selected($mode, sanitize_text_field(wp_unslash($_POST['crossing_mode'] ?? ''))); ?>><?php echo esc_html($label); ?></option>
+              <?php endforeach; ?>
+            </select>
+          </td></tr>
           <tr><th><label for="distance_km">Расстояние с сайта, км</label></th><td><input type="number" id="distance_km" name="distance_km" min="0.01" step="any" value="<?php echo esc_attr($distance_input); ?>"><p class="description">Необязательно. Если пусто, используется ручной маршрут или оценка по координатам.</p></td></tr>
           <tr>
             <th>Опции</th>
@@ -221,13 +231,15 @@ function pt_render_calc_debug_page(): void
           <table class="widefat striped" style="max-width:48rem"><tbody>
             <?php foreach ([
                 'Источник расстояния' => ['manual' => 'Введено вручную', 'override' => 'Ручной маршрут', 'haversine' => 'Оценка по координатам'][$result['km_source']] ?? $result['km_source'],
-                'Расстояние' => $result['km'] . ' км',
+                'Расстояние' => $result['km'] . ($result['mode'] === 'train' ? ' км на авто' : ' км'),
                 'Время (оценка)' => $result['minutes'] . ' мин',
             ] + ($result['fixed_price'] !== null ? [
                 'Цена за весь маршрут' => $result['total_label'],
             ] : [
-                'База + ставка × км' => $result['formula_price'] . ' ₽',
+                ($result['mode'] === 'train' ? 'Сумма расчётов по автоучасткам' : 'База + ставка × км') => $result['formula_price'] . ' ₽',
+            ] + ($result['mode'] !== 'train' ? [
                 'Ставка за км' => $result['per_km'] . ' ₽ (' . (($result['per_km_source'] ?? 'tariff') === 'route' ? 'цена маршрута' : 'тариф') . ')',
+            ] : []) + [
                 'Минимальная цена' => $result['min_price'] . ' ₽',
                 'После минимума' => $result['after_base_or_min'] . ' ₽',
                 'Туда-обратно' => $result['round_trip'] ? '× ' . $result['round_trip_factor'] : 'Нет',

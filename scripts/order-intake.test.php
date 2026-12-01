@@ -522,4 +522,50 @@ $theme_options['pt_route_overrides'] = [
     ['from_slug' => 'airport', 'to_slug' => 'yalta', 'km' => 50],
 ];
 
+/* A zero-length first leg must not shift the distance of the second car. */
+foreach ([
+    103 => ['kerch-yuzhnaya', 'Керчь-Южная', 45.318, 36.429],
+    104 => ['taman', 'Тамань-Пассажирская', 45.217, 36.717],
+    105 => ['anapa', 'Анапа', 44.895, 37.317],
+] as $id => [$slug, $title, $lat, $lon]) {
+    $posts[$id] = new WP_Post($id, $title, 'pt_point', 'publish', $slug);
+    $point_slugs[$slug] = $id;
+    $carbon[$id] = ['pt_lat' => $lat, 'pt_lon' => $lon];
+}
+$train_input = [
+    'from' => 'kerch-yuzhnaya',
+    'to' => 'anapa',
+    'crossing_mode' => 'train',
+    'legs' => [
+        ['from' => 'taman', 'to' => 'anapa', 'km' => 91.2, 'source' => 'osrm'],
+        ['from' => 'kerch-yuzhnaya', 'to' => 'kerch-yuzhnaya', 'km' => 0],
+        ['from' => 'airport', 'to' => 'anapa', 'km' => 2],
+    ],
+];
+reset_order_state();
+$train = pt_create_order(order_input($train_input));
+expect(is_array($train) && $train['total'] === 3740, 'Only the actual driving leg should determine the train price');
+$train_quote = json_decode((string) get_post_meta($train['id'], '_pt_quote'), true);
+expect(array_column($train_quote['legs'], 'km') === [0, 91.2], 'Distances must match leg endpoints regardless of input order');
+$train_text = pt_order_notification_markdown(get_post($train['id']));
+expect(str_contains($train_text, '91,2 км на авто'), 'The train notification must identify driving kilometres');
+expect(str_contains($train_text, 'Тамань-Пассажирская → Анапа · 91,2 км (OSRM)'), 'The notification must include the driving leg and its source');
+expect(str_contains($train_text, 'Округление итога: до 10 ₽'), 'The notification must explain how the total is rounded');
+expect($train_quote['per_km'] === null && str_contains($train_text, 'ставка 30 ₽/км'), 'Only the actual driving leg has a kilometre rate');
+
+function sanitize_title($value): string
+{
+    return strtolower(trim((string) $value));
+}
+
+require PT_CORE_PATH . 'includes/admin-debug.php';
+$debug = pt_debug_quote(['tariff' => 'comfort'] + array_replace($train_input, ['legs' => wp_json_encode($train_input['legs'])]));
+expect($debug['mode'] === 'train' && $debug['total'] === $train['total'], 'The debug form must compare the same train route as order intake');
+
+unset($point_slugs['taman']);
+$bypass = pt_create_order(order_input(['from' => 'airport', 'to' => 'anapa', 'crossing_mode' => 'bypass', 'distance_km' => 1081, 'distance_source' => 'osrm']));
+$bypass_text = pt_order_notification_markdown(get_post($bypass['id']));
+expect(str_contains($bypass_text, 'объезд по материку'), 'Removing a station must not disable the land bypass');
+expect(str_contains($bypass_text, '1081 км (OSRM)'), 'The bypass notification must retain the distance source');
+
 echo 'Order intake: ' . (int) ($GLOBALS['pt_checks'] ?? 0) . " checks passed\n";

@@ -28,6 +28,11 @@ test('route row highlights its own price and tariff labels', () => {
   assert.equal(formatTitle({ from: 'Ялта', to: 'Симферополь', km: '50', prices: [] }), 'Ялта → Симферополь: 50 км')
   assert.equal(formatTitle({ from: 'Ялта', to: 'Симферополь', km: '50', prices: [blank] }), 'Ялта → Симферополь: 50 км')
   assert.equal(formatTitle({ from: 'Ялта', to: 'Симферополь', km: '50' }), 'Ялта → Симферополь: 50 км')
+  assert.equal(
+    formatTitle({ from: 'Ялта', to: 'Симферополь', km: '50', quick: true, card: true }),
+    'Ялта → Симферополь: 50 км · быстрый выбор · карточка'
+  )
+  assert.equal(formatTitle({ from: 'Ялта', to: 'Симферополь', card: true }), 'Ялта → Симферополь · карточка')
 })
 
 test('route field keys come only from Carbon compact row names', () => {
@@ -36,6 +41,9 @@ test('route field keys come only from Carbon compact row names', () => {
   assert.equal(fieldSlug('carbon_fields_compact_input[_pt_route_overrides][3][_from_slug]'), 'from_slug')
   assert.equal(fieldSlug('carbon_fields_compact_input[_pt_route_overrides][3][_to_slug]'), 'to_slug')
   assert.equal(fieldSlug('carbon_fields_compact_input[_pt_route_overrides][3][_km]'), 'km')
+  assert.equal(fieldSlug('carbon_fields_compact_input[_pt_route_overrides][3][_quick]'), 'quick')
+  assert.equal(fieldSlug('carbon_fields_compact_input[_pt_route_overrides][3][_card]'), 'card')
+  assert.equal(fieldSlug('carbon_fields_compact_input[_pt_route_overrides][3][quick]'), 'quick')
   assert.equal(fieldSlug('carbon_fields_compact_input[_pt_route_overrides][3][_price_comfort]'), 'price_comfort')
   assert.equal(fieldSlug('carbon_fields_compact_input[_pt_route_overrides][3][_price_comfort_pl]'), 'price_comfort_pl')
   assert.equal(fieldSlug('carbon_fields_compact_input[_pt_route_overrides][3][price_standard]'), 'price_standard')

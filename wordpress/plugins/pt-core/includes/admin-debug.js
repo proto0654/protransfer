@@ -10,6 +10,9 @@
   const from = form.elements.namedItem('from')
   const to = form.elements.namedItem('to')
   const distance = form.elements.namedItem('distance_km')
+  const crossing = form.elements.namedItem('crossing_mode')
+  const legs = form.elements.namedItem('legs')
+  distance.disabled = crossing.value === 'train'
   async function calculate() {
     clearTimeout(timer)
     request?.abort()
@@ -26,13 +29,21 @@
       const r = data.data
       if (r?.settings) frame?.contentWindow?.postMessage({ type: 'pt-calculator-preview', settings: r.settings }, window.location.origin)
       if (!response.ok || !data.success) throw new Error(r?.error || r || 'Ошибка расчёта')
-      const source = { manual: 'Введено вручную', override: 'Ручной маршрут', haversine: 'Оценка по координатам' }[r.km_source] || r.km_source
+      const source = { manual: 'По указанным км', override: 'Ручной маршрут', haversine: 'Оценка по координатам',
+        bypass: 'Объезд по материку', train: 'Два автоучастка с пересадкой' }[r.km_source] || r.km_source
+      const isTrain = r.mode === 'train'
       const rows = [
         ['Источник расстояния', source],
-        ['Расстояние и время', `${r.km} км · ${r.minutes} мин (оценка)`],
+        ['Расстояние и время', `${r.km} км${isTrain ? ' на авто' : ''} · ${r.minutes} мин (оценка)`],
+        ...(isTrain ? r.legs.filter((leg) => leg.km > 0).map((leg) => [
+          `${leg.from_name} → ${leg.to_name}`,
+          r.fixed_price != null ? `${leg.km} км` : `${leg.km} км · ${leg.base} ₽ + ${leg.per_km} ₽/км · ${leg.base_price} ₽ с учётом минимума`,
+        ]) : []),
         ...(r.fixed_price != null ? [['Цена за весь маршрут', r.total_label]] : [
-          ['Формула тарифа', `${r.base} + ${r.per_km} × ${r.km} = ${r.formula_price} ₽`],
-          ['Ставка за км', `${r.per_km} ₽ (${r.per_km_source === 'route' ? 'цена маршрута' : 'тариф'})`],
+          ...(isTrain ? [['Сумма расчётов по автоучасткам', `${r.formula_price} ₽`]] : [
+            ['Формула тарифа', `${r.base} + ${r.per_km} × ${r.km} = ${r.formula_price} ₽`],
+            ['Ставка за км', `${r.per_km} ₽ (${r.per_km_source === 'route' ? 'цена маршрута' : 'тариф'})`],
+          ]),
           ['Минимальная цена', `${r.min_price} ₽`],
           ['После применения минимума', `${r.after_base_or_min} ₽`],
           ['Туда-обратно', r.round_trip ? `× ${r.round_trip_factor}` : 'Нет'],
@@ -74,10 +85,14 @@
     if (iframeRoute === lastFrameRoute && iframeRoute !== comparisonRoute) return
     lastFrameRoute = iframeRoute
     if (iframeRoute !== comparisonRoute) manualDistance = false
-    const values = { from: event.data.from, to: event.data.to, tariff: event.data.tariff,
+    const mode = ['bypass', 'train'].includes(event.data.crossing) ? event.data.crossing : ''
+    if (mode !== crossing.value) manualDistance = false
+    const values = { from: event.data.from, to: event.data.to, tariff: event.data.tariff, crossing_mode: mode,
+      legs: mode === 'train' && Array.isArray(event.data.legs) ? JSON.stringify(event.data.legs) : '',
       round_trip: Boolean(event.data.roundTrip), child_seat: Boolean(event.data.childSeat),
       extra_stop: Boolean(event.data.extraStop) }
-    if (!manualDistance) values.distance_km = event.data.km == null ? '' : String(event.data.km)
+    if (!manualDistance) values.distance_km = mode === 'train' || event.data.km == null ? '' : String(event.data.km)
+    distance.disabled = mode === 'train'
     let changed = false
     for (const [name, value] of Object.entries(values)) {
       const field = form.elements.namedItem(name)
@@ -87,9 +102,11 @@
     }
     if (changed) schedule()
   })
-  for (const field of [from, to]) {
+  for (const field of [from, to, crossing]) {
     field.addEventListener('change', () => {
       distance.value = ''
+      distance.disabled = crossing.value === 'train'
+      legs.value = ''
       manualDistance = false
     })
   }

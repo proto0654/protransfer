@@ -52,7 +52,7 @@ export default function app(data) {
         .filter((point) => Number.isFinite(Number(point?.lat)) && Number.isFinite(Number(point?.lon)))
         .map((point, index) => ({ id: String(point.id || `corridor-${index}`), name: String(point.name || ''), lat: Number(point.lat), lon: Number(point.lon) }))
       : [],
-    railMinutes: Number(crossingSettings.railMinutes) || 45,
+    railMinutes: Number.isFinite(Number(crossingSettings.railMinutes)) ? Number(crossingSettings.railMinutes) : 45,
     transferMinutes: Number.isFinite(Number(crossingSettings.transferMinutes)) ? Number(crossingSettings.transferMinutes) : 30,
   }
   const initialRoute = routesData.popular?.[0]
@@ -72,6 +72,8 @@ export default function app(data) {
 
     fromName: initialFrom?.name || '',
     toName: initialTo?.name || '',
+    fromId: initialFrom?.id || '',
+    toId: initialTo?.id || '',
     date: todayISO(),
     time: defaultPickupTime(),
     passengers: 2,
@@ -117,8 +119,8 @@ export default function app(data) {
       if (window.ptCalculatorLab) this.initCalculatorLab()
       this.onScroll()
 
-      this.$watch('fromName', () => this.loadRoute())
-      this.$watch('toName', () => this.loadRoute())
+      this.$watch('fromPoint?.id', () => this.loadRoute())
+      this.$watch('toPoint?.id', () => this.loadRoute())
       this.$watch('crossingMode', () => this.loadRoute())
 
       this.$nextTick(() => {
@@ -134,13 +136,14 @@ export default function app(data) {
         const info = this.routeInfo
         const state = { type: 'pt-calculator-state', from: this.fromPoint?.id || '',
           to: this.toPoint?.id || '', tariff: this.tariffId, roundTrip: this.roundTrip,
-          childSeat: this.childSeat, extraStop: this.extraStop, crossing: this.activeCrossingMode, km: info?.km ?? null }
+          childSeat: this.childSeat, extraStop: this.extraStop, crossing: this.activeCrossingMode,
+          km: info?.km ?? null, legs: this.orderAutoLegs(info) }
         const snapshot = JSON.stringify(state)
         if (lastReport === snapshot) return
         lastReport = snapshot
         window.parent.postMessage(state, window.location.origin)
       }
-      for (const field of ['fromName', 'toName', 'tariffId', 'roundTrip', 'childSeat', 'extraStop', 'crossingMode', 'geo']) this.$watch(field, report)
+      for (const field of ['fromPoint?.id', 'toPoint?.id', 'tariffId', 'roundTrip', 'childSeat', 'extraStop', 'crossingMode', 'geo']) this.$watch(field, report)
       this.$nextTick(report)
       window.addEventListener('message', (event) => {
         if (event.origin !== window.location.origin || event.source !== window.parent || event.data?.type !== 'pt-calculator-preview') return
@@ -326,10 +329,15 @@ export default function app(data) {
       const apiKey = (this.site.map && this.site.map.apiKey) || ''
       if (!mapStore.ymaps || !apiKey) return null
 
+      let timeout
       try {
         const vias = Array.isArray(via) ? via : (via ? [via] : [])
         const waypoints = [[from.lat, from.lon], ...vias.map((point) => [point.lat, point.lon]), [to.lat, to.lon]]
-        const route = await mapStore.ymaps.route(waypoints, { routingMode: 'auto', mapStateAutoApply: false })
+        const route = await Promise.race([
+          mapStore.ymaps.route(waypoints, { routingMode: 'auto', mapStateAutoApply: false }),
+          new Promise((resolve) => { timeout = setTimeout(() => resolve(null), 8000) }),
+        ])
+        if (!route) return null
         const active = route.getActiveRoute()
         if (!active) return null
 
@@ -352,6 +360,8 @@ export default function app(data) {
         }
       } catch (error) {
         return null
+      } finally {
+        clearTimeout(timeout)
       }
     },
 
@@ -434,9 +444,7 @@ export default function app(data) {
       return { km, minutes, coords: route.coords, source: route.source }
     },
 
-    trainResult(from, to, first, second, exact = false) {
-      const stationFrom = this.trainFromPoint
-      const stationTo = this.trainToPoint
+    trainResult(from, to, stationFrom, stationTo, first, second, exact = false) {
       const railMinutes = this.crossing.railMinutes
       const transferMinutes = this.crossing.transferMinutes
       const rawMinutes = first.minutes + second.minutes + railMinutes + transferMinutes
@@ -449,19 +457,21 @@ export default function app(data) {
         minutes: Math.max(step, Math.round(rawMinutes / step) * step),
         coords: [...first.coords, ...second.coords],
         legs: [
-          { type: 'auto', from: from.id, to: stationFrom.id, km: first.km, minutes: first.minutes, coords: first.coords },
+          { type: 'auto', from: from.id, to: stationFrom.id, km: first.km, minutes: first.minutes, coords: first.coords, source: first.source },
           { type: 'rail', from: stationFrom.id, to: stationTo.id, km: 0, minutes: railMinutes, coords: [[stationFrom.lat, stationFrom.lon], [stationTo.lat, stationTo.lon]] },
-          { type: 'auto', from: stationTo.id, to: to.id, km: second.km, minutes: second.minutes, coords: second.coords },
+          { type: 'auto', from: stationTo.id, to: to.id, km: second.km, minutes: second.minutes, coords: second.coords, source: second.source },
         ],
         source: 'train',
       }
     },
 
     estimateTrainRoute(from, to) {
-      if (!this.trainFromPoint || !this.trainToPoint) return null
-      const first = this.normalizeLeg(this.estimateRouteOrZero(from, this.trainFromPoint), from)
-      const second = this.normalizeLeg(this.estimateRouteOrZero(this.trainToPoint, to), this.trainToPoint)
-      return this.trainResult(from, to, first, second)
+      const stationFrom = this.trainFromPoint
+      const stationTo = this.trainToPoint
+      if (!stationFrom || !stationTo) return null
+      const first = this.normalizeLeg(this.estimateRouteOrZero(from, stationFrom), from)
+      const second = this.normalizeLeg(this.estimateRouteOrZero(stationTo, to), stationTo)
+      return this.trainResult(from, to, stationFrom, stationTo, first, second)
     },
 
     estimateRouteForMode(from, to, mode) {
@@ -492,7 +502,7 @@ export default function app(data) {
       ])
       const first = this.normalizeLeg(firstResult || this.estimateRouteOrZero(from, stationFrom), from)
       const second = this.normalizeLeg(secondResult || this.estimateRouteOrZero(stationTo, to), stationTo)
-      return this.trainResult(from, to, first, second, Boolean(firstResult && secondResult))
+      return this.trainResult(from, to, stationFrom, stationTo, first, second, Boolean(firstResult && secondResult))
     },
 
     async loadRoute() {
@@ -523,6 +533,7 @@ export default function app(data) {
           ? Boolean(this.geo.exact)
           : Boolean(this.geo.source) && !['override', 'haversine', 'bypass', 'train'].includes(this.geo.source)
         if (resolved) {
+          this.routeLoading = false
           this.refreshMap()
           return
         }
@@ -567,13 +578,12 @@ export default function app(data) {
     /* ---------- data helpers ---------- */
 
     findPoint(value) {
-      const needle = String(value || '').trim().toLowerCase()
+      const needle = this.normalize(value)
       if (!needle) return null
-      return (
-        this.points.find((p) => p.name.toLowerCase() === needle) ||
-        this.points.find((p) => (p.alias || []).some((a) => a.toLowerCase() === needle)) ||
-        null
-      )
+      const names = this.points.filter((p) => this.normalize(p.name) === needle)
+      if (names.length) return names.length === 1 ? names[0] : null
+      const aliases = this.points.filter((p) => (p.alias || []).some((a) => this.normalize(a) === needle))
+      return aliases.length === 1 ? aliases[0] : null
     },
 
     normalize(value) {
@@ -584,20 +594,7 @@ export default function app(data) {
     },
 
     get defaultPointList() {
-      const seen = new Set()
-      const out = []
-      const push = (point) => {
-        if (point && !seen.has(point.id)) {
-          seen.add(point.id)
-          out.push(point)
-        }
-      }
-      this.routes.popular.forEach((route) => {
-        push(this.points.find((p) => p.id === route.from))
-        push(this.points.find((p) => p.id === route.to))
-      })
-      this.points.forEach(push)
-      return out.slice(0, 8)
+      return this.points
     },
 
     searchPoints(query) {
@@ -622,7 +619,6 @@ export default function app(data) {
 
       return scored
         .sort((a, b) => a.score - b.score || a.point.name.localeCompare(b.point.name))
-        .slice(0, 8)
         .map((item) => item.point)
     },
 
@@ -663,8 +659,8 @@ export default function app(data) {
 
     onFieldInput(which, event) {
       const value = event.target.value
-      if (which === 'from') this.fromName = value
-      else this.toName = value
+      this[which + 'Id'] = ''
+      this[which + 'Name'] = value
       const state = this.listState[which]
       state.query = value
       state.index = -1
@@ -695,8 +691,8 @@ export default function app(data) {
     },
 
     pickPoint(which, point) {
-      if (which === 'from') this.fromName = point.name
-      else this.toName = point.name
+      this[which + 'Id'] = point.id
+      this[which + 'Name'] = point.name
       this.closeList(which)
     },
 
@@ -791,11 +787,15 @@ export default function app(data) {
     },
 
     get fromPoint() {
-      return this.findPoint(this.fromName)
+      return this.resolvePoint(this.fromId, this.fromName)
     },
 
     get toPoint() {
-      return this.findPoint(this.toName)
+      return this.resolvePoint(this.toId, this.toName)
+    },
+
+    resolvePoint(id, name) {
+      return this.points.find((p) => p.id === id && p.name === name) || this.findPoint(name)
     },
 
     get routeInfo() {
@@ -936,15 +936,26 @@ export default function app(data) {
     },
 
     get canBook() {
-      if (this.labMode || !this.routeInfo || !this.selectedTariff) return false
+      if (this.labMode || this.routeLoading || !this.routeInfo || !this.selectedTariff) return false
       if (this.breakdownFor(this.selectedTariff)?.onRequest) return true
       return Boolean(this.total) && this.passengers <= this.selectedTariff.seats
     },
 
+    get quickRoutes() {
+      const list = Array.isArray(this.routes.quick) && this.routes.quick.length
+        ? this.routes.quick
+        : (this.routes.popular || [])
+      return this.buildRouteCards(list)
+    },
+
     get popularRoutes() {
+      return this.buildRouteCards(this.routes.popular || [])
+    },
+
+    buildRouteCards(list) {
       const economy = this.tariffs.find((t) => t.id === this.routes.tariff) || this.tariffs[0]
       if (!economy) return []
-      return this.routes.popular
+      return list
         .map((r) => {
           const from = this.points.find((p) => p.id === r.from)
           const to = this.points.find((p) => p.id === r.to)
@@ -966,15 +977,18 @@ export default function app(data) {
     setRoute(fromId, toId) {
       const from = this.points.find((p) => p.id === fromId)
       const to = this.points.find((p) => p.id === toId)
-      if (from) this.fromName = from.name
-      if (to) this.toName = to.name
+      if (from) this.pickPoint('from', from)
+      if (to) this.pickPoint('to', to)
       this.scrollToCalculator()
     },
 
     swap() {
       const from = this.fromName
+      const fromId = this.fromId
       this.fromName = this.toName
       this.toName = from
+      this.fromId = this.toId
+      this.toId = fromId
     },
 
     get maxPassengers() {
@@ -1068,7 +1082,7 @@ export default function app(data) {
     },
 
     async submitBooking() {
-      if (this.labMode || this.submitting) return
+      if (!this.canBook || this.submitting) return
       if (!this.validateBooking() || !this.selectedTariff || !this.fromPoint || !this.toPoint) return
 
       const order = this.buildOrder(this.selectedTariff)
@@ -1096,12 +1110,15 @@ export default function app(data) {
       }
     },
 
+    orderAutoLegs(info) {
+      return info?.mode === 'train' && Array.isArray(info.legs)
+        ? info.legs.filter((leg) => leg.type === 'auto').map(({ from, to, km, source }) => ({ from, to, km, source }))
+        : []
+    },
+
     buildOrder(tariff) {
       const isRequest = Boolean(this.breakdownFor(tariff)?.onRequest)
       const info = this.routeInfo
-      const autoLegs = info?.mode === 'train' && Array.isArray(info.legs)
-        ? info.legs.filter((leg) => leg.type === 'auto').map((leg) => ({ from: leg.from, to: leg.to, km: leg.km }))
-        : []
       return {
         id: `PT-${Math.random().toString(36).slice(2, 7).toUpperCase()}`,
         delivered: false,
@@ -1119,10 +1136,11 @@ export default function app(data) {
         tariffSlug: tariff.id,
         cars: tariff.cars,
         km: info ? info.km : null,
+        distanceSource: info?.source || '',
         minutes: info ? info.minutes : null,
         crossing: this.isCrossRegion ? this.activeCrossingMode : '',
         crossingLabel: this.isCrossRegion ? this.crossingModeLabel : '',
-        legs: autoLegs,
+        legs: this.orderAutoLegs(info),
         clientTotal: isRequest ? null : this.total,
         price: isRequest ? 'по запросу' : money(this.total),
         name: this.name.trim(),
@@ -1146,6 +1164,7 @@ export default function app(data) {
         extra_stop: order.extraStop,
         child_seat: order.childSeat,
         distance_km: order.km,
+        distance_source: order.distanceSource,
         duration_minutes: order.minutes,
         total: order.clientTotal,
         crossing_mode: order.crossing,

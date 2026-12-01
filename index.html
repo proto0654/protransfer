@@ -509,7 +509,7 @@
                 <div class="mt-4">
                   <p class="text-[10px] font-extrabold uppercase tracking-[0.14em] text-ink/35" data-pt-copy="calc_popular">Часто заказывают</p>
                   <div class="mt-2 flex flex-wrap gap-2">
-                    <template x-for="r in popularRoutes" :key="r.from.id + '-' + r.to.id">
+                    <template x-for="r in quickRoutes" :key="r.from.id + '-' + r.to.id">
                       <button
                         type="button"
                         @click="setRoute(r.from.id, r.to.id)"
@@ -1408,7 +1408,7 @@
 
             <p x-show="submitError" x-cloak role="alert" aria-live="polite" class="text-[12px] font-semibold leading-relaxed text-red-600" x-text="submitError"></p>
 
-            <button type="submit" class="btn btn-accent btn-lg w-full disabled:cursor-not-allowed disabled:opacity-60" :disabled="submitting">
+            <button type="submit" class="btn btn-accent btn-lg w-full disabled:cursor-not-allowed disabled:opacity-60" :disabled="submitting || !canBook">
               <span x-text="submitting ? 'Отправляем…' : 'Отправить заявку'"></span>
               <svg class="icon h-4 w-4" aria-hidden="true"><use href="#i-arrow-right" /></svg>
             </button>

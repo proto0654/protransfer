@@ -479,6 +479,7 @@ add_action('carbon_fields_register_fields', function () {
             Field::make('html', 'pt_route_overrides_intro')->set_html(static function (): string {
                 $url = admin_url('edit.php?post_type=pt_tariff&page=pt-calc-debug');
                 return '<p>Задайте расстояние для случая, когда карты не построят маршрут, или настройте свою цену по тарифу. Настройка действует в обе стороны.</p>'
+                    . '<p>Галки «Быстрый выбор» и «Карточка на главной» сразу выводят этот маршрут в калькулятор и в блок популярных направлений.</p>'
                     . '<p>После сохранения <a href="' . esc_url($url) . '">проверьте цену в калькуляторе</a>.</p>';
             }),
             Field::make('complex', 'pt_route_overrides', 'Км и цены маршрутов')
@@ -490,6 +491,14 @@ add_action('carbon_fields_register_fields', function () {
                     Field::make('select', 'to_slug', 'Куда')->add_options($route_options('pt_route_overrides'))
                         ->set_width(35),
                     Field::make('text', 'km', 'Расстояние, км')->set_width(30)->set_attribute('type', 'number'),
+                    Field::make('checkbox', 'quick', 'Быстрый выбор в калькуляторе')
+                        ->set_option_value('1')
+                        ->set_width(50)
+                        ->set_help_text('Маршрут появится кнопкой в блоке «Часто заказывают».'),
+                    Field::make('checkbox', 'card', 'Карточка на главной')
+                        ->set_option_value('1')
+                        ->set_width(50)
+                        ->set_help_text('Маршрут появится в блоке «Популярные направления».'),
                 ], $route_price_fields))
                 ->set_header_template('<%- from_slug %> → <%- to_slug %>: <%- km %> км'),
         ])

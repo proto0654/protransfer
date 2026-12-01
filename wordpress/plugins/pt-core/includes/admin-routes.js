@@ -18,7 +18,7 @@
     // (`...[_pt_route_overrides][3][_from_slug]`), so `_?` is required to read
     // the real DOM; the canonical key returned stays unprefixed. The hidden
     // row marker `[value]` never matches the allowed slugs.
-    const match = /^carbon_fields_compact_input\[[^\]]*\]\[[^\]]*\]\[_?(from_slug|to_slug|km|(?:fixed_)?price_[A-Za-z0-9_]+)\]$/.exec(String(name || ''))
+    const match = /^carbon_fields_compact_input\[[^\]]*\]\[[^\]]*\]\[_?(from_slug|to_slug|km|quick|card|(?:fixed_)?price_[A-Za-z0-9_]+)\]$/.exec(String(name || ''))
     return match ? match[1] : ''
   }
 
@@ -30,11 +30,13 @@
   }
 
   /** Readable row heading built from the selected point labels. */
-  function formatTitle({ from, to, km, prices } = {}) {
+  function formatTitle({ from, to, km, quick, card, prices } = {}) {
     const fromLabel = String(from ?? '').trim() || NOT_SELECTED
     const toLabel = String(to ?? '').trim() || NOT_SELECTED
     const distance = String(km ?? '').trim()
+    const flags = [quick ? 'быстрый выбор' : '', card ? 'карточка' : ''].filter(Boolean)
     const base = fromLabel + ' → ' + toLabel + (distance === '' ? '' : ': ' + distance + ' км')
+      + (flags.length ? ' · ' + flags.join(' · ') : '')
 
     // Own route prices are the point of this screen, so a saved one is visible
     // in the collapsed header without opening the row.
@@ -125,6 +127,13 @@
       '.pt-route-prices-toggle strong{color:#1d2327;font-weight:600}',
       '.pt-route-prices-toggle .button{flex:none}',
       '.pt-route-price-field--hidden{display:none !important}',
+      '.cf-field.pt-route-price-field{box-sizing:border-box;width:50% !important;margin:0 0 8px !important;padding:14px 16px 16px !important;background:#fff;border:1px solid #dcdcde !important}',
+      '.cf-field.pt-route-price-field--rate{clear:left;border-radius:6px 0 0 6px}',
+      '.cf-field.pt-route-price-field--fixed{border-left:0 !important;border-radius:0 6px 6px 0}',
+      '.cf-field.pt-route-price-field::before{display:block;min-height:20px;margin-bottom:10px;font-size:14px;font-weight:600;line-height:20px;color:#1d2327;content:attr(data-pt-tariff)}',
+      '.cf-field.pt-route-price-field--fixed::before{content:"\\00a0"}',
+      '.cf-field.pt-route-price-field input{width:100%}',
+      '@media(max-width:782px){.cf-field.pt-route-price-field{width:100% !important}.cf-field.pt-route-price-field--rate{margin-bottom:0 !important;border-radius:6px 6px 0 0}.cf-field.pt-route-price-field--fixed{border-left:1px solid #dcdcde !important;border-top:0 !important;border-radius:0 0 6px 6px;padding-top:0 !important}.cf-field.pt-route-price-field--fixed::before{display:none}}',
     ].join('')
     document.head.appendChild(style)
   }
@@ -151,6 +160,16 @@
   function ensurePricesToggle(row) {
     const controls = priceControls(row)
     if (controls.length === 0) return
+    const labels = priceLabels()
+    controls.forEach((control) => {
+      const key = fieldSlug(control.name)
+      const fixed = key.startsWith('fixed_')
+      const tariffKey = key.replace(/^fixed_/, '')
+      const box = fieldBox(control)
+      box.classList.add('pt-route-price-field', fixed ? 'pt-route-price-field--fixed' : 'pt-route-price-field--rate')
+      const title = labels[tariffKey] || tariffKey.replace(/^price_/, '').replace(/_/g, ' ')
+      if (box.dataset.ptTariff !== title) box.dataset.ptTariff = title
+    })
     const firstBox = fieldBox(controls[0])
     const parent = firstBox.parentElement
     if (!parent) return
@@ -160,7 +179,7 @@
       toggle.className = TOGGLE_CLASS
       const text = document.createElement('span')
       text.className = 'pt-route-prices-toggle__text'
-      text.innerHTML = '<strong>Цены по тарифам</strong> — укажите итог за маршрут или свою ставку за километр.'
+      text.innerHTML = '<strong>Цены по тарифам</strong><br>Для каждого тарифа укажите ставку за километр или цену за весь маршрут. Если заполнены оба поля, применяется цена за маршрут.'
       const button = document.createElement('button')
       button.type = 'button'
       button.className = 'button button-small'
@@ -193,6 +212,8 @@
       from: selectedLabel(byKey.from_slug),
       to: selectedLabel(byKey.to_slug),
       km: controlValue(byKey.km),
+      quick: Boolean(byKey.quick && byKey.quick.checked),
+      card: Boolean(byKey.card && byKey.card.checked),
       prices: collectPrices(byKey),
     })
     // Carbon re-renders the template header itself, so only replace real changes.

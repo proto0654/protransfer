@@ -94,6 +94,7 @@ test('submitBooking posts the calculator state and accepts only a 201', async ()
     assert.equal(body.extra_stop, false)
     assert.equal(body.child_seat, false)
     assert.ok(body.distance_km > 0)
+    assert.equal(body.distance_source, 'haversine')
     assert.equal(body.total, state.total)
     assert.equal(body.consent, true)
     assert.equal(body.company, '')
@@ -108,6 +109,27 @@ test('submitBooking posts the calculator state and accepts only a 201', async ()
   } finally {
     restoreWindow()
   }
+})
+
+test('booking waits for the current route to finish loading', async () => {
+  const state = instance()
+  const calls = []
+  state.sendOrder = async (order) => {
+    calls.push(order)
+    return { delivered: true }
+  }
+  installStorage()
+  state.routeLoading = true
+  assert.equal(state.canBook, false)
+  await state.submitBooking()
+  assert.equal(calls.length, 0)
+
+  state.geo = { key: 'airport|yalta', mode: 'direct', km: 100, rawMinutes: 155, source: 'osrm' }
+  state.routeLoading = false
+  await state.submitBooking()
+  assert.equal(calls.length, 1)
+  assert.equal(calls[0].km, 100)
+  assert.equal(calls[0].distanceSource, 'osrm')
 })
 
 test('window.ptApiBase prefixes the endpoint', async () => {

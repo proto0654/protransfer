@@ -33,8 +33,36 @@ test('a point is found by name, city and search variants without a type', () => 
 
 test('the suggestion list and the row subtitle no longer depend on a type', () => {
   const state = instance()
-  assert.deepEqual(state.defaultPointList.map((p) => p.id), ['sip-air', 'kerch', 'kerch-yuzhnaya'])
+  assert.deepEqual(state.defaultPointList.map((p) => p.id), points.map((p) => p.id))
   assert.equal(state.pointLabel(points[0]), 'Керчь')
   assert.equal(state.pointLabel(points[1]), '')
   assert.equal(state.pointLabel(points[2]), 'Симферополь')
+})
+
+test('both dropdowns show every point and every matching search result', () => {
+  const many = Array.from({ length: 12 }, (_, i) => ({ id: `p${i}`, name: `Город ${i}`, alias: [] }))
+  const state = instance(many)
+  for (const field of ['from', 'to']) {
+    state.openList(field)
+    assert.equal(state.listFor(field).length, 12)
+    state.listState[field].query = 'город'
+    assert.equal(state.listFor(field).length, 12)
+    state.pickPoint(field, state.listFor(field)[11])
+    assert.equal(field === 'from' ? state.fromPoint.id : state.toPoint.id, state.listFor(field)[11].id)
+  }
+})
+
+test('choosing and swapping points preserves identity when names match', () => {
+  const first = { id: 'a', name: 'Вокзал', city: 'Первый город' }
+  const second = { id: 'b', name: 'Вокзал', city: 'Второй город' }
+  const state = instance([first, second])
+  state.onFieldInput('from', { target: { value: 'Вокзал' } })
+  assert.equal(state.fromPoint, null)
+  state.pickPoint('from', second)
+  state.pickPoint('to', first)
+  assert.equal(state.fromPoint.id, 'b')
+  assert.equal(state.toPoint.id, 'a')
+  state.swap()
+  assert.equal(state.fromPoint.id, 'a')
+  assert.equal(state.toPoint.id, 'b')
 })

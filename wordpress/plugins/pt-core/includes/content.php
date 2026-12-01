@@ -6,15 +6,15 @@ if (!defined('ABSPATH')) {
 function pt_register_types(): void
 {
     $types = [
-        'pt_point' => ['Точки', 'Точка', 'dashicons-location'],
-        'pt_tariff' => ['Тарифы', 'Тариф', 'dashicons-car'],
-        'pt_faq' => ['Вопросы и ответы', 'Вопрос', 'dashicons-editor-help'],
-        'pt_review' => ['Отзывы', 'Отзыв', 'dashicons-star-filled'],
-        'pt_order' => ['Заявки', 'Заявка', 'dashicons-email-alt'],
-        'pt_settings' => ['Общие данные', 'Общие данные', 'dashicons-admin-generic'],
+        'pt_order' => ['Заявки', 'Заявка', 'dashicons-email-alt', 26],
+        'pt_point' => ['Точки', 'Точка', 'dashicons-location', 28],
+        'pt_tariff' => ['Тарифы', 'Тариф', 'dashicons-car', 29],
+        'pt_settings' => ['Настройки сайта', 'Настройки сайта', 'dashicons-edit-page', 30],
+        'pt_faq' => ['Вопросы и ответы', 'Вопрос', 'dashicons-editor-help', 31],
+        'pt_review' => ['Отзывы', 'Отзыв', 'dashicons-star-filled', 32],
     ];
 
-    foreach ($types as $type => [$plural, $singular, $icon]) {
+    foreach ($types as $type => [$plural, $singular, $icon, $position]) {
         $args = [
             'labels' => [
                 'name' => $plural,
@@ -29,6 +29,7 @@ function pt_register_types(): void
             'show_in_rest' => false,
             'has_archive' => false,
             'menu_icon' => $icon,
+            'menu_position' => $position,
             'supports' => ['title', 'page-attributes'],
             'capability_type' => 'page',
             'map_meta_cap' => true,
@@ -39,6 +40,8 @@ function pt_register_types(): void
         }
 
         if ($type === 'pt_settings') {
+            $args['labels']['menu_name'] = 'Контент сайта';
+            $args['labels']['all_items'] = 'Настройки сайта';
             $args['capabilities'] = ['create_posts' => 'do_not_allow'];
             $args['supports'] = ['title'];
         }
@@ -117,6 +120,17 @@ function pt_settings_id(): int
     $id = (int) get_option('pt_settings_id');
     return $id > 0 ? $id : pt_ensure_settings_post();
 }
+
+add_action('load-edit.php', function () {
+    if ($_GET !== ['post_type' => 'pt_settings'] || ($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET') {
+        return;
+    }
+
+    $edit_url = get_edit_post_link(pt_settings_id(), 'raw');
+    if ($edit_url && wp_safe_redirect($edit_url)) {
+        exit;
+    }
+});
 
 function pt_point_by_slug(string $slug): ?WP_Post
 {

@@ -6,8 +6,8 @@ if (!defined('ABSPATH')) {
 add_action('admin_menu', function () {
     add_submenu_page(
         'edit.php?post_type=pt_tariff',
-        'Отладка калькулятора',
-        'Отладка',
+        'Проверка расчёта',
+        'Проверка расчёта',
         'manage_options',
         'pt-calc-debug',
         'pt_render_calc_debug_page'
@@ -147,14 +147,14 @@ function pt_render_calc_debug_page(): void
     }
     ?>
     <div class="wrap">
-      <h1>Отладка калькулятора</h1>
+      <h1>Проверка расчёта</h1>
       <h2>Калькулятор сайта</h2>
       <p>Это тот же калькулятор, что на сайте. Выберите маршрут и тариф: ниже синхронизируются параметры серверной проверки. Настройки справа применяются к пробному расчёту до сохранения.</p>
       <iframe id="pt-calc-frontend" title="Калькулятор сайта для проверки" src="<?php echo esc_url(add_query_arg('pt_calc_debug', '1', home_url('/'))); ?>" style="width:100%;height:1150px;border:1px solid #ccd0d4;background:white" loading="lazy"></iframe>
       <h2>Серверная проверка и настройки</h2>
 
       <p>Серверная проверка использует тарифы и точки. Сайт сначала запрашивает Яндекс или OSRM; чтобы сравнить цену, введите километраж с сайта вручную.</p>
-      <p><a href="<?php echo esc_url(admin_url('edit.php?post_type=pt_tariff&page=pt-calculator')); ?>">Настройки расчёта</a> · <a href="<?php echo esc_url(admin_url('edit.php?post_type=pt_point&page=pt-routes')); ?>">Маршруты: км и цены</a> · <a href="<?php echo esc_url(admin_url('edit.php?post_type=pt_tariff')); ?>">Тарифы</a></p>
+      <p><a href="<?php echo esc_url(admin_url('edit.php?post_type=pt_tariff&page=pt-calculator')); ?>">Настройки расчёта</a> · <a href="<?php echo esc_url(admin_url('admin.php?page=pt-routes')); ?>">Маршруты: км и цены</a> · <a href="<?php echo esc_url(admin_url('edit.php?post_type=pt_tariff')); ?>">Тарифы</a></p>
       <div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
       <div style="flex:1 1 420px;min-width:0">
       <form method="post" id="pt-debug-form" data-ajax-url="<?php echo esc_url(admin_url('admin-ajax.php')); ?>" data-nonce="<?php echo esc_attr(wp_create_nonce('pt_calc_debug')); ?>">

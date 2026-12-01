@@ -264,11 +264,9 @@ add_action('carbon_fields_register_fields', function () {
                 ]),
         ]);
 
-    Container::make('post_meta', 'Контакты и контент')
+    Container::make('post_meta', 'Контактные данные')
         ->where('post_type', '=', 'pt_settings')
         ->add_fields([
-            Field::make('text', 'pt_brand', 'Бренд'),
-            Field::make('text', 'pt_tagline', 'Слоган'),
             Field::make('text', 'pt_phone', 'Телефон'),
             Field::make('text', 'pt_phone_href', 'Телефон (ссылка)'),
             Field::make('text', 'pt_telegram', 'Telegram'),
@@ -276,13 +274,14 @@ add_action('carbon_fields_register_fields', function () {
             Field::make('text', 'pt_email', 'Email'),
             Field::make('text', 'pt_address', 'Адрес'),
             Field::make('text', 'pt_hours', 'Часы работы'),
-            Field::make('text', 'pt_map_api_key', 'Ключ API Яндекс Карт'),
-            Field::make('text', 'pt_tg_bot_token', 'Telegram: токен бота'),
-            Field::make('text', 'pt_tg_chat_id', 'Telegram: chat id'),
-            Field::make('text', 'pt_max_bot_token', 'MAX: токен бота'),
-            Field::make('text', 'pt_max_chat_id', 'MAX: chat id группы'),
-            Field::make('text', 'pt_rating', 'Рейтинг'),
-            Field::make('text', 'pt_reviews_count', 'Число отзывов'),
+        ]);
+
+    $section_fields = [
+        'Бренд' => [
+            Field::make('text', 'pt_brand', 'Бренд'),
+            Field::make('text', 'pt_tagline', 'Слоган'),
+        ],
+        'Первый экран' => [
             Field::make('complex', 'pt_stats', 'Статистика')
                 ->setup_labels(['singular_name' => 'показатель', 'plural_name' => 'показатели'])
                 ->add_fields([
@@ -290,6 +289,8 @@ add_action('carbon_fields_register_fields', function () {
                     Field::make('text', 'label', 'Подпись')->set_width(60),
                 ])
                 ->set_header_template('<%- stat_value %> — <%- label %>'),
+        ],
+        'Преимущества' => [
             Field::make('complex', 'pt_advantages', 'Преимущества')
                 ->setup_labels(['singular_name' => 'преимущество', 'plural_name' => 'преимущества'])
                 ->add_fields([
@@ -298,6 +299,8 @@ add_action('carbon_fields_register_fields', function () {
                     Field::make('textarea', 'text', 'Текст')->set_width(50),
                 ])
                 ->set_header_template('<%- title %>'),
+        ],
+        'Как это работает' => [
             Field::make('complex', 'pt_steps', 'Шаги')
                 ->setup_labels(['singular_name' => 'шаг', 'plural_name' => 'шаги'])
                 ->add_fields([
@@ -305,6 +308,8 @@ add_action('carbon_fields_register_fields', function () {
                     Field::make('textarea', 'text', 'Текст')->set_width(60),
                 ])
                 ->set_header_template('<%- title %>'),
+        ],
+        'Услуги' => [
             Field::make('complex', 'pt_services', 'Услуги')
                 ->setup_labels(['singular_name' => 'услуга', 'plural_name' => 'услуги'])
                 ->add_fields([
@@ -319,7 +324,22 @@ add_action('carbon_fields_register_fields', function () {
                     Field::make('text', 'label', 'Способ'),
                 ])
                 ->set_header_template('<%- label %>'),
-        ]);
+        ],
+        'Отзывы' => [
+            Field::make('text', 'pt_rating', 'Рейтинг'),
+            Field::make('text', 'pt_reviews_count', 'Число отзывов'),
+        ],
+        'Направления' => [
+            Field::make('html', 'pt_popular_routes_link')->set_html(static function (): string {
+                if (!current_user_can('manage_options')) {
+                    return '';
+                }
+
+                $url = admin_url('edit.php?post_type=pt_settings&page=pt-popular-routes');
+                return '<a href="' . esc_url($url) . '">Изменить карточки популярных направлений</a>';
+            }),
+        ],
+    ];
 
     $content_groups = [];
     $group_labels = [
@@ -336,7 +356,7 @@ add_action('carbon_fields_register_fields', function () {
     foreach ($content_groups as $group => $fields) {
         Container::make('post_meta', 'Лендинг: ' . $group)
             ->where('post_type', '=', 'pt_settings')
-            ->add_fields($fields);
+            ->add_fields(array_merge($fields, $section_fields[$group] ?? []));
     }
     Container::make('post_meta', 'Поисковые системы и обложка')
         ->where('post_type', '=', 'pt_settings')
@@ -344,6 +364,15 @@ add_action('carbon_fields_register_fields', function () {
             Field::make('text', 'pt_seo_title', 'Заголовок страницы для поисковых систем'),
             Field::make('textarea', 'pt_seo_description', 'Описание страницы для поисковых систем'),
             Field::make('image', 'pt_hero_image', 'Фоновое изображение первого экрана'),
+        ]);
+    Container::make('post_meta', 'Интеграции')
+        ->where('post_type', '=', 'pt_settings')
+        ->add_fields([
+            Field::make('text', 'pt_map_api_key', 'Ключ API Яндекс Карт'),
+            Field::make('text', 'pt_tg_bot_token', 'Telegram: токен бота'),
+            Field::make('text', 'pt_tg_chat_id', 'Telegram: chat id'),
+            Field::make('text', 'pt_max_bot_token', 'MAX: токен бота'),
+            Field::make('text', 'pt_max_chat_id', 'MAX: chat id группы'),
         ]);
 
     $calc_defaults = pt_calc_defaults();
@@ -398,9 +427,33 @@ add_action('carbon_fields_register_fields', function () {
     $route_options = static function (string $option): callable {
         return static fn (): array => pt_route_point_options(pt_route_saved_rows($option));
     };
-    $route_points_help = 'Переименование точки не меняет её код, поэтому маршрут продолжит работать. Если изменить код (slug) точки, сохранённые маршруты сломаются. «точка не найдена» — сохранённый код без опубликованной точки.';
-    $route_help = $route_points_help . ' Км нужны только для маршрутов, которые считаются без карт.';
-    $route_price_help = $route_help . ' Цена за весь маршрут задаёт итог для выбранного тарифа. Если поле пустое, стоимость рассчитывается по километражу.';
+    $route_points_help = 'Если видите «точка не найдена», проверьте, опубликована ли точка, или выберите другую.';
+
+    Container::make('theme_options', 'Популярные направления')
+        ->set_page_parent('edit.php?post_type=pt_settings')
+        ->set_page_file('pt-popular-routes')
+        ->add_fields([
+            Field::make('html', 'pt_popular_routes_intro')->set_html(static function (): string {
+                $html = '<p>Выберите, какие карточки показать на главной. Перетащите строки, чтобы изменить их порядок.</p>';
+                $edit_url = get_edit_post_link(pt_settings_id(), 'raw');
+                if ($edit_url) {
+                    $html .= '<p><a href="' . esc_url($edit_url . '#pt-settings-napravleniya') . '">Изменить заголовок и текст блока</a></p>';
+                }
+                return $html;
+            }),
+            Field::make('select', 'pt_popular_tariff', 'Тариф для цен на карточках')->add_options($route_tariffs)
+                ->set_help_text('По этому тарифу выводится стоимость поездки в одну сторону.'),
+            Field::make('complex', 'pt_popular_routes', 'Карточки направлений')
+                ->setup_labels(['singular_name' => 'направление', 'plural_name' => 'направления'])
+                ->set_help_text($route_points_help)
+                ->add_fields([
+                    Field::make('select', 'from_slug', 'Откуда')->add_options($route_options('pt_popular_routes'))
+                        ->set_width(50),
+                    Field::make('select', 'to_slug', 'Куда')->add_options($route_options('pt_popular_routes'))
+                        ->set_width(50),
+                ])
+                ->set_header_template('<%- from_slug %> → <%- to_slug %>'),
+        ]);
 
     // One own-price field per published tariff: the client asked for a price
     // per route and per tariff, so the tariff list drives these fields.
@@ -419,10 +472,28 @@ add_action('carbon_fields_register_fields', function () {
     }
 
     Container::make('theme_options', 'Маршруты')
-        ->set_page_parent('edit.php?post_type=pt_point')
         ->set_page_file('pt-routes')
-        ->add_fields([
-            Field::make('select', 'pt_popular_tariff', 'Тариф для цен популярных направлений')->add_options($route_tariffs),
+        ->set_page_menu_position(27)
+        ->set_icon('dashicons-randomize')
+        ->add_tab('Расстояния и цены', [
+            Field::make('html', 'pt_route_overrides_intro')->set_html(static function (): string {
+                $url = admin_url('edit.php?post_type=pt_tariff&page=pt-calc-debug');
+                return '<p>Задайте расстояние для случая, когда карты не построят маршрут, или настройте свою цену по тарифу. Настройка действует в обе стороны.</p>'
+                    . '<p>После сохранения <a href="' . esc_url($url) . '">проверьте цену в калькуляторе</a>.</p>';
+            }),
+            Field::make('complex', 'pt_route_overrides', 'Км и цены маршрутов')
+                ->setup_labels(['singular_name' => 'маршрут', 'plural_name' => 'маршруты'])
+                ->set_help_text($route_points_help)
+                ->add_fields(array_merge([
+                    Field::make('select', 'from_slug', 'Откуда')->add_options($route_options('pt_route_overrides'))
+                        ->set_width(35),
+                    Field::make('select', 'to_slug', 'Куда')->add_options($route_options('pt_route_overrides'))
+                        ->set_width(35),
+                    Field::make('text', 'km', 'Расстояние, км')->set_width(30)->set_attribute('type', 'number'),
+                ], $route_price_fields))
+                ->set_header_template('<%- from_slug %> → <%- to_slug %>: <%- km %> км'),
+        ])
+        ->add_tab('Керченский пролив', [
             // Мост закрыт для автомобилей: межрегиональные маршруты по умолчанию
             // идут через перешеек, а поезд — вариант с двумя автомобилями.
             Field::make('select', 'pt_crossing_enabled', 'Комбинированный маршрут через Керченский пролив')
@@ -445,41 +516,30 @@ add_action('carbon_fields_register_fields', function () {
                 ->set_default_value((string) pt_crossing_defaults()['transferMinutes'])
                 ->set_attribute('type', 'number')
                 ->set_attribute('min', '0'),
-            Field::make('complex', 'pt_popular_routes', 'Популярные направления')
-                ->setup_labels(['singular_name' => 'направление', 'plural_name' => 'направления'])
-                ->set_help_text($route_help)
-                ->add_fields([
-                    Field::make('select', 'from_slug', 'Откуда')->add_options($route_options('pt_popular_routes'))
-                        ->set_width(50),
-                    Field::make('select', 'to_slug', 'Куда')->add_options($route_options('pt_popular_routes'))
-                        ->set_width(50),
-                ])
-                ->set_header_template('<%- from_slug %> → <%- to_slug %>'),
-            Field::make('complex', 'pt_route_overrides', 'Км и цены маршрутов')
-                ->setup_labels(['singular_name' => 'маршрут', 'plural_name' => 'маршруты'])
-                ->set_help_text($route_price_help)
-                ->add_fields(array_merge([
-                    Field::make('select', 'from_slug', 'Откуда')->add_options($route_options('pt_route_overrides'))
-                        ->set_width(35),
-                    Field::make('select', 'to_slug', 'Куда')->add_options($route_options('pt_route_overrides'))
-                        ->set_width(35),
-                    Field::make('text', 'km', 'км')->set_width(30)->set_attribute('type', 'number'),
-                ], $route_price_fields))
-                ->set_header_template('<%- from_slug %> → <%- to_slug %>: <%- km %> км'),
         ]);
 });
 
+// Catch old bookmarks before WordPress checks access to the former submenu.
+add_action('admin_menu', function () {
+    global $pagenow;
+    if ($pagenow !== 'edit.php' || ($_GET['post_type'] ?? '') !== 'pt_point'
+        || ($_GET['page'] ?? '') !== 'pt-routes' || ($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET'
+        || !current_user_can('manage_options')) {
+        return;
+    }
+
+    if (wp_safe_redirect(admin_url('admin.php?page=pt-routes'))) {
+        exit;
+    }
+});
+
 // Carbon puts the readable labels only in the select options, so replace the
-// code-based row header on the routes screen with the selected point names.
+// code-based row headers with the selected point names on both editors.
 add_action('admin_enqueue_scripts', function ($hook) {
-    if ($hook !== 'pt_point_page_pt-routes') {
+    if (!in_array($hook, ['toplevel_page_pt-routes', 'pt_settings_page_pt-popular-routes'], true)) {
         return;
     }
-    $screen = get_current_screen();
-    if (!$screen || $screen->id !== 'pt_point_page_pt-routes') {
-        return;
-    }
-    wp_enqueue_script('pt-admin-routes', PT_CORE_URL . 'includes/admin-routes.js', [], PT_CORE_VERSION, true);
+    wp_enqueue_script('pt-admin-routes', PT_CORE_URL . 'includes/admin-routes.js', [], (string) filemtime(__DIR__ . '/admin-routes.js'), true);
     // Tariff titles for the row headers: «Ялта → Симферополь: 50 км · Эконом 24 ₽/км».
     wp_localize_script('pt-admin-routes', 'ptAdminRoutes', ['prices' => pt_route_price_choices()]);
 });

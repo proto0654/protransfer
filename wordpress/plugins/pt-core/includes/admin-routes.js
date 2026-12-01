@@ -75,6 +75,7 @@
   }
   if (typeof document === 'undefined') return
 
+  let form
   let scheduled = false
 
   function collectPrices(byKey) {
@@ -200,7 +201,7 @@
 
   function updateAll() {
     scheduled = false
-    document.querySelectorAll(GROUPS + ' ' + ROW).forEach(updateRow)
+    form.querySelectorAll(GROUPS + ' ' + ROW).forEach(updateRow)
   }
 
   function schedule() {
@@ -227,19 +228,18 @@
   }
 
   function init() {
-    if (!document.querySelector(GROUPS)) return
+    form = document.getElementById('theme-options-form')
+    if (!form) return
 
     injectStyles()
-    document.addEventListener('change', onFieldEvent)
-    document.addEventListener('input', onFieldEvent)
-    document.addEventListener('click', onToggleClick)
+    form.addEventListener('change', onFieldEvent)
+    form.addEventListener('input', onFieldEvent)
+    form.addEventListener('click', onToggleClick)
 
-    // Adding, copying, removing or dragging a row changes the container children.
+    // Observe the form so updates also cover Carbon's initial render and replaced rows.
     if (typeof MutationObserver === 'function') {
       const observer = new MutationObserver(schedule)
-      document.querySelectorAll(GROUPS).forEach((group) => {
-        observer.observe(group, { childList: true, subtree: true })
-      })
+      observer.observe(form, { childList: true, subtree: true })
     }
 
     updateAll()

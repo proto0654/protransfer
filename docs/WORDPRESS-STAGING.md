@@ -57,7 +57,7 @@ For editor-facing section descriptions and examples, see [WordPress admin: secti
 
 ## Calculator settings and testing
 
-Calculator defaults are shared by PHP and the static frontend through `wordpress/plugins/pt-core/data/calc.json`. In WordPress, edit the saved values under **Тарифы → Калькулятор** and each tariff in **Тарифы**. **Тарифы → Отладка** embeds the real frontend calculator, a client-side formula breakdown, a synchronized server comparison and editable settings alongside it. The laboratory response is available only to users with `manage_options`; unsaved settings are sent to the same-origin iframe for preview and do not change stored values. Edits immediately update the preview without changing the site; press **Сохранить настройки** to apply them. Invalid non-positive divisors and speeds fall back to defaults.
+Calculator defaults are shared by PHP and the static frontend through `wordpress/plugins/pt-core/data/calc.json`. In WordPress, edit the saved values under **Тарифы → Калькулятор** and each tariff in **Тарифы**. **Тарифы → Проверка расчёта** embeds the real frontend calculator, a client-side formula breakdown, a synchronized server comparison and editable settings alongside it. The laboratory response is available only to users with `manage_options`; unsaved settings are sent to the same-origin iframe for preview and do not change stored values. Edits immediately update the preview without changing the site; press **Сохранить настройки** to apply them. Invalid non-positive divisors and speeds fall back to defaults.
 
 The website requests Yandex and OSRM before falling back to manual route distances and a coordinate estimate. The server debugger does not call those services. The embedded calculator synchronizes its displayed distance to the server comparison; it can also be entered manually; the displayed server time remains an estimate. The debugger does not submit an order. The landing posts real orders to `pt/v1/order`; WordPress validates them, recalculates the price and stores a `pt_order`. The order endpoint is not a payment integration.
 
@@ -65,9 +65,9 @@ Run `node --test scripts/calculator.test.js` with PHP and Node installed to comp
 
 ## Landing content and theme integration
 
-Edit **Общие данные → Настройки сайта** to manage brand, contacts, SEO title/description, the hero image, and grouped landing copy. The content schema in `wordpress/plugins/pt-core/data/content.json` defines labels and initial text for the same fields used by PHP and Vite. An unset field receives its initial text; explicitly saving empty text keeps it empty. The historical files under `mvp` are not modified by content updates.
+Edit **Контент сайта → Настройки сайта** to manage brand, contacts, SEO title/description, the hero image, and grouped landing copy. The content schema in `wordpress/plugins/pt-core/data/content.json` defines labels and initial text for the same fields used by PHP and Vite. An unset field receives its initial text; explicitly saving empty text keeps it empty. The historical files under `mvp` are not modified by content updates.
 
-FAQ, reviews, fleet and points retain their own editors. **Точки → Маршруты** selects the tariff displayed on popular route cards. The passenger limit is derived from fleet capacity. Form control labels, SVG decoration and layout remain template code.
+FAQ, reviews, fleet and points retain their own editors. **Контент сайта → Популярные направления** controls the cards and their displayed tariff. **Маршруты** holds fallback distances, route prices and Kerch Strait settings. The passenger limit is derived from fleet capacity. Form control labels, SVG decoration and layout remain template code.
 
 The child theme renders the built landing through WordPress, applies escaped content and SEO metadata, embeds public bootstrap data, and calls `wp_head`, `wp_body_open` and `wp_footer`. The frontend uses that embedded data without a second bootstrap request. Local Vite still uses the REST proxy, with an eight-second timeout and bundled JSON fallback. The main and preview source entries must remain identical.
 
@@ -87,7 +87,7 @@ The installed WP-CLI needs `--no-tablespaces=true` when exporting with `--column
 
 ## Order notifications on staging
 
-`wordpress/mu-plugins/pt-staging.php` registers `pt_order_notify_enabled` and returns the value of the `pt_tg_notify_staging` option, so notifications are off on the stand by default: no Telegram or MAX request leaves staging even when the bot credentials are filled in «Контакты и контент». The option name is historical (it gates every channel, not just Telegram). Orders are still validated, priced and stored; the attempt is recorded as skipped and the «Уведомление» column stays empty.
+`wordpress/mu-plugins/pt-staging.php` registers `pt_order_notify_enabled` and returns the value of the `pt_tg_notify_staging` option. Notifications are off on the stand by default, even with credentials saved in «Интеграции». The option gates both Telegram and MAX. WordPress still validates, prices and stores orders. It records the notification attempt as skipped and leaves the «Уведомление» column empty.
 
 Safe testing:
 - use a dedicated test bot and a private test chat/group, never the real business chat;

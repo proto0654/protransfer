@@ -8,12 +8,13 @@ This is an operator guide to the current Protransfer staging site. The quoted la
 
 | Admin section | What it controls | Typical task |
 |---|---|---|
-| «Общие данные» → «Настройки сайта» | Shared contacts, homepage copy, collections, SEO, hero image and legal text | Change a phone number, heading or photo |
+| «Контент сайта» → «Настройки сайта» | Shared contacts, homepage copy, collections, SEO, hero image and legal text | Change a phone number, heading or photo |
+| «Контент сайта» → «Популярные направления» | Homepage route cards, their order and the tariff used for their prices | Add a route card to the homepage |
 | «Точки» | Places offered by the route picker, their coordinates and search aliases | Add an airport, station or city |
-| «Точки» → «Маршруты» | Popular route pairs, tariff used on their cards and fallback road distances | Add a popular route or its manual distance |
+| «Маршруты» | Fallback distances, route-specific prices and Kerch Strait settings | Set a fixed price for a route or change the train stations |
 | «Тарифы» | Vehicle classes, capacity, photos and pricing inputs | Change the minimum price or add a class |
 | «Тарифы» → «Калькулятор» | Saved global calculation settings | Change rounding or an option price |
-| «Тарифы» → «Отладка» | Interactive quote preview and global settings | Test a route and understand the formula |
+| «Тарифы» → «Проверка расчёта» | Interactive quote preview and global settings | Test a route and understand the formula |
 | «Вопросы и ответы» | Question titles and answers | Add or edit a question |
 | «Отзывы» | Review author and review fields | Edit a review |
 | «Заявки» | Incoming orders, their prices, statuses and notification state | Inspect a new booking, confirm or cancel it, diagnose a Telegram failure |
@@ -32,13 +33,13 @@ All project post types use the named project boxes only. The standard «Прои
 
 Only published points, tariffs, FAQs and reviews are read into the public data. Page attributes/order can affect the display order; check the landing after changing it. Avoid changing a point's slug after routes refer to it, because route rows store that slug as text.
 
-## «Общие данные» → «Настройки сайта»
+## «Контент сайта» → «Настройки сайта»
 
-Open the single existing record «Настройки сайта». Its «Контакты и контент» box contains the brand, tagline, display phone, phone link, Telegram, MAX, email, address, hours, Yandex Maps key, review rating and review count. The display phone and «Телефон (ссылка)» are separate fields: update both when the number changes. The map key field is «Ключ API Яндекс Карт», and the MAX field is «Ссылка MAX». Telegram is a handle and MAX is a full URL such as `https://web.max.ru/888630310`; both are used as-is on every «написать» button, so check the links on the site after editing.
+Click «Контент сайта» to open the existing «Настройки сайта» record directly. Open «Контактные данные» for the phone, phone link, Telegram, MAX, email, address and hours. Update both phone fields when the number changes. Telegram is a handle and MAX is a full URL such as `https://web.max.ru/888630310`. Check the messenger buttons on the site after editing.
 
-The same box contains the four order-notification fields: «Telegram: токен бота», «Telegram: chat id», «MAX: токен бота» and «MAX: chat id группы». They are used by «Заявки»; see the notification instructions in that section. Leave a pair empty to keep orders in WordPress without delivery to that channel.
+«Интеграции» contains the Yandex Maps key and the bot tokens and chat IDs for order notifications. See the notification instructions under «Заявки».
 
-The same box holds repeatable «Статистика», «Преимущества», «Шаги», «Услуги» and «Оплата» rows. Their text and order feed the corresponding homepage lists. Icon fields contain icon identifiers used by the existing site icon set, not arbitrary image uploads; keep an existing working identifier when changing only text.
+Edit the brand and tagline in «Бренд», and edit the displayed rating and review count in «Отзывы». Repeatable rows sit with the copy for their section. Find «Статистика» in «Первый экран», «Преимущества» in «Преимущества», «Шаги» in «Как это работает», and «Услуги» and «Оплата» in «Услуги». Their content and order feed the homepage lists. Keep an existing icon identifier when changing only text.
 
 Boxes named «Лендинг: …» contain the visible landing copy by section: «Первый экран», «Навигация», «Преимущества», «Автопарк», «Направления», «Как это работает», «Услуги», «Отзывы», «Вопросы и ответы», «Калькулятор», «Бронирование», «Бренд», «Контакты», «Подвал» and «Документы». The box «Лендинг: Контакты и связь» contains additional contact/call-to-action text. The hero title is split into beginning, highlighted word and ending. The copy boxes cover the static visible text of the landing: header and mobile navigation, section headings and subtitles, calculator step labels and options, the booking dialog with its form labels and placeholders, contact-card captions, footer navigation and legal link labels. A placeholder field changes the grey hint inside a calculator or booking input. Values assembled from live records — prices, selected point and tariff names, review and FAQ content, rating and kilometre counts — are not copy fields; edit the source record instead. Captions inside the repeated tariff-card template and dynamic button states also stay in code.
 
@@ -50,7 +51,7 @@ For landing-copy fields, an unset field uses initial text; an explicitly saved e
 
 ### Navigating the settings screen
 
-A sticky strip of tabs sits above the first project box. It has one entry per project box; the label is the box heading without the «Лендинг: » prefix, so «Первый экран» opens «Лендинг: Первый экран», while «Контакты и контент» and «Поисковые системы и обложка» keep their full headings. Selecting a tab shows only that box and hides the other project boxes. The standard WordPress panels, including «Опубликовать», «Ярлык» and «Настройки экрана», remain visible and are not part of the tab set.
+A sticky strip of tabs sits above the first project box. It has one entry per project box. The tab «Первый экран» opens «Лендинг: Первый экран», while «Контактные данные» and «Поисковые системы и обложка» keep their full headings. Selecting a tab shows that box. The standard WordPress panels, including «Опубликовать», «Ярлык» and «Настройки экрана», remain visible.
 
 The active tab is highlighted. Its identifier is stored in the URL hash, for example `#pt-settings-pervyy-ekran`, so a link can open one group directly, and the last opened group is also remembered in the browser's local storage for the current WordPress user. A reload therefore returns to the same group. Use the arrow keys to move between tabs and Enter or Space to open the focused tab.
 
@@ -60,7 +61,7 @@ On wide screens, plain single-line text, number and checkbox fields in a project
 
 ### Scenario: change contacts
 
-1. Open «Общие данные» → «Настройки сайта» → «Контакты и контент».
+1. Open «Контент сайта» → «Настройки сайта» → «Контактные данные».
 2. Update the visible phone, its link value, and any affected messenger/email fields.
 3. Click «Обновить», reload the landing, and test the phone and messenger links. Do not rely only on the text displayed in the editor.
 
@@ -79,22 +80,24 @@ The point screen has no separate city text field and no «Произвольны
 
 Parent choices are published points that do not belong to another point themselves (no stored parent link, or an explicit «не относится»); a linked point is a station, an airport or a district inside its settlement and is not offered as a parent. A point cannot be its own parent or create a cycle. A linked parent supplies its current name; unchanged legacy text is retained for unlinked or unavailable parents. The migration dry run and rollback are documented in [staging operations](WORDPRESS-STAGING.md). If a point is missing, check publication status, search variants and whether the browser is showing the current staging data. Do not assume that changing a title also updates references to its slug.
 
-## «Точки» → «Маршруты»
+## «Контент сайта» → «Популярные направления»
 
-- «Тариф для цен популярных направлений» chooses the tariff whose one-way estimate appears on popular-route cards. If the selected tariff is unavailable, the frontend falls back to the first available tariff.
-- «Популярные направления» stores pairs of points. Choose the departure and destination from the «Откуда» and «Куда» lists instead of typing codes; the lists show published points by title, alphabetically. Each row still stores the point code (slug), and both points must be published. Cards whose points cannot be found are omitted.
-- «Км и цены маршрутов» stores optional fallback kilometres and prices for a pair of published points. Choose both points from «Откуда» and «Куда». The row applies in both directions. The site uses the fallback kilometres until a routing provider supplies a distance.
+1. In «Карточки направлений», add a row and choose published points in «Откуда» and «Куда». Drag the rows to set their order on the homepage.
+2. Choose «Тариф для цен на карточках» and save. This tariff sets the displayed one-way estimate. If the tariff is unavailable, the site uses the first available tariff.
+3. Refresh the homepage. Click the card and check that it opens the right pair in the calculator. Both points must be published for the card to appear.
+
+Use the link «Изменить заголовок и текст блока» to open the «Направления» tab in «Настройки сайта». That tab links back to the cards. The card editor requires the administrator's settings permission, as it did on the former routes page.
+
+## «Маршруты»
+
+Open «Маршруты» in the main menu. The «Расстояния и цены» tab contains «Км и цены маршрутов», with one row per pair of published points. Each row applies in both directions. The site uses the fallback kilometres until a routing provider supplies a distance.
+
 - «Цена за весь маршрут — <тариф> (₽)» sets the final price in whole rubles for that pair and tariff. The amount applies to either crossing mode and takes precedence over the tariff minimum, round-trip multiplier, surcharges, rounding and «Цена по запросу». You can save a fixed price without entering kilometres.
 - With the fixed price left empty, «₽/км — <тариф>» can replace the tariff's kilometre rate while keeping the usual base, minimum and surcharges. When both price fields are empty, the route uses the tariff's own rate.
 
-### Scenario: add a popular route
+The «Керченский пролив» tab contains both train stations, the train and transfer times, and the switch for offering a combined car–train–car trip.
 
-1. In «Маршруты», add a row to «Популярные направления».
-2. Choose the departure and destination points in «Откуда» and «Куда» and save. The row keeps the point codes, so normal editing only needs the readable lists.
-3. If needed, add the same pair under «Км и цены маршрутов» and fill in the fallback distance, the fixed price or the route-specific rate for the relevant tariffs.
-4. Refresh the site, open the route card and verify the calculator. A routing provider may update the distance and any prices calculated from it.
-
-Both route groups start with «— выберите точку —». If a saved row refers to a code that no longer matches a published point, that group gets an extra option such as `sip-air — точка не найдена`; keep it selected to preserve the route, or replace it deliberately. Renaming a point's title is safe because its code does not change. Changing a point's code (slug) still breaks saved route rows; if it cannot be avoided, re-select both points in every affected row. Each route group shows the same warning once in its help text. A row header shows the names of the selected departure and destination points, not their codes, and updates immediately when either selection changes; a «Км и цены маршрутов» row also shows the entered distance and its own prices («свои цены: Эконом 24, Комфорт 40 ₽/км»). Publishing a tariff adds its two price fields on the next page load.
+Both route editors offer an alphabetical list of published points. If a saved code no longer matches a published point, the list includes a preserving option such as `sip-air — точка не найдена`. Restore the point's publication or select a replacement. Renaming a point's title is safe because its code stays the same. If its code (slug) changes, re-select it in every affected row. Row headers show the selected point names and update when a selection changes. A «Км и цены маршрутов» row also shows its distance and own prices. Publishing a tariff adds its two price fields on the next page load.
 
 The per-row «Цены по тарифам» panel contains both price fields. It opens automatically when the row already has a price. «Показать» and «Скрыть» only change the panel's visibility.
 
@@ -108,12 +111,12 @@ Each published tariff defines the vehicle class name, image, seats, baggage, veh
 
 1. Open «Тарифы» and the desired published class.
 2. Edit «База, ₽», «₽ / км» and «Минималка, ₽»; use the image field or featured image for a new photo.
-3. Click «Обновить» and open «Тарифы» → «Отладка» to test a representative route. Then verify the tariff card and calculator on the landing.
+3. Click «Обновить» and open «Тарифы» → «Проверка расчёта» to test a representative route. Then verify the tariff card and calculator on the landing.
 4. To display «По запросу» instead of a calculated amount, enable «Цена по запросу» and check the result on the site.
 
 The tariff formula is `max(minimum, base + distance × rate)`. Optional round-trip factor, extra stop and child seat are applied afterwards, followed by the configured price rounding. A tariff's minimum is not a fixed price for every route.
 
-## «Тарифы» → «Калькулятор» and «Отладка»
+## «Тарифы» → «Калькулятор» and «Проверка расчёта»
 
 «Калькулятор» holds global values shared across tariffs: road factor, distance rounding, three estimated speeds and their distance thresholds, time buffer and rounding, round-trip factor, extra-stop price, price rounding and child-seat price. A child-seat price of zero makes that option free. The road factor and estimated speeds apply to coordinate-based fallback estimates; live routing can provide its own distance and time.
 
@@ -131,7 +134,7 @@ The debugger embeds the actual customer calculator above a detailed live client-
 
 For «Вопросы и ответы», the record title is the question and «Ответ» is its answer. Publish the record and check the question/answer on the landing.
 
-For «Отзывы», the title is the author/name. Edit city, route, rating, date label and review text; publish only approved real content. The separately configured aggregate rating/count in «Общие данные» is not automatically recalculated from review records.
+For «Отзывы», the title is the author/name. Edit city, route, rating, date label and review text. Publish only approved real content. Update the displayed rating and review count separately in «Контент сайта» → «Настройки сайта» → «Отзывы».
 
 Use «Медиафайлы» to upload/select images. Changing a media library item or choosing a different hero/tariff image requires checking the affected public card or hero after saving. For tariffs, remember the featured-image priority above.
 
@@ -151,7 +154,7 @@ Statuses are «Новая», «Подтверждена», «Выполнена�
 
 ### Notification settings and failures
 
-Enter the credentials in «Общие данные» → «Настройки сайта» → «Контакты и контент»:
+Enter the credentials in «Контент сайта» → «Настройки сайта» → «Интеграции».
 - «Telegram: токен бота» — the token from Telegram's BotFather;
 - «Telegram: chat id» — the personal, group or channel chat identifier (group IDs are usually negative). Add the bot to that chat first.
 - «MAX: токен бота» — the token the MAX business bot gives you at `https://max.ru/business_bot` (MAX requires the bot to be registered to a company or self-employed account);
@@ -166,13 +169,13 @@ The MAX message carries no buttons and no link to the order: MAX rejects non-htt
 
 When Telegram fails:
 1. Open the order and read the «Уведомление» error. «chat not found» or «bot was blocked» usually means a wrong «Telegram: chat id» or that the bot is not a member of the chat.
-2. Correct the token/chat id in «Контакты и контент», save, and make another test booking. There is no retry button for an already stored order.
+2. Correct the token/chat id in «Интеграции», save, and make another test booking. There is no retry button for an already stored order.
 3. Contact the customer from the stored phone even if the notification failed. Never rely on the «Уведомление» column alone: an order with no notification settings is still a real order.
 4. Staging deliberately suppresses notifications even when the fields are filled; see [staging operations](WORDPRESS-STAGING.md).
 
 When MAX fails:
 1. Read the «Уведомление» error after «MAX:». `verify.token` or `Invalid access_token` means the token is wrong or was reissued in the MAX business bot; `chat not found` (HTTP 404) means the bot is not a member of that group or the id is wrong.
-2. Fix the field in «Контакты и контент», save, and make another test booking. There is no retry button for an already stored order.
+2. Fix the field in «Интеграции», save, and make another test booking. There is no retry button for an already stored order.
 3. Check the bot is still in the group: the MAX group admin can remove it, and the bot then loses the right to post.
 
 MAX is an approved notification channel: the client asked for leads in a closed MAX group and registered the bot himself, so the code sends to both Telegram and MAX. Do not add a third external service without an approved business decision — the channels go through the `pt_order_notification_channels` filter and each one is a separate `pt_notify_<channel>()` function.
@@ -187,4 +190,4 @@ MAX is an approved notification channel: the client asked for leads in a closed 
 - **An order arrived without a Telegram message:** open «Заявки» and compare «Уведомление». Fix the two Telegram fields and test with a new booking; the stored order is not lost and must still be handled from its record.
 - **Need an initial import, deployment, rollback or access recovery:** use the operations instructions in [WordPress staging](WORDPRESS-STAGING.md). Normal editing does not require running seed, especially `--force`.
 
-The menu labels and debugger layout were inspected on the staging admin. This guide also reflects source-level behavior; it is not a completed field-by-field save/reload acceptance test.
+The menu, route and card forms, and their existing data were verified in a local WordPress installation. A field-by-field staging walkthrough is still pending.

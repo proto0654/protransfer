@@ -1,5 +1,5 @@
 /*
- * Section navigation and compact field layout for «Общие данные → Настройки сайта».
+ * Section navigation and compact field layout for «Контент сайта → Настройки сайта».
  * Visibility is toggled with a class so Carbon's DOM stays mounted and its
  * sortable, media and rich-text components keep working.
  */

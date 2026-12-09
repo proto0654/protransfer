@@ -41,6 +41,12 @@ function pt_route_overrides_map(): array
     foreach ($rows as $row) {
         $from = (string) ($row['from_slug'] ?? '');
         $to = (string) ($row['to_slug'] ?? '');
+        foreach (['route_description', 'route_details', 'route_meeting', 'route_faq_question', 'route_faq_answer'] as $field) {
+            $value = trim((string) ($row[$field] ?? ''));
+            if ($value !== '') {
+                $entry[$field] = $value;
+            }
+        }
         $km = (float) ($row['km'] ?? 0);
         if ($from === '' || $to === '' || $km <= 0) {
             continue;
@@ -175,9 +181,7 @@ function pt_route_override_payload(array $tariff_ids = []): array
             [$group, $tariff_id] = $price_fields[$key];
             $entry[$group][$tariff_id] = $price;
         }
-        if (isset($entry['km']) || isset($entry['prices']) || isset($entry['fixedPrices']) || isset($entry['quick']) || isset($entry['card']) || isset($entry['seo'])) {
-            $rows[] = $entry;
-        }
+        $rows[] = $entry;
     }
 
     return $rows;

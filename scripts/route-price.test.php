@@ -109,7 +109,8 @@ $GLOBALS['theme_options']['pt_route_overrides'] = [
     route_row('sip-air', 'kerch', '', []),
 ];
 $payload = pt_route_override_payload(['comfort', 'comfort-pl', 'standard']);
-expect(count($payload) === 2, 'Rows without both points or without any value must stay out of the bootstrap');
+expect(count($payload) === 3, 'Every complete route pair must be retained, including pairs without a manual price');
+expect($payload[2] === ['from' => 'sip-air', 'to' => 'kerch'], 'A route without overrides must remain available for its landing page');
 expect($payload[0] === ['from' => 'sip-air', 'to' => 'yalta', 'km' => 50.0, 'prices' => ['comfort' => 40.0, 'comfort-pl' => 55.0]], 'The bootstrap row must carry km and prices keyed by tariff slug');
 expect($payload[1] === ['from' => 'sip-air', 'to' => 'sevastopol', 'prices' => ['comfort' => 45.0]], 'A price-only row must not gain a fake distance');
 

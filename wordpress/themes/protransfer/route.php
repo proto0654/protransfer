@@ -43,7 +43,8 @@ $site = $data['site'];
 $copy = $site['copy'];
 $home = home_url('/');
 $hub = home_url('/napravleniya/');
-$calculator = pt_calculator_href($route['from_id'], $route['to_id']);
+$reverse = isset($_GET['reverse']) && $_GET['reverse'] === '1';
+$calculator = $reverse ? pt_calculator_href($route['to_id'], $route['from_id']) : pt_calculator_href($route['from_id'], $route['to_id']);
 $related = pt_related_routes($data, $route);
 
 $bootstrap = $data;
@@ -83,15 +84,13 @@ require __DIR__ . '/landing/partials/header.php';
         <p class="eyebrow"><span class="h-px w-6 bg-accent"></span>Трансфер по Крыму и Югу России</p>
         <h1 class="mt-3 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl"><?= esc_html($route['h1']) ?></h1>
         <p class="mt-5 max-w-2xl text-[15px] leading-relaxed text-ink/60">
-          Заказ такси и трансфера <?= esc_html($route['from_name']) ?> — <?= esc_html($route['to_name']) ?>:
-          <?= esc_html((string) round($route['km'])) ?> км, <?= esc_html($route['duration'] !== '' ? $route['duration'] : 'по маршруту') ?> в пути.
-          Фиксированная цена <?= esc_html($route['price_text']) ?>, встреча с табличкой и оплата после поездки. Маршрут работает в обе стороны.
+          <?= esc_html($route['description']) ?>
         </p>
 
         <div class="mt-6 flex flex-wrap gap-2">
           <span class="chip"><?= pt_icon('route', 'icon h-3.5 w-3.5 text-ink/40') ?> <?= esc_html((string) round($route['km'])) ?> км</span>
           <span class="chip"><?= pt_icon('clock', 'icon h-3.5 w-3.5 text-ink/40') ?> <?= esc_html($route['duration'] !== '' ? $route['duration'] : '—') ?></span>
-          <span class="chip border-emerald-200 bg-emerald-50 text-emerald-700"><?= pt_icon('shield', 'icon h-3.5 w-3.5') ?> Фиксированная цена</span>
+          <span class="chip border-emerald-200 bg-emerald-50 text-emerald-700"><?= pt_icon('shield', 'icon h-3.5 w-3.5') ?> Цена уточняется при бронировании</span>
         </div>
 
         <div class="mt-8 flex flex-wrap gap-3">
@@ -107,7 +106,7 @@ require __DIR__ . '/landing/partials/header.php';
 
         <section class="mt-10">
           <h2 class="text-xl font-extrabold tracking-tight">Цены по тарифам</h2>
-          <p class="mt-2 text-[13px] leading-relaxed text-ink/50">Стоимость за автомобиль в одну сторону. Итоговая цена фиксируется при подтверждении заявки.</p>
+          <p class="mt-2 text-[13px] leading-relaxed text-ink/50">Ориентировочная стоимость за автомобиль в одну сторону. Итоговую цену уточняйте при бронировании.</p>
           <div class="mt-4 overflow-x-auto rounded-2xl border border-ink/10 bg-white">
             <table class="w-full min-w-[520px] text-left text-[13px]">
               <caption class="sr-only">Цены на такси <?= esc_html($route['from_name']) ?> — <?= esc_html($route['to_name']) ?> по тарифам</caption>
@@ -134,13 +133,16 @@ require __DIR__ . '/landing/partials/header.php';
         </section>
 
         <section class="mt-10">
-          <h2 class="text-xl font-extrabold tracking-tight">Что входит в стоимость</h2>
-          <ul class="mt-4 grid gap-3 text-[13px] leading-relaxed text-ink/60 sm:grid-cols-2">
-            <li class="flex items-start gap-2"><?= pt_icon('check', 'icon mt-0.5 h-4 w-4 shrink-0 text-emerald-600') ?><span>Встреча с табличкой и помощь с багажом</span></li>
-            <li class="flex items-start gap-2"><?= pt_icon('check', 'icon mt-0.5 h-4 w-4 shrink-0 text-emerald-600') ?><span>Ожидание рейса или поезда — 60 минут бесплатно</span></li>
-            <li class="flex items-start gap-2"><?= pt_icon('check', 'icon mt-0.5 h-4 w-4 shrink-0 text-emerald-600') ?><span>Детское кресло или бустер по запросу</span></li>
-            <li class="flex items-start gap-2"><?= pt_icon('check', 'icon mt-0.5 h-4 w-4 shrink-0 text-emerald-600') ?><span>Оплата после поездки без предоплаты</span></li>
-          </ul>
+          <h2 class="text-xl font-extrabold">Обратный маршрут: <?= esc_html($route['to_name']) ?> — <?= esc_html($route['from_name']) ?></h2>
+          <p>Выберите направление поездки для расчёта и бронирования.</p>
+          <p>Выбрано: <?= esc_html($reverse ? $route['to_name'] . ' — ' . $route['from_name'] : $route['from_name'] . ' — ' . $route['to_name']) ?></p>
+          <a class="btn btn-outline mt-3" href="<?= pt_url($route['url'] . ($reverse ? '' : '?reverse=1')) ?>">Поменять направление</a>
+          <?php foreach (['route_description' => 'О маршруте', 'route_details' => 'Особенности пути', 'route_meeting' => 'Встреча и прибытие'] as $key => $label): ?>
+            <?php if (!empty($route['details'][$key])): ?>
+              <h3 class="mt-4 font-bold"><?= esc_html($label) ?></h3>
+              <p><?= esc_html($route['details'][$key]) ?></p>
+            <?php endif; ?>
+          <?php endforeach; ?>
         </section>
 
         <section class="mt-10">
@@ -165,7 +167,9 @@ require __DIR__ . '/landing/partials/header.php';
           <p class="mt-2 text-[13px] leading-relaxed text-ink/55">Оставьте заявку или позвоните — диспетчер подтвердит маршрут и цену.</p>
           <a href="<?= pt_url($calculator) ?>" class="btn btn-accent mt-4 w-full">Рассчитать и забронировать</a>
           <a href="tel:<?= pt_attr($site['phoneHref']) ?>" class="btn btn-outline mt-2 w-full"><?= esc_html($site['phone']) ?></a>
-          <p class="mt-3 text-center text-[11px] text-ink/40">Без предоплаты · оплата водителю</p>
+          <a href="https://t.me/<?= pt_attr($site['telegram']) ?>" class="btn btn-outline mt-2 w-full">Telegram</a>
+          <a href="<?= pt_url(pt_max_href($site)) ?>" class="btn btn-outline mt-2 w-full">MAX</a>
+
         </div>
 
         <?php if ($related): ?>

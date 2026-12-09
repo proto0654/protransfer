@@ -119,41 +119,22 @@ function pt_route_page(array $data, string $from_id, string $to_id): ?array
     $duration = pt_duration_label($minutes);
     $price_text = $price_from === null ? 'по запросу' : 'от ' . pt_money_label($price_from);
 
-    $description = sprintf(
-        'Трансфер %s — %s: %s км, %s. Фиксированная цена %s, встреча с табличкой и оплата после поездки.',
-        $from_name,
-        $to_name,
-        (string) round($km),
-        $duration !== '' ? $duration : 'по маршруту',
-        $price_text
-    );
-
+    $description = sprintf('Трансфер %s — %s и обратно. Примерное расстояние: %s км, время в пути: %s. Стоимость %s; уточняйте при бронировании.', $from_name, $to_name, (string) round($km), $duration !== '' ? $duration : 'по запросу', $price_text);
+    $details = [];
+    foreach (($data['routes']['overrides'] ?? []) as $row) {
+        if ((($row['from'] ?? '') === $from_id && ($row['to'] ?? '') === $to_id) || (($row['from'] ?? '') === $to_id && ($row['to'] ?? '') === $from_id)) {
+            $details = $row;
+            break;
+        }
+    }
     $faq = [
-        [
-            'q' => sprintf('Сколько стоит такси %s — %s?', $from_name, $to_name),
-            'a' => sprintf('Стоимость начинается %s за автомобиль. Цена фиксируется при подтверждении заявки и не меняется в пути.', $price_text),
-        ],
-        [
-            'q' => sprintf('Сколько ехать по маршруту %s — %s?', $from_name, $to_name),
-            'a' => sprintf('Расстояние — около %s км, время в пути — %s. Водитель отслеживает рейс и корректирует подачу при задержке.', (string) round($km), $duration !== '' ? $duration : 'зависит от дорожной ситуации'),
-        ],
-        [
-            'q' => 'Где встретит водитель?',
-            'a' => $from_kind === 'airport'
-                ? 'В зоне прилёта с табличкой, где указано ваше имя. Ожидание рейса — 60 минут бесплатно.'
-                : ($from_kind === 'rail'
-                    ? 'На перроне или у выхода с вокзала с табличкой. Встреча включена в стоимость.'
-                    : 'По адресу подачи. Диспетчер уточнит подъезд и свяжется с водителем.'),
-        ],
-        [
-            'q' => 'Можно ли поехать с ребёнком?',
-            'a' => 'Да. Детское кресло или бустер предоставляем бесплатно по запросу — укажите возраст ребёнка при бронировании.',
-        ],
-        [
-            'q' => 'Нужна ли предоплата?',
-            'a' => 'Нет. Оплата после поездки водителю: наличными, картой, переводом по СБП или по QR-коду.',
-        ],
+        ['q' => sprintf('Сколько стоит поездка %s — %s?', $from_name, $to_name), 'a' => 'Стоимость ' . $price_text . ' за автомобиль. Уточните итоговую цену при бронировании.'],
+        ['q' => sprintf('Сколько ехать по маршруту %s — %s?', $from_name, $to_name), 'a' => sprintf('Примерное расстояние — %s км, время в пути — %s. Время зависит от дорожной ситуации.', (string) round($km), $duration !== '' ? $duration : 'по запросу')],
     ];
+
+    if (!empty($details['route_faq_question']) && !empty($details['route_faq_answer'])) {
+        $faq[] = ['q' => $details['route_faq_question'], 'a' => $details['route_faq_answer']];
+    }
 
     return [
         'from' => $from,
@@ -173,6 +154,7 @@ function pt_route_page(array $data, string $from_id, string $to_id): ?array
         'url' => $url,
         'curated' => $curated,
         'description' => $description,
+        'details' => $details,
         'faq' => $faq,
         'title' => sprintf('Такси %s — %s: цена %s', $from_name, $to_name, $price_from === null ? 'по запросу' : 'от ' . pt_money_label($price_from)),
         'h1' => sprintf('Такси %s — %s', $from_name, $to_name),

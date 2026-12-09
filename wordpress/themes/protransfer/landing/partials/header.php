@@ -20,7 +20,7 @@ $is_home = $is_home ?? false;
 >
   <div class="container-x flex h-16 items-center justify-between gap-4 lg:h-20">
     <a href="<?= pt_url($home) ?>" class="flex items-center gap-2.5 text-white" aria-label="<?= pt_attr($site['brand']) ?> — на главную">
-      <span class="grid h-9 w-9 place-items-center rounded-xl bg-accent text-sm font-extrabold text-white"><span><?= esc_html(pt_copy($copy, 'brand_initials', 'ПТ')) ?></span></span>
+      <span class="grid h-11 w-14 shrink-0 place-items-center rounded-lg bg-white p-1"><img src="<?= pt_url(get_stylesheet_directory_uri() . '/assets/logo-transfer.png') ?>" alt="" width="550" height="370" class="h-full w-full object-contain" /></span>
       <span class="leading-tight">
         <span class="block text-[14px] font-extrabold uppercase tracking-[0.12em]"><?= esc_html($site['brand']) ?></span>
         <span class="block text-[10px] uppercase tracking-[0.16em] text-white/45"><span><?= esc_html(pt_copy($copy, 'brand_region', 'Крым · Юг России')) ?></span></span>

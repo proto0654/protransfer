@@ -24,9 +24,9 @@ if (function_exists('wp_get_environment_type') && wp_get_environment_type() === 
 }
 $schema = is_array($meta['schema'] ?? null) ? $meta['schema'] : [];
 $bootstrap = $bootstrap ?? null;
-$favicon = get_stylesheet_directory_uri() . '/assets/favicon.svg';
-if (!is_readable(get_stylesheet_directory() . '/assets/favicon.svg')) {
-    $favicon = home_url('/favicon.svg');
+$favicon = get_stylesheet_directory_uri() . '/assets/favicon.png';
+if (!is_readable(get_stylesheet_directory() . '/assets/favicon.png')) {
+    $favicon = home_url('/favicon.png');
 }
 ?>
 <!doctype html>
@@ -54,7 +54,7 @@ if (!is_readable(get_stylesheet_directory() . '/assets/favicon.svg')) {
     <meta name="twitter:description" content="<?= pt_attr($description) ?>" />
     <?php if ($og_image !== ''): ?><meta name="twitter:image" content="<?= pt_url($og_image) ?>" /><?php endif; ?>
     <link rel="alternate" type="text/plain" href="<?= pt_url(home_url('/llms.txt')) ?>" title="llms.txt" />
-    <link rel="icon" href="<?= pt_url($favicon) ?>" type="image/svg+xml" />
+    <link rel="icon" href="<?= pt_url($favicon) ?>" type="image/png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />

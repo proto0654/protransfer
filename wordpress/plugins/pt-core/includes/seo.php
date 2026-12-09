@@ -134,7 +134,6 @@ function pt_schema_route(array $route): array
             'name' => (string) ($row['name'] ?? ''),
             'price' => (string) (int) $price,
             'priceCurrency' => 'RUB',
-            'availability' => 'https://schema.org/InStock',
             'url' => (string) ($route['url'] ?? ''),
         ];
     }

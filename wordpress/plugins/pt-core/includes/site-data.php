@@ -134,6 +134,10 @@ function pt_site_payload(): array
         )));
     }
 
+    // Use the supplied contacts when the editor has not set a value.
+    $site['telegram'] = $site['telegram'] !== '' ? $site['telegram'] : '+79886709904';
+    $site['max'] = $site['max'] !== '' ? $site['max'] : 'https://web.max.ru/888630310';
+
     $site = array_merge($site, [
         'copy' => pt_landing_copy($settings_id),
         'seo' => pt_landing_seo($settings_id),
@@ -278,7 +282,8 @@ function pt_route_pairs(array $data): array
         $data['routes']['popular'] ?? [],
         $data['routes']['quick'] ?? [],
         array_values(array_filter($data['routes']['overrides'] ?? [], static fn ($row) => !empty($row['card']) || !empty($row['quick']) || !empty($row['seo']))),
-        pt_route_default_pairs()
+        pt_route_default_pairs(),
+        $data['routes']['overrides'] ?? []
     );
 
     $pairs = [];

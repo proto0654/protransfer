@@ -501,10 +501,11 @@ add_action('carbon_fields_register_fields', function () {
                         ->set_option_value('1')
                         ->set_width(50)
                         ->set_help_text('Маршрут появится в блоке «Популярные направления».'),
-                    Field::make('checkbox', 'seo', 'Страница направления')
-                        ->set_option_value('1')
-                        ->set_width(50)
-                        ->set_help_text('Создать страницу /napravleniya/откуда/куда/ и добавить её в карту сайта.'),
+                    Field::make('textarea', 'route_description', 'Описание маршрута'),
+                    Field::make('textarea', 'route_details', 'Особенности пути'),
+                    Field::make('textarea', 'route_meeting', 'Места встречи и прибытия'),
+                    Field::make('text', 'route_faq_question', 'Вопрос о маршруте'),
+                    Field::make('textarea', 'route_faq_answer', 'Ответ на вопрос'),
                 ], $route_price_fields))
                 ->set_header_template('<%- from_slug %> → <%- to_slug %>: <%- km %> км'),
         ])

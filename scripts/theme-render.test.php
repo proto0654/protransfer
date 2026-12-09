@@ -52,6 +52,13 @@ pt_expect(str_contains($route, 'Сколько ехать по маршруту 
 pt_expect(str_contains($route, '"@type":"Service"'), 'Route Service schema must be rendered');
 pt_expect(str_contains($route, '"@type":"Offer"'), 'Route offers must be rendered');
 pt_expect(str_contains($route, '<link rel="canonical"'), 'Route canonical must be rendered');
+pt_expect(str_contains($route, 'Обратный маршрут:'), 'Reverse route must be visible');
+$_GET['reverse'] = '1';
+ob_start();
+require dirname(__DIR__) . '/wordpress/themes/protransfer/route.php';
+$reversed = (string) ob_get_clean();
+unset($_GET['reverse']);
+pt_expect(str_contains($reversed, '?from=yalta&amp;to=sip-air#calculator'), 'Reverse selection must reach calculator');
 
 $GLOBALS['pt_query_vars'] = ['pt_route_from' => 'yalta', 'pt_route_to' => 'sip-air'];
 $GLOBALS['pt_redirect'] = null;

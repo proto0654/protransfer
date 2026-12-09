@@ -32,7 +32,7 @@ Target: **https://protransfer.weblaba.ru/** (пока единственный �
 
 GitHub Actions: [`.github/workflows/deploy-weblaba.yml`](../.github/workflows/deploy-weblaba.yml) — push to `main` (frontend + wordpress paths) or `workflow_dispatch`.
 
-Pipeline: `npm ci` → `vite build --mode weblaba` → verified current-site database/code backup → upload landing into child theme `landing/` + `pt-core` + MU → Composer install from lockfile / activate / verify WordPress. Routine deployments do not rerun seed or rewrite permalinks. Homepage (`front-page.php`) отдаёт `landing/preview.html`.
+Pipeline: `npm ci` → `vite build --mode weblaba` → verified current-site database/code backup → upload built assets into child theme `assets/` + PHP templates + `pt-core` + MU → Composer install from lockfile / activate / verify WordPress. Routine deployments do not rerun seed or rewrite permalinks. Homepage, route pages and legal documents are rendered by PHP templates in the child theme.
 
 GitHub repository secret **`WEBLABA_SSH_PRIVATE_KEY`** is configured from the existing `%USERPROFILE%\.ssh\weblaba_deploy` identity. Never place the key material in Git or logs.
 
@@ -41,8 +41,6 @@ Local:
 ```bash
 npm run deploy:weblaba
 ```
-
-GitHub Pages workflow (`deploy.yml`) остаётся отдельным резервом для статического demo.
 
 ## Seed / debug
 
@@ -57,7 +55,7 @@ For editor-facing section descriptions and examples, see [WordPress admin: secti
 
 ## Calculator settings and testing
 
-Calculator defaults are shared by PHP and the static frontend through `wordpress/plugins/pt-core/data/calc.json`. In WordPress, edit the saved values under **Тарифы → Калькулятор** and each tariff in **Тарифы**. **Тарифы → Проверка расчёта** embeds the real frontend calculator, a client-side formula breakdown, a synchronized server comparison and editable settings alongside it. The laboratory response is available only to users with `manage_options`; unsaved settings are sent to the same-origin iframe for preview and do not change stored values. Edits immediately update the preview without changing the site; press **Сохранить настройки** to apply them. Invalid non-positive divisors and speeds fall back to defaults.
+Calculator defaults are shared by PHP and the browser calculator through `wordpress/plugins/pt-core/data/calc.json`. In WordPress, edit the saved values under **Тарифы → Калькулятор** and each tariff in **Тарифы**. **Тарифы → Проверка расчёта** embeds the real frontend calculator, a client-side formula breakdown, a synchronized server comparison and editable settings alongside it. The laboratory response is available only to users with `manage_options`; unsaved settings are sent to the same-origin iframe for preview and do not change stored values. Edits immediately update the preview without changing the site; press **Сохранить настройки** to apply them. Invalid non-positive divisors and speeds fall back to defaults.
 
 The website requests Yandex and OSRM before falling back to manual route distances and a coordinate estimate. The server debugger does not call those services. The embedded calculator synchronizes its displayed distance to the server comparison; it can also be entered manually; the displayed server time remains an estimate. The debugger does not submit an order. The landing posts real orders to `pt/v1/order`; WordPress validates them, recalculates the price and stores a `pt_order`. The order endpoint is not a payment integration.
 
@@ -69,11 +67,11 @@ Edit **Контент сайта → Настройки сайта** to manage b
 
 FAQ, reviews, fleet and points retain their own editors. **Контент сайта → Популярные направления** controls extra cards and their displayed tariff. **Маршруты** holds fallback distances, route prices, the «Быстрый выбор»/«Карточка на главной» ticks and Kerch Strait settings. The passenger limit is derived from fleet capacity. Form control labels, SVG decoration and layout remain template code.
 
-The child theme renders the built landing through WordPress, applies escaped content and SEO metadata, embeds public bootstrap data, and calls `wp_head`, `wp_body_open` and `wp_footer`. The frontend uses that embedded data without a second bootstrap request. Local Vite still uses the REST proxy, with an eight-second timeout and bundled JSON fallback. The main and preview source entries must remain identical.
+The child theme renders the landing, route pages, hub and legal documents in PHP, applies escaped content and SEO metadata, embeds public bootstrap data, and calls `wp_head`, `wp_body_open` and `wp_footer`. The frontend uses that embedded data without a second bootstrap request. Vite builds only JS/CSS assets and a manifest. Route pages use `/napravleniya/{from}/{to}/`; the theme serves `sitemap.xml`, `llms.txt` and `llms-full.txt`.
 
-Legal documents are edited in the site's **Документы** content group and filtered through `wp_kses_post`. On WordPress, links use `/?pt_legal=1#privacy`, `#consent` and `#offer`; the same theme serves the built legal page. Static builds continue using `legal.html`. Existing legal copy is only an initial template and still needs the business owner's approval before publication.
+Legal documents are edited in the site's **Документы** content group and filtered through `wp_kses_post`. Links use `/?pt_legal=1#privacy`, `#consent` and `#offer`; the theme renders the legal page in PHP. Existing legal copy is only an initial template and still needs the business owner's approval before publication.
 
-Additional verification: `node --test scripts/content.test.js` and `php scripts/landing-content.test.php`. These check marker/schema consistency, field identifiers, fallback behavior and escaped server rendering without a full WordPress runtime. A complete save/reload/render walkthrough against WordPress with Carbon Fields 3.6.11 remains an acceptance task; HTTP smoke checks alone do not prove editorial coverage. Content keys must match `[a-z][a-z0-9_]*`; Carbon Fields rejects names containing spaces or slashes, and client bindings use these keys as property names.
+Additional verification: `node --test scripts/content.test.js` and `php scripts/theme-render.test.php`. These check schema consistency, server-rendered content, route pages and JSON-LD without a full WordPress runtime. A complete save/reload/render walkthrough against WordPress with Carbon Fields 3.6.11 remains an acceptance task; HTTP smoke checks alone do not prove editorial coverage. Content keys must match `[a-z][a-z0-9_]*`; Carbon Fields rejects names containing spaces or slashes, and client bindings use these keys as property names.
 
 ## Deployment backups and rollback
 

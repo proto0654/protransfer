@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@source "../wordpress/themes/protransfer/**/*.php";
 
 @theme {
   --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;

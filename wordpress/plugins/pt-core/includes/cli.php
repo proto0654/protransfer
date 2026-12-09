@@ -365,6 +365,9 @@ class PT_CLI_Command
                 'to_slug' => (string) ($row['to'] ?? ''),
                 'km' => (string) ($row['km'] ?? ''),
             ];
+            if (!empty($row['seo'])) {
+                $override['seo'] = '1';
+            }
             // Optional own ₽/км per tariff: «prices» => ['comfort' => 40].
             foreach ($row['prices'] ?? [] as $tariff_slug => $price) {
                 $override[pt_route_price_field((string) $tariff_slug)] = (string) $price;

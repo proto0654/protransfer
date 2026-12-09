@@ -364,6 +364,8 @@ add_action('carbon_fields_register_fields', function () {
             Field::make('text', 'pt_seo_title', 'Заголовок страницы для поисковых систем'),
             Field::make('textarea', 'pt_seo_description', 'Описание страницы для поисковых систем'),
             Field::make('image', 'pt_hero_image', 'Фоновое изображение первого экрана'),
+            Field::make('image', 'pt_social_home_image', 'Обложка для соцсетей: главная'),
+            Field::make('image', 'pt_social_default_image', 'Обложка для соцсетей: остальные страницы'),
         ]);
     Container::make('post_meta', 'Интеграции')
         ->where('post_type', '=', 'pt_settings')
@@ -499,6 +501,10 @@ add_action('carbon_fields_register_fields', function () {
                         ->set_option_value('1')
                         ->set_width(50)
                         ->set_help_text('Маршрут появится в блоке «Популярные направления».'),
+                    Field::make('checkbox', 'seo', 'Страница направления')
+                        ->set_option_value('1')
+                        ->set_width(50)
+                        ->set_help_text('Создать страницу /napravleniya/откуда/куда/ и добавить её в карту сайта.'),
                 ], $route_price_fields))
                 ->set_header_template('<%- from_slug %> → <%- to_slug %>: <%- km %> км'),
         ])

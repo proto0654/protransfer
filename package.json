@@ -5,11 +5,9 @@
   "type": "module",
   "description": "MVP сайта трансферов «Про Трансфер» — Крым и Юг России",
   "scripts": {
-    "dev": "vite",
+    "dev": "php scripts/dev-render.php && vite",
     "build": "vite build",
     "build:weblaba": "vite build --mode weblaba",
-    "preview": "vite preview",
-    "deploy": "npm run build && gh-pages -d dist --dotfiles -m \"deploy: сборка dist\"",
     "deploy:weblaba": "npm run build:weblaba && node scripts/deploy-weblaba.mjs"
   },
   "dependencies": {
@@ -17,7 +15,6 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.3",
-    "gh-pages": "^6.3.0",
     "tailwindcss": "^4.3.3",
     "vite": "^8.3.4"
   }

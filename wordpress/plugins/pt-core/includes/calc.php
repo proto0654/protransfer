@@ -156,6 +156,9 @@ function pt_route_override_payload(array $tariff_ids = []): array
         if (pt_route_flag($row['card'] ?? '')) {
             $entry['card'] = true;
         }
+        if (pt_route_flag($row['seo'] ?? '')) {
+            $entry['seo'] = true;
+        }
         $km = (float) ($row['km'] ?? 0);
         if ($km > 0) {
             $entry['km'] = $km;
@@ -172,7 +175,7 @@ function pt_route_override_payload(array $tariff_ids = []): array
             [$group, $tariff_id] = $price_fields[$key];
             $entry[$group][$tariff_id] = $price;
         }
-        if (isset($entry['km']) || isset($entry['prices']) || isset($entry['fixedPrices']) || isset($entry['quick']) || isset($entry['card'])) {
+        if (isset($entry['km']) || isset($entry['prices']) || isset($entry['fixedPrices']) || isset($entry['quick']) || isset($entry['card']) || isset($entry['seo'])) {
             $rows[] = $entry;
         }
     }

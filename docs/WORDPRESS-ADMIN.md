@@ -45,9 +45,9 @@ Boxes named «Лендинг: …» contain the visible landing copy by section:
 
 To find a specific line, open the box for its section — «Навигация» for the header and mobile menu, «Калькулятор» for the calculation form, «Бронирование» for the booking dialog and form, «Подвал» for footer links — then scan the field labels, which name the visible location. The sticky tab strip opens any box directly.
 
-«Поисковые системы и обложка» contains the SEO title/description and the first-screen image. Pick an image from the media library and save the record. An unset hero image falls back to the image in the built site. The legal copy in «Лендинг: Документы» feeds the WordPress documents page; have the business owner approve its contents before public use.
+«Поисковые системы и обложка» contains the SEO title/description and the first-screen image. Pick an image from the media library and save the record. An unset hero image falls back to the image in the built site. The two social cover fields select separate media-library images for the homepage and all other pages; when empty, the theme uses its bundled social covers. These fields do not change the first-screen image. The legal copy in «Лендинг: Документы» feeds the WordPress documents page; have the business owner approve its contents before public use.
 
-For landing-copy fields, an unset field uses initial text; an explicitly saved empty field can be empty on the site. Verify the visible result after saving. The static demo uses bundled initial content rather than the WordPress editor.
+For landing-copy fields, an unset field uses initial text; an explicitly saved empty field can be empty on the site. Verify the visible result after saving. The MVP snapshot under `mvp/` is historical and is not the source of the WordPress landing.
 
 ### Navigating the settings screen
 

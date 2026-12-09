@@ -1,0 +1,83 @@
+<?php
+/**
+ * Server-rendered landing checks: content must be present in HTML before JS.
+ */
+require __DIR__ . '/theme-fixture.php';
+require PT_CORE_PATH . 'includes/calc.php';
+require PT_CORE_PATH . 'includes/site-data.php';
+require PT_CORE_PATH . 'includes/route-pages.php';
+require PT_CORE_PATH . 'includes/seo.php';
+require dirname(__DIR__) . '/wordpress/themes/protransfer/landing/helpers.php';
+
+$data = pt_fixture_data();
+
+ob_start();
+require dirname(__DIR__) . '/wordpress/themes/protransfer/landing/home.php';
+$home = (string) ob_get_clean();
+
+pt_expect(str_contains($home, '<h1'), 'Home must have an H1');
+pt_expect(str_contains($home, 'Такси и трансфер по Крыму'), 'Hero copy must be rendered');
+pt_expect(str_contains($home, 'Эконом') && str_contains($home, 'Бизнес+'), 'All tariffs must be in HTML');
+pt_expect(str_contains($home, 'Аэропорт Симферополь') && str_contains($home, 'Ялта'), 'Popular routes must be in HTML');
+pt_expect(str_contains($home, 'Моего маршрута нет в списке'), 'FAQ must be in HTML');
+pt_expect(str_contains($home, 'application/ld+json'), 'JSON-LD must be rendered');
+pt_expect(str_contains($home, '<link rel="canonical"'), 'Canonical must be rendered');
+
+foreach ([
+    'x-for="item in site.advantages"',
+    'x-for="t in tariffs"',
+    'x-for="r in popularRoutes"',
+    'x-for="(step, index) in site.steps"',
+    'x-for="service in site.services"',
+    'x-for="review in reviews"',
+    'x-for="item in faq"',
+    'x-for="stat in site.stats"',
+] as $forbidden) {
+    pt_expect(!str_contains($home, $forbidden), 'Content loop still client-rendered: ' . $forbidden);
+}
+
+// Route page: sip-air → yalta is a curated pair.
+$GLOBALS['pt_is_front'] = false;
+$data = pt_fixture_data();
+$GLOBALS['pt_query_vars'] = ['pt_route_from' => 'sip-air', 'pt_route_to' => 'yalta'];
+$GLOBALS['pt_redirect'] = null;
+ob_start();
+require dirname(__DIR__) . '/wordpress/themes/protransfer/route.php';
+$route = (string) ob_get_clean();
+
+pt_expect($GLOBALS['pt_redirect'] === null, 'Canonical pair must not redirect');
+pt_expect(str_contains($route, 'Такси Аэропорт Симферополь — Ялта'), 'Route H1 must be rendered');
+pt_expect(str_contains($route, 'Цены по тарифам'), 'Route price table must be rendered');
+pt_expect(str_contains($route, 'Сколько ехать по маршруту Аэропорт Симферополь — Ялта'), 'Route FAQ must be rendered');
+pt_expect(str_contains($route, '"@type":"Service"'), 'Route Service schema must be rendered');
+pt_expect(str_contains($route, '"@type":"Offer"'), 'Route offers must be rendered');
+pt_expect(str_contains($route, '<link rel="canonical"'), 'Route canonical must be rendered');
+
+$GLOBALS['pt_query_vars'] = ['pt_route_from' => 'yalta', 'pt_route_to' => 'sip-air'];
+$GLOBALS['pt_redirect'] = null;
+try {
+    ob_start();
+    require dirname(__DIR__) . '/wordpress/themes/protransfer/route.php';
+} catch (RuntimeException $e) {
+    ob_end_clean();
+}
+pt_expect(($GLOBALS['pt_redirect']['status'] ?? 0) === 301, 'Reverse direction must redirect to the canonical pair');
+
+$GLOBALS['pt_query_vars'] = ['pt_route_hub' => 1];
+ob_start();
+require dirname(__DIR__) . '/wordpress/themes/protransfer/hub-routes.php';
+$hub = (string) ob_get_clean();
+pt_expect(str_contains($hub, 'Трансферы по Крыму и Югу России'), 'Hub H1 must be rendered');
+pt_expect(str_contains($hub, '/napravleniya/sip-air/yalta/'), 'Hub must link route pages');
+
+$sitemap = pt_sitemap_xml($data);
+pt_expect(str_contains($sitemap, '<urlset'), 'Sitemap must be XML');
+pt_expect(str_contains($sitemap, '/napravleniya/sip-air/yalta/'), 'Sitemap must include route pages');
+pt_expect(str_contains($sitemap, '/napravleniya/yalta/kerch/'), 'Sitemap must include Yalta — Kerch');
+
+$llms = pt_llms_text($data, true);
+pt_expect(str_contains($llms, '# Про Трансфер'), 'llms.txt must start with the brand');
+pt_expect(str_contains($llms, 'Ялта — Керчь'), 'llms.txt must list Yalta — Kerch');
+pt_expect(str_contains($llms, 'Цена:'), 'llms-full.txt must include prices');
+
+echo "Theme render: 29 checks passed\n";

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Deploy to protransfer.weblaba.ru staging:
- * 1) Vite landing → child theme /landing (preview.html as homepage)
+ * 1) Vite assets → child theme /assets (PHP renders the landing)
  * 2) pt-core plugin + child theme + MU plugin
  *
  * SSH key: ~/.ssh/weblaba_deploy (or PT_SSH_KEY). Never uploads wp-config/uploads.
@@ -53,23 +53,23 @@ if (!existsSync(key)) {
 }
 
 const dist = join(root, 'dist')
-const landing = join(root, 'wordpress/themes/protransfer/landing')
+const assets = join(root, 'wordpress/themes/protransfer/assets')
 const localPlugin = join(root, 'wordpress/plugins/pt-core')
 const localTheme = join(root, 'wordpress/themes/protransfer')
 const localMu = join(root, 'wordpress/mu-plugins/pt-staging.php')
 const favicon = join(root, 'public/favicon.svg')
 
-if (!existsSync(join(dist, 'preview.html'))) {
-  console.error('Missing dist/preview.html — run npm run build:weblaba first (or npm run deploy:weblaba).')
+if (!existsSync(join(dist, '.vite/manifest.json'))) {
+  console.error('Missing dist/.vite/manifest.json — run npm run build:weblaba first (or npm run deploy:weblaba).')
   process.exit(1)
 }
 
-console.log('Preparing theme landing from dist…')
-rmSync(landing, { recursive: true, force: true })
-mkdirSync(landing, { recursive: true })
-cpSync(dist, landing, { recursive: true })
+console.log('Preparing theme assets from dist…')
+rmSync(assets, { recursive: true, force: true })
+mkdirSync(assets, { recursive: true })
+cpSync(dist, assets, { recursive: true })
 writeFileSync(
-  join(landing, '.htaccess'),
+  join(assets, '.htaccess'),
   'Options -Indexes\n<IfModule mod_headers.c>\nHeader set Cache-Control "public, max-age=3600"\n</IfModule>\n'
 )
 
@@ -120,7 +120,7 @@ const scpBase = [...sshBase]
 console.log('Uploading pt-core…')
 run('scp', [...scpBase, '-r', localPlugin, `${remote}:${docroot}/wp-content/plugins/`])
 
-console.log('Uploading child theme (+ landing)…')
+console.log('Uploading child theme (+ PHP templates and assets)…')
 run('scp', [...scpBase, '-r', localTheme, `${remote}:${docroot}/wp-content/themes/`])
 
 console.log('Uploading MU plugin…')

@@ -3,55 +3,43 @@
 Сайт трансферов (аэропорты, вокзалы, межгород по Крыму и Югу России) по механике
 референса `ugtravel.ru`: **маршрут → тариф → цена → заявка**.
 
-Стек: **Vite + Tailwind CSS 4 + Alpine.js + Яндекс.Карты**, WordPress и Carbon Fields для данных. При недоступности API используется локальный JSON. Исходный статический MVP сохранён в [mvp/README.md](mvp/README.md); текущая документация — в [docs/README.md](docs/README.md).
+Стек: **WordPress + PHP-шаблоны + Vite + Tailwind CSS 4 + Alpine.js + Яндекс.Карты**, Carbon Fields для данных. Контент рендерится на сервере: поисковые роботы и AI-агенты видят текст, цены и FAQ без выполнения JavaScript. Исходный статический MVP сохранён в [mvp/README.md](mvp/README.md); текущая документация — в [docs/README.md](docs/README.md).
 
 ## Демо
 
-Публичное превью: **https://proto0654.github.io/protransfer/** (лендинг на корне).
-Дубль: `preview.html`. Рабочий WordPress-стенд: **https://protransfer.weblaba.ru/**.
-Админка и расположение сохранённых доступов описаны в [инструкции стенда](docs/WORDPRESS-STAGING.md).
+Рабочий WordPress-стенд: **https://protransfer.weblaba.ru/** — единственный деплой.
+Админка и доступы описаны в [инструкции стенда](docs/WORDPRESS-STAGING.md).
 
-Деплой Pages — из ветки `main` через GitHub Actions (`.github/workflows/deploy.yml`):
-пуш в `main` → сборка → публикация. Weblaba: `npm run deploy:weblaba` / workflow `deploy-weblaba.yml`.
-
-Резервный способ (если Actions лежит) — публикация готового `dist` в ветку `gh-pages`:
-
-```bash
-npm run deploy   # build + push dist в gh-pages
-```
-
-Для него в настройках Pages нужно переключить Source на ветку `gh-pages` (папка `/`).
+Деплой: `npm run deploy:weblaba` или GitHub Actions `deploy-weblaba.yml`.
+GitHub Pages и статическая ветка удалены: контент живёт только в WordPress.
 
 ## Команды
 
 ```bash
 npm ci
-npm run dev            # http://localhost:5173 — /wp-json проксируется на staging WP
-npm run build          # -> dist/
-npm run preview        # локальный предпросмотр сборки
-npm run deploy:weblaba # plugin/theme/MU → protransfer.weblaba.ru (SSH)
+npm run dev            # PHP рендерит index.html для Vite + /wp-json проксируется на staging WP
+npm run build          # JS/CSS + manifest -> dist/
+npm run deploy:weblaba # assets + plugin/theme/MU → protransfer.weblaba.ru (SSH)
 ```
 
 Стейджинг WordPress: https://protransfer.weblaba.ru/ — детали в [docs/WORDPRESS-STAGING.md](docs/WORDPRESS-STAGING.md).
-На WordPress публичные данные встроены в HTML страницы. Локальная разработка получает их через `/wp-json/pt/v1/bootstrap` с прокси на стенд; таймаут, ошибка или пустые точки/тарифы включают демонстрационный JSON. Для принудительного JSON-режима задайте `VITE_DATA_SOURCE=json`. Данные редактора и загрузки хранятся на стенде, код публикуется через Git.
-
-Статическая сборка использует относительные пути (`base: './'` в `vite.config.js`), поэтому `dist/` работает
-и из корня домена, и из подпапки вида `/protransfer/` на GitHub Pages. `build:weblaba` использует базовый путь `/wp-content/themes/protransfer/landing/`.
+HTML собирают PHP-шаблоны темы; Vite отвечает только за JS/CSS. Публичные данные встраиваются в страницу как `#pt-bootstrap`, поэтому калькулятор не делает второй запрос. Локальный `npm run dev` рендерит `index.html` из тех же партиалов и JSON-фикстур, файл gitignored. `build:weblaba` использует базовый путь `/wp-content/themes/protransfer/assets/`.
 
 ## Структура
 
 ```
-index.html                  главная: hero, калькулятор, тарифы, направления, услуги, отзывы, FAQ, контакты
-legal.html                  шаблоны документов (политика, согласие, оферта) — заменить на тексты заказчика
-src/main.js                 точка входа главной (Alpine)
-src/legal.js                точка входа legal.html (только стили)
+wordpress/themes/protransfer/front-page.php   главная и документы
+wordpress/themes/protransfer/route.php        страница направления
+wordpress/themes/protransfer/hub-routes.php   каталог /napravleniya/
+wordpress/themes/protransfer/landing/         PHP-партиалы и шаблоны
+src/main.js                 точка входа Alpine
 src/style.css               Tailwind + токены темы (цвета, тени, шрифт Manrope, обвязка карты)
 src/js/app.js               состояние калькулятора, расчёт цены, карта, валидация, заявка, мессенджеры
 src/js/calc.js              геометрия и формулы: расстояние, время, округление, форматирование
-src/js/load-data.js         встроенные данные WP → REST через proxy → JSON fallback
+src/js/load-data.js         встроенный bootstrap → REST → JSON fallback
 src/js/content.js           нормализация контента и начальные значения полей
-wordpress/plugins/pt-core   поля, REST, серверный расчёт, панель отладки и CLI
-wordpress/themes/protransfer тема с серверным выводом контента и хуками WordPress
+wordpress/plugins/pt-core   поля, REST, серверный расчёт, SEO, страницы направлений, CLI
+wordpress/themes/protransfer PHP-шаблоны, маршруты, sitemap/llms, подключение assets
 wordpress/plugins/pt-core/data/content.json схема полей и начальные тексты
 wordpress/plugins/pt-core/data/calc.json общие начальные параметры PHP/JS
 mvp/                       исходный статический снимок; не источник текущей сборки
@@ -63,8 +51,6 @@ src/data/reviews.json       отзывы
 src/data/faq.json           вопросы и ответы
 public/fleet/*.webp         фото автомобилей для карточек тарифов (880×420, сжаты)
 public/favicon.svg          иконка сайта
-public/.nojekyll            отключает Jekyll при публикации из ветки gh-pages (резервный деплой)
-.github/workflows/deploy.yml сборка и публикация на GitHub Pages из ветки main
 ```
 
 ## Как считается цена

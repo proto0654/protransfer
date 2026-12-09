@@ -7,10 +7,10 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   const wpOrigin = env.VITE_WP_ORIGIN || WP_ORIGIN
 
-  // weblaba: абсолютный base под child theme; иначе относительный (Pages / локальный preview)
+  // weblaba: абсолютный base под child theme assets; иначе относительный (локальный dev)
   const base =
     env.VITE_BASE ||
-    (mode === 'weblaba' ? '/wp-content/themes/protransfer/landing/' : './')
+    (mode === 'weblaba' ? '/wp-content/themes/protransfer/assets/' : './')
 
   return {
     base,
@@ -34,20 +34,12 @@ export default defineConfig(({ mode }) => {
     },
     build: {
       emptyOutDir: true,
+      manifest: true,
       rollupOptions: {
-        input:
-          mode === 'weblaba'
-            ? {
-                // На стенде homepage = preview.html (отдаёт front-page.php)
-                preview: 'preview.html',
-                legal: 'legal.html',
-              }
-            : {
-                // GitHub Pages: лендинг на корне
-                main: 'index.html',
-                preview: 'preview.html',
-                legal: 'legal.html',
-              },
+        input: {
+          // The theme renders HTML in PHP; Vite only builds JS/CSS assets.
+          main: 'src/main.js',
+        },
       },
     },
   }

@@ -1,11 +1,12 @@
 node_modules
 dist
+/index.html
 .DS_Store
 *.local
 .sites-runtime/
 wordpress/plugins/pt-core/vendor/
 wordpress/plugins/pt-core/data/fleet/
-wordpress/themes/protransfer/landing/
+wordpress/themes/protransfer/assets/
 docs/.vector-index/
 .env
 .env.*

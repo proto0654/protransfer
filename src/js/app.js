@@ -111,6 +111,22 @@ export default function app(data) {
     mapFailed: false,
 
     init() {
+      const params = new URLSearchParams(window.location.search)
+      const queryFrom = params.get('from')
+      const queryTo = params.get('to')
+      if (queryFrom && queryTo) {
+        const fromPoint = points.find((point) => point.id === queryFrom)
+        const toPoint = points.find((point) => point.id === queryTo)
+        if (fromPoint) {
+          this.fromId = fromPoint.id
+          this.fromName = fromPoint.name
+        }
+        if (toPoint) {
+          this.toId = toPoint.id
+          this.toName = toPoint.name
+        }
+      }
+
       this.onScroll = () => {
         this.scrolled = window.scrollY > 12
         this.showBar = window.scrollY > 720

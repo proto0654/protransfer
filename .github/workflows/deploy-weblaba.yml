@@ -7,12 +7,12 @@ on:
       - 'wordpress/**'
       - 'src/**'
       - 'public/**'
-      - 'preview.html'
-      - 'legal.html'
       - 'vite.config.js'
       - 'package.json'
       - 'package-lock.json'
       - 'scripts/deploy-weblaba.mjs'
+      - 'scripts/theme-fixture.php'
+      - 'scripts/dev-render.php'
       - '.github/workflows/deploy-weblaba.yml'
   workflow_dispatch:
 

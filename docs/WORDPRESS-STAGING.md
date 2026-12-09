@@ -5,7 +5,7 @@
 - URL: https://protransfer.weblaba.ru/
 - Admin: https://protransfer.weblaba.ru/wp-admin/
 - REST: https://protransfer.weblaba.ru/wp-json/pt/v1/bootstrap
-- SSH: `u1396397@server199.hosting.reg.ru`, key `~/.ssh/weblaba_deploy`
+- SSH: `u1396397@server199.hosting.reg.ru`, key `~/.ssh/weblaba_deploy_ci` (or `PT_SSH_KEY` in `.env`)
 - Docroot: `~/www/protransfer.weblaba.ru/`
 - DB: `u1396397_wp545`, table prefix `pt_`
 - Tools: `~/.local/share/protransfer/tools/{wp-cli,composer}.phar`
@@ -34,7 +34,7 @@ GitHub Actions: [`.github/workflows/deploy-weblaba.yml`](../.github/workflows/de
 
 Pipeline: `npm ci` → `vite build --mode weblaba` → verified current-site database/code backup → upload built assets into child theme `assets/` + PHP templates + `pt-core` + MU → Composer install from lockfile / activate / verify WordPress. Routine deployments do not rerun seed or rewrite permalinks. Homepage, route pages and legal documents are rendered by PHP templates in the child theme.
 
-GitHub repository secret **`WEBLABA_SSH_PRIVATE_KEY`** is configured from the existing `%USERPROFILE%\.ssh\weblaba_deploy` identity. Never place the key material in Git or logs.
+GitHub repository secret **`WEBLABA_SSH_PRIVATE_KEY`** holds the `github-actions-weblaba-2026-12` deploy key. Never place the key material in Git or logs.
 
 Local:
 

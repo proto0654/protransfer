@@ -11,7 +11,7 @@ This is an operator guide to the current Protransfer staging site. The quoted la
 | «Контент сайта» → «Настройки сайта» | Shared contacts, homepage copy, collections, SEO, hero image and legal text | Change a phone number, heading or photo |
 | «Контент сайта» → «Популярные направления» | Homepage route cards, their order and the tariff used for their prices | Add a route card to the homepage |
 | «Точки» | Places offered by the route picker, their coordinates and search aliases | Add an airport, station or city |
-| «Маршруты» | Fallback distances, route-specific prices, quick-pick/card flags and Kerch Strait settings | Set a fixed price for a route, add it to the homepage or change the train stations |
+| «Маршруты» | Fallback distances, route-specific prices, calculator/homepage/route-page flags and Kerch Strait settings | Set a fixed price for a route, add it to the homepage or create its landing page |
 | «Тарифы» | Vehicle classes, capacity, photos and pricing inputs | Change the minimum price or add a class |
 | «Тарифы» → «Калькулятор» | Saved global calculation settings | Change rounding or an option price |
 | «Тарифы» → «Проверка расчёта» | Interactive quote preview and global settings | Test a route and understand the formula |
@@ -82,7 +82,7 @@ Parent choices are published points that do not belong to another point themselv
 
 ## «Контент сайта» → «Популярные направления»
 
-The quickest way to add a homepage card is a route row in «Маршруты»: tick «Карточка на главной» and save. Ticked rows appear first, in the same order as the route list; tick «Быстрый выбор в калькуляторе» on the same row to add a compact button under the calculator.
+The quickest way to add a homepage card is a route row in «Маршруты»: tick «Карточка на главной» and save. Ticked rows appear first, in the same order as the route list; tick «Быстрый выбор в калькуляторе» on the same row to add a compact button under the calculator, or «Страница направления» to create its SEO landing page.
 
 The separate page still works for extra cards and the card tariff:
 
@@ -98,7 +98,7 @@ Use the link «Изменить заголовок и текст блока» to
 
 Open «Маршруты» in the main menu. The «Расстояния и цены» tab contains «Км и цены маршрутов», with one row per pair of published points. Each row applies in both directions. The site uses the fallback kilometres until a routing provider supplies a distance.
 
-The row has two output ticks. «Быстрый выбор в калькуляторе» adds the pair to the «Часто заказывают» buttons; «Карточка на главной» adds it to «Популярные направления». They work independently, so a row can feed one list, both or neither. A ticked row is kept even with no kilometres or own price, and its state is repeated in the collapsed row heading. The order of ticked cards and buttons follows the row order. See the quick-selection notes under «Популярные направления» for the fallback behaviour.
+The row has three output ticks. «Быстрый выбор в калькуляторе» adds the pair to the «Часто заказывают» buttons; «Карточка на главной» adds it to «Популярные направления»; «Страница направления» publishes `/napravleniya/{from}/{to}/` and adds it to the sitemap. They work independently, so a row can feed one list, several or none. The shipped route set also creates the curated pages before an editor ticks anything. A ticked row is kept even with no kilometres or own price, and its state is repeated in the collapsed row heading. The order of ticked cards and buttons follows the row order. See the quick-selection notes under «Популярные направления» for the fallback behaviour.
 
 - «Цена за весь маршрут — <тариф> (₽)» sets the final price in whole rubles for that pair and tariff. The amount applies to either crossing mode and takes precedence over the tariff minimum, round-trip multiplier, surcharges, rounding and «Цена по запросу». You can save a fixed price without entering kilometres.
 - With the fixed price left empty, «₽/км — <тариф>» can replace the tariff's kilometre rate while keeping the usual base, minimum and surcharges. When both price fields are empty, the route uses the tariff's own rate.

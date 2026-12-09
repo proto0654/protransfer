@@ -4,24 +4,50 @@
  * 1) Vite assets → child theme /assets (PHP renders the landing)
  * 2) pt-core plugin + child theme + MU plugin
  *
- * SSH key: ~/.ssh/weblaba_deploy (or PT_SSH_KEY). Never uploads wp-config/uploads.
+ * SSH: key from PT_SSH_KEY, or password from PT_SSH_PASSWORD in the ignored .env.
+ * Never uploads wp-config/uploads and never stores credentials in the build.
  */
 import { spawnSync } from 'node:child_process'
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
-import { homedir } from 'node:os'
+import { chmodSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { homedir, tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)))
+
+function loadEnvFile(path) {
+  if (!existsSync(path)) return
+  for (const line of readFileSync(path, 'utf8').split(/\r?\n/)) {
+    const match = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/)
+    if (!match) continue
+    let value = match[2]
+    if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
+      value = value.slice(1, -1)
+    }
+    if (process.env[match[1]] === undefined) process.env[match[1]] = value
+  }
+}
+
+loadEnvFile(join(root, '.env'))
+
 const host = process.env.PT_SSH_HOST || 'server199.hosting.reg.ru'
 const user = process.env.PT_SSH_USER || 'u1396397'
 const key = process.env.PT_SSH_KEY || join(homedir(), '.ssh', 'weblaba_deploy')
 const remote = `${user}@${host}`
 const sshBase = ['-i', key, '-o', 'IdentitiesOnly=yes', '-o', 'StrictHostKeyChecking=accept-new']
 
+let sshEnv = { ...process.env }
+if (process.env.PT_SSH_PASSWORD) {
+  const askpass = join(tmpdir(), `pt-ssh-askpass-${process.pid}.sh`)
+  writeFileSync(askpass, '#!/bin/sh\nprintf \'%s\\n\' "$PT_SSH_PASSWORD"\n', { mode: 0o700 })
+  chmodSync(askpass, 0o700)
+  sshEnv = { ...sshEnv, SSH_ASKPASS: askpass, SSH_ASKPASS_REQUIRE: 'force', DISPLAY: process.env.DISPLAY || ':0' }
+  process.on('exit', () => { try { rmSync(askpass, { force: true }) } catch {} })
+}
+
 function run(cmd, args, opts = {}) {
   console.log('>', cmd, args.join(' '))
-  const res = spawnSync(cmd, args, { stdio: 'inherit', shell: false, ...opts })
+  const res = spawnSync(cmd, args, { stdio: 'inherit', shell: false, env: sshEnv, ...opts })
   if (res.status !== 0) process.exit(res.status ?? 1)
   return res
 }
@@ -32,7 +58,7 @@ function shellQuote(value) {
 
 function sshCapture(remoteCmd) {
   const res = spawnSync('ssh', [...sshBase, remote, 'bash -s'], {
-    input: `set -euo pipefail\n${remoteCmd}\n`, encoding: 'utf8',
+    input: `set -euo pipefail\n${remoteCmd}\n`, encoding: 'utf8', env: sshEnv,
   })
   if (res.status !== 0) {
     process.stderr.write(res.stderr || '')

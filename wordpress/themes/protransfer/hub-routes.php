@@ -41,6 +41,7 @@ $meta = [
     ],
 ];
 require __DIR__ . '/landing/partials/head.php';
+$is_home = false;
 require __DIR__ . '/landing/partials/header.php';
 ?>
 <main id="main" class="pt-24 pb-16 sm:pt-28">

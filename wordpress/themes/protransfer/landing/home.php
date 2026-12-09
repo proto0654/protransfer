@@ -24,6 +24,7 @@ $meta = [
         pt_schema_faq_page($data['faq'] ?? []),
     ],
 ];
+$is_home = true;
 require __DIR__ . '/partials/head.php';
 require __DIR__ . '/partials/header.php';
 ?>

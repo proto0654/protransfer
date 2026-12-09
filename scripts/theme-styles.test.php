@@ -16,6 +16,8 @@ function is_front_page() { global $frontPage; return $frontPage; }
 function get_query_var($key) { global $queryVars; return $queryVars[$key] ?? ''; }
 function get_template_directory_uri() { return 'https://example.test/wp-content/themes/protransfer'; }
 function get_template_directory() { return __DIR__; }
+function get_stylesheet_directory_uri() { return 'https://example.test/wp-content/themes/protransfer'; }
+function get_stylesheet_directory() { return __DIR__; }
 function wp_enqueue_style($handle, $src = '', $deps = [], $version = null) { global $styles; $styles[$handle] = $src; }
 function wp_enqueue_script_module($handle, $src = '', $deps = [], $version = null) { global $modules; $modules[$handle] = $src; }
 function wp_dequeue_style($handle) { global $dequeued; $dequeued[] = $handle; }

@@ -16,7 +16,7 @@ $og_type = (string) ($meta['og_type'] ?? 'website');
 $is_social_home = !empty($meta['social_home']);
 $og_image = (string) ($is_social_home ? ($site['socialHomeImage'] ?? '') : ($site['socialDefaultImage'] ?? ''));
 if ($og_image === '') {
-    $og_image = get_template_directory_uri() . '/assets/social/' . ($is_social_home ? 'home.jpg' : 'routes.jpg');
+    $og_image = get_stylesheet_directory_uri() . '/assets/social/' . ($is_social_home ? 'home.jpg' : 'routes.jpg');
 }
 $robots = (string) ($meta['robots'] ?? 'index,follow');
 if (function_exists('wp_get_environment_type') && wp_get_environment_type() === 'staging') {
@@ -24,8 +24,8 @@ if (function_exists('wp_get_environment_type') && wp_get_environment_type() === 
 }
 $schema = is_array($meta['schema'] ?? null) ? $meta['schema'] : [];
 $bootstrap = $bootstrap ?? null;
-$favicon = get_template_directory_uri() . '/assets/favicon.svg';
-if (!is_readable(get_template_directory() . '/assets/favicon.svg')) {
+$favicon = get_stylesheet_directory_uri() . '/assets/favicon.svg';
+if (!is_readable(get_stylesheet_directory() . '/assets/favicon.svg')) {
     $favicon = home_url('/favicon.svg');
 }
 ?>

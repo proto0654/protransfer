@@ -20,6 +20,8 @@ function add_query_arg(string $key, string $value, string $url): string {
 }
 function get_template_directory(): string { return dirname(__DIR__) . '/wordpress/themes/protransfer'; }
 function get_template_directory_uri(): string { return 'https://example.test/wp-content/themes/protransfer'; }
+function get_stylesheet_directory(): string { return dirname(__DIR__) . '/wordpress/themes/protransfer'; }
+function get_stylesheet_directory_uri(): string { return 'https://example.test/wp-content/themes/protransfer'; }
 function sanitize_title(string $value): string { return strtolower(preg_replace('/[^a-z0-9_-]+/i', '-', trim($value))); }
 function wp_head(): void {}
 function wp_body_open(): void {}

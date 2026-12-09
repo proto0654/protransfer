@@ -126,7 +126,7 @@ function pt_enqueue_landing_assets(): void
         return;
     }
 
-    $base = get_template_directory_uri() . '/assets/';
+    $base = get_stylesheet_directory_uri() . '/assets/';
     $manifest = pt_landing_manifest();
     $entry = $manifest['src/main.js'] ?? null;
 

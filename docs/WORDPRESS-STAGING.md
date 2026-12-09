@@ -42,6 +42,8 @@ Local:
 npm run deploy:weblaba
 ```
 
+Local credentials live in the ignored `.env` file; copy the keys from `.env.example`. `deploy-weblaba.mjs` loads `.env` and, when `PT_SSH_PASSWORD` is set, uses a temporary `SSH_ASKPASS` helper so the password never appears in the command line or repository.
+
 ## Seed / debug
 
 ```bash

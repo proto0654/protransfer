@@ -26,10 +26,17 @@ add_action('init', function () {
 });
 
 add_action('init', function () {
-    add_rewrite_rule('^sitemap\.xml$', 'index.php?pt_sitemap=1', 'top');
-    add_rewrite_rule('^llms\.txt$', 'index.php?pt_llms=1', 'top');
-    add_rewrite_rule('^llms-full\.txt$', 'index.php?pt_llms_full=1', 'top');
+    add_rewrite_rule('^sitemap\.xml/?$', 'index.php?pt_sitemap=1', 'top');
+    add_rewrite_rule('^llms\.txt/?$', 'index.php?pt_llms=1', 'top');
+    add_rewrite_rule('^llms-full\.txt/?$', 'index.php?pt_llms_full=1', 'top');
 });
+
+add_filter('redirect_canonical', function ($redirect_url, $requested_url) {
+    if (get_query_var('pt_sitemap') || get_query_var('pt_llms') || get_query_var('pt_llms_full')) {
+        return false;
+    }
+    return $redirect_url;
+}, 10, 2);
 
 add_filter('query_vars', function (array $vars): array {
     $vars[] = 'pt_route_hub';
@@ -90,7 +97,7 @@ add_action('after_switch_theme', function () {
 });
 
 add_action('init', function () {
-    $version = '2026-12-09-1';
+    $version = '2026-12-09-2';
     if (get_option('pt_rewrite_version') !== $version) {
         flush_rewrite_rules(false);
         update_option('pt_rewrite_version', $version);

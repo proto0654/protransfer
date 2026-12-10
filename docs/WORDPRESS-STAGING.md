@@ -51,7 +51,7 @@ wp pt seed
 wp pt seed --force
 ```
 
-Seed is an explicit initial/import operation; `--force` overwrites saved values and is not part of deployment.
+Seed is an explicit initial/import operation; `--force` overwrites saved values and is not part of deployment. The bundled seed now excludes the closed Simferopol airport and the Yalta–Alushta, Yalta–Gurzuf and Yalta–Alupka rows; it still publishes the six demo reviews with the 4.9 / 1247 summary.
 
 For editor-facing section descriptions and examples, see [WordPress admin: sections and workflows](WORDPRESS-ADMIN.md).
 
@@ -71,6 +71,8 @@ FAQ, reviews, fleet and points retain their own editors. **Контент сай
 
 The child theme renders the landing, route pages, hub and legal documents in PHP, applies escaped content and SEO metadata, embeds public bootstrap data, and calls `wp_head`, `wp_body_open` and `wp_footer`. The frontend uses that embedded data without a second bootstrap request. Vite builds only JS/CSS assets and a manifest. Route pages use `/napravleniya/{from}/{to}/`; the theme serves `sitemap.xml`, `llms.txt` and `llms-full.txt`.
 
+Landing partials under `landing/partials/` are HTML fragments with inline PHP, not standalone PHP files. An `if (!defined('ABSPATH'))` guard only makes sense inside a PHP block; outside one it is printed as page text. `php scripts/theme-render.test.php` renders the real templates and fails if `ABSPATH` or `defined(` reaches the HTML.
+
 Legal documents are edited in the site's **Документы** content group and filtered through `wp_kses_post`. Links use `/?pt_legal=1#privacy`, `#consent` and `#offer`; the theme renders the legal page in PHP. Existing legal copy is only an initial template and still needs the business owner's approval before publication.
 
 Additional verification: `node --test scripts/content.test.js` and `php scripts/theme-render.test.php`. These check schema consistency, server-rendered content, route pages and JSON-LD without a full WordPress runtime. A complete save/reload/render walkthrough against WordPress with Carbon Fields 3.6.11 remains an acceptance task; HTTP smoke checks alone do not prove editorial coverage. Content keys must match `[a-z][a-z0-9_]*`; Carbon Fields rejects names containing spaces or slashes, and client bindings use these keys as property names.
@@ -84,6 +86,10 @@ GitHub deployments are serialized without cancelling an in-progress upload. SSH 
 For rollback, restore a matching independently prepared code archive if one is available. Restore its database only when required and explicitly authorized; do not use the older pre-WordPress database dump for ordinary rollback. Inspect the backup manifest and archive contents before restoring. Deployment is currently an in-place upload, so review the run log and public responses if a transfer fails midway.
 
 The installed WP-CLI needs `--no-tablespaces=true` when exporting with `--column-statistics=0`; the bare `--no-tablespaces` flag was converted to an unsupported `tablespaces=` option. The deployment script uses the explicit form and verifies the compressed result before uploading.
+
+## Order editor synchronization
+
+A `pt_order` stores its list values in `pt_*` post meta and the same fields in Carbon's `_pt_*` copies. `pt_create_order()` writes both. When the «Заявка» container is saved, `pt_sync_order_editor_meta()` copies every editor value, including intentionally cleared ones, back to the list meta so the list and the card cannot drift apart. The hook only runs for Carbon's generated container id `carbon_fields_container_pt-order-details`; the bare `pt-order-details` name is what Carbon puts in the form. Editing an order never resends its notification. Records created before this fix are backfilled with `wp pt migrate-order-editor` (preview) and `--apply` (copy missing fields only, never overwrite edits).
 
 ## Order notifications on staging
 
@@ -99,7 +105,7 @@ Expected failures such as a missing token or a wrong chat id appear in the order
 
 ## Verification boundary
 
-For each publication, inspect the Actions conclusion and the private `deployed-commit` file, then check the homepage, `/?pt_legal=1`, bootstrap API and admin/login response. Verify built JS/CSS responses and MIME types, valid content identifiers and public `noindex` headers. Local `/wp-json/pt/v1/bootstrap` must reach the same staging backend. These read-only checks do not verify logging in or saving content.
+For each publication, inspect the Actions conclusion and the private `deployed-commit` file (`~/.local/share/protransfer/deployed-commit`), then check the homepage, `/?pt_legal=1`, bootstrap API and admin/login response. Verify built JS/CSS responses and MIME types, valid content identifiers and public `noindex` headers. Local `/wp-json/pt/v1/bootstrap` must reach the same staging backend. These read-only checks do not verify logging in or saving content.
 
 The calculator still uses provider distances in the browser and estimated/manual distances in admin. Orders now use server-side intake: the public form creates a `pt_order`, the price is recalculated on the server, and Telegram delivery is attempted only where notifications are enabled. Run an authenticated field-by-field acceptance pass after migrating content and images; HTTP smoke checks alone do not prove editorial persistence.
 
@@ -119,4 +125,4 @@ On 2026-12-10, the seven legacy card pairs were copied into the route rows with 
 
 ## December content cleanup
 
-The missing `sip-air` routes and Yalta–Alushta, Yalta–Gurzuf and Yalta–Alupka rows were removed; the points remain. The duplicate Kerch–Feodosia rows were merged without changing their distance or display flags. Six demo reviews were moved to trash and the matching demo rating and statistics cleared; at the owner's request the same six reviews and the 4.9 / 1247 summary were restored to the CMS the next day, while demo statistics stay cleared. Demo email and address were cleared at the owner's request; the default consent text now points to the contacts on the site. Fourteen existing orders had their eight fields copied to Carbon editor metadata without overwriting conflicts; order save synchronization requires the matching code deployment.
+The missing `sip-air` routes and Yalta–Alushta, Yalta–Gurzuf and Yalta–Alupka rows were removed; the points remain. The duplicate Kerch–Feodosia rows were merged without changing their distance or display flags. Six demo reviews were moved to trash and the matching demo rating and statistics cleared; at the owner's request the same six reviews and the 4.9 / 1247 summary were restored to the CMS the next day, while demo statistics stay cleared. Demo email and address were cleared at the owner's request; the default consent text now points to the contacts on the site. Fourteen existing orders had their eight fields copied to Carbon editor metadata without overwriting conflicts; order save synchronization was deployed the same day. The review section, review cards and the 4.9 / 1247 summary are live again; the section hides itself if every review is later unpublished.

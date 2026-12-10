@@ -35,7 +35,7 @@ Only published points, tariffs, FAQs and reviews are read into the public data. 
 
 ## «Контент сайта» → «Настройки сайта»
 
-Click «Контент сайта» to open the existing «Настройки сайта» record directly. Open «Контактные данные» for the phone, phone link, Telegram, MAX, email, address and hours. Update both phone fields when the number changes. Telegram is a handle and MAX is a full URL such as `https://web.max.ru/888630310`. Check the messenger buttons on the site after editing.
+Click «Контент сайта» to open the existing «Настройки сайта» record directly. Open «Контактные данные» for the phone, phone link, Telegram, MAX, email, address and hours. Update both phone fields when the number changes. Telegram is a handle and MAX is a full URL such as `https://web.max.ru/888630310`. Check the messenger buttons on the site after editing. Email and address are optional: an empty field hides that contact card together with the footer email link, so the remaining cards close up instead of showing an empty value.
 
 «Интеграции» contains the Yandex Maps key and the bot tokens and chat IDs for order notifications. See the notification instructions under «Заявки».
 
@@ -134,7 +134,7 @@ The debugger embeds the actual customer calculator above a detailed live client-
 
 For «Вопросы и ответы», the record title is the question and «Ответ» is its answer. Publish the record and check the question/answer on the landing.
 
-For «Отзывы», the title is the author/name. Edit city, route, rating, date label and review text. Publish only approved real content. Update the displayed rating and review count separately in «Контент сайта» → «Настройки сайта» → «Отзывы».
+For «Отзывы», the title is the author/name. Edit city, route, rating, date label and review text. Publish only approved real content. Update the displayed rating and review count separately in «Контент сайта» → «Настройки сайта» → «Отзывы»; the average line and the star summary appear only when both values are filled, while the cards appear as soon as at least one review is published. The review section, its menu link and the footer link disappear completely when no review is published.
 
 Use «Медиафайлы» to upload/select images. Changing a media library item or choosing a different hero/tariff image requires checking the affected public card or hero after saving. For tariffs, use the tariff featured image.
 
@@ -200,6 +200,6 @@ For an existing installation, preview `wp pt initialize-content` and `wp pt migr
 
 ## Order editor field migration
 
-Orders created before the editor synchronization fix have their data in WordPress metadata; preview `wp pt migrate-order-editor` and apply with `--apply` after deploying. It copies only missing editor fields and reports conflicts without overwriting existing edits. The order editor synchronizes changes to the list and notification fields on save.
+Orders created before the editor synchronization fix keep their values in the list metadata only; preview `wp pt migrate-order-editor` and apply with `--apply` after deploying. It copies only missing editor fields and reports conflicts without overwriting existing edits. On save the order editor writes «Телефон», «Откуда», «Куда», «Тариф», «Цена», «Дата/время», «Снимок данных заявки» and «Статус» back to the list metadata, including values the editor intentionally cleared, so the list and the card can no longer drift apart. The save handler identifies the Carbon Fields container by its prefixed id `carbon_fields_container_pt-order-details`. Editing an order does not resend its notification: the message is built once when the order arrives.
 
 The closed Simferopol airport and Yalta routes up to 30 km have been removed from the current seed and staging data. Published settlement points remain available for other routes. The six bundled reviews are published again together with the 4.9 / 1247 summary, restored at the owner's request after the demo cleanup. The review section and navigation are hidden until a published review exists; aggregate ratings appear only when populated.

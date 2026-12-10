@@ -58,11 +58,28 @@ test('current seed data excludes the closed airport and short Yalta routes', () 
   for (const root of ['src/data', 'wordpress/plugins/pt-core/data']) {
     const points = JSON.parse(readFileSync(`${root}/points.json`, 'utf8'))
     const routes = JSON.parse(readFileSync(`${root}/routes.json`, 'utf8'))
-    const reviews = JSON.parse(readFileSync(`${root}/reviews.json`, 'utf8'))
     assert.ok(!points.some((point) => point.id === 'sip-air'))
     assert.ok([...routes.popular, ...routes.overrides].every((row) => row.from !== 'sip-air' && row.to !== 'sip-air'))
     assert.ok(routes.overrides.every((row) => !((row.from === 'yalta' && ['alushta', 'gurzuf', 'alupka'].includes(row.to)) || (row.to === 'yalta' && ['alushta', 'gurzuf', 'alupka'].includes(row.from)))))
-    assert.deepEqual(reviews, [])
+  }
+})
+
+test('bundled reviews and their summary stay published', () => {
+  const copies = ['src/data', 'wordpress/plugins/pt-core/data'].map((root) => ({
+    reviews: JSON.parse(readFileSync(`${root}/reviews.json`, 'utf8')),
+    site: JSON.parse(readFileSync(`${root}/site.json`, 'utf8')),
+  }))
+  assert.deepEqual(copies[0].reviews, copies[1].reviews, 'Review copies must match')
+  assert.equal(copies[0].reviews.length, 6, 'Bundled reviews must keep all six published cards')
+  for (const review of copies[0].reviews) {
+    for (const key of ['name', 'city', 'route', 'date', 'text']) {
+      assert.ok(review[key], `Review is missing ${key}: ${JSON.stringify(review)}`)
+    }
+    assert.ok(review.rating >= 1 && review.rating <= 5, 'Review rating must be 1-5')
+  }
+  for (const { site } of copies) {
+    assert.ok(site.rating > 0, 'Rating summary must be published alongside reviews')
+    assert.ok(site.reviewsCount > 0, 'Reviews count must be published alongside reviews')
   }
 })
 

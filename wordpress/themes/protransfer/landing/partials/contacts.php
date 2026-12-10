@@ -1,7 +1,3 @@
-    
-if (!defined('ABSPATH')) {
-    exit;
-}
   <!-- ============ CONTACTS / CTA ============ -->
       <section id="contacts" class="pb-16 sm:pb-24">
         <div class="container-x">

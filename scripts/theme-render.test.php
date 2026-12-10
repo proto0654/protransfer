@@ -16,7 +16,9 @@ require dirname(__DIR__) . '/wordpress/themes/protransfer/landing/home.php';
 $home = (string) ob_get_clean();
 
 pt_expect(str_contains($home, '<h1'), 'Home must have an H1');
-pt_expect(!str_contains($home, 'id="reviews"') && !str_contains($home, '#reviews'), 'Empty review data must not render a misleading section or links');
+pt_expect(str_contains($home, 'id="reviews"') && str_contains($home, 'Нас рекомендуют друзьям'), 'Published reviews must render on the landing');
+pt_expect(str_contains($home, 'Татьяна') && str_contains($home, 'Летели с задержкой на два часа'), 'Review cards must be in HTML');
+pt_expect(!str_contains($home, 'ABSPATH') && !str_contains($home, 'defined('), 'Template guard code must never leak into HTML');
 pt_expect(!str_contains($home, 'mailto:') && !str_contains($home, 'Симферополь, ул. Севастопольская'), 'Empty contacts must not render');
 pt_expect(str_contains($home, 'Такси и трансфер по Крыму'), 'Hero copy must be rendered');
 pt_expect(str_contains($home, 'Эконом') && str_contains($home, 'Бизнес+'), 'All tariffs must be in HTML');
@@ -37,6 +39,17 @@ foreach ([
 ] as $forbidden) {
     pt_expect(!str_contains($home, $forbidden), 'Content loop still client-rendered: ' . $forbidden);
 }
+
+// Reviews stay optional: an empty editor list must hide the section and its links.
+$saved_data = $data;
+$data['reviews'] = [];
+$data['site']['rating'] = 0;
+$data['site']['reviewsCount'] = 0;
+ob_start();
+require dirname(__DIR__) . '/wordpress/themes/protransfer/landing/home.php';
+$home_without_reviews = (string) ob_get_clean();
+pt_expect(!str_contains($home_without_reviews, 'id="reviews"') && !str_contains($home_without_reviews, '#reviews'), 'Empty review data must not render a misleading section or links');
+$data = $saved_data;
 
 // Route page: sip-rail → yalta is a curated pair.
 $GLOBALS['pt_is_front'] = false;

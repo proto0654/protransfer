@@ -15,9 +15,6 @@ $canonical = (string) ($meta['canonical'] ?? home_url('/'));
 $og_type = (string) ($meta['og_type'] ?? 'website');
 $is_social_home = !empty($meta['social_home']);
 $og_image = (string) ($is_social_home ? ($site['socialHomeImage'] ?? '') : ($site['socialDefaultImage'] ?? ''));
-if ($og_image === '') {
-    $og_image = get_stylesheet_directory_uri() . '/assets/social/' . ($is_social_home ? 'home.jpg' : 'routes.jpg');
-}
 $robots = (string) ($meta['robots'] ?? 'index,follow');
 if (function_exists('wp_get_environment_type') && wp_get_environment_type() === 'staging') {
     $robots = 'noindex,nofollow';
@@ -47,7 +44,7 @@ if (!is_readable(get_stylesheet_directory() . '/assets/favicon.png')) {
     <meta property="og:url" content="<?= pt_url($canonical) ?>" />
     <?php if ($og_image !== ''): ?>
       <meta property="og:image" content="<?= pt_url($og_image) ?>" />
-      <meta property="og:image:alt" content="<?= pt_attr('Автомобиль на дороге — ' . (string) ($site['brand'] ?? '')) ?>" />
+      <meta property="og:image:alt" content="<?= pt_attr(pt_copy($copy, 'ui_car_alt') . (string) ($site['brand'] ?? '')) ?>" />
     <?php endif; ?>
     <meta name="twitter:card" content="<?= $og_image !== '' ? 'summary_large_image' : 'summary' ?>" />
     <meta name="twitter:title" content="<?= pt_attr($title) ?>" />

@@ -94,6 +94,9 @@ console.log('Preparing theme assets from dist…')
 rmSync(assets, { recursive: true, force: true })
 mkdirSync(assets, { recursive: true })
 cpSync(dist, assets, { recursive: true })
+// The old bundled hero is kept only as an input for the one-time media migration.
+mkdirSync(join(assets, 'migration'), { recursive: true })
+cpSync(join(root, 'src/assets/hero.jpg'), join(assets, 'migration/hero.jpg'))
 writeFileSync(
   join(assets, '.htaccess'),
   'Options -Indexes\n<IfModule mod_headers.c>\nHeader set Cache-Control "public, max-age=3600"\n</IfModule>\n'

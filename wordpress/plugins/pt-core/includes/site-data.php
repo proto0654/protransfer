@@ -125,6 +125,7 @@ function pt_site_payload(): array
     $site = array_merge($site, [
         'copy' => pt_landing_copy($settings_id),
         'seo' => pt_landing_seo($settings_id),
+        'logoImage' => function_exists('carbon_get_post_meta') ? (wp_get_attachment_image_url((int) carbon_get_post_meta($settings_id, 'pt_logo_image'), 'full') ?: '') : '',
         'heroImage' => function_exists('carbon_get_post_meta') ? (wp_get_attachment_image_url((int) carbon_get_post_meta($settings_id, 'pt_hero_image'), 'full') ?: '') : '',
         'socialHomeImage' => function_exists('carbon_get_post_meta') ? (wp_get_attachment_image_url((int) carbon_get_post_meta($settings_id, 'pt_social_home_image'), 'full') ?: '') : '',
         'socialDefaultImage' => function_exists('carbon_get_post_meta') ? (wp_get_attachment_image_url((int) carbon_get_post_meta($settings_id, 'pt_social_default_image'), 'full') ?: '') : '',
@@ -192,9 +193,9 @@ function pt_route_cards(array $data, string $list = 'popular'): array
             'to' => $to,
             'km' => $km,
             'minutes' => (int) ($quote['minutes'] ?? 0),
-            'duration' => pt_duration_label((int) ($quote['minutes'] ?? 0)),
+            'duration' => pt_duration_label((int) ($quote['minutes'] ?? 0), $data['site']['copy'] ?? []),
             'price' => $quote['total'] === null ? null : (int) $quote['total'],
-            'price_label' => $quote['total'] === null ? 'По запросу' : 'от ' . pt_money_label((int) $quote['total']),
+            'price_label' => $quote['total'] === null ? (string) ($data['site']['copy']['ui_on_request'] ?? 'По запросу') : (string) ($data['site']['copy']['rt_price_from'] ?? 'от ') . pt_money_label((int) $quote['total']),
             'tariffName' => (string) ($tariff['name'] ?? ''),
             'quote' => $quote,
         ];
@@ -203,7 +204,7 @@ function pt_route_cards(array $data, string $list = 'popular'): array
     return $cards;
 }
 
-function pt_duration_label(int $minutes): string
+function pt_duration_label(int $minutes, array $copy = []): string
 {
     if ($minutes <= 0) {
         return '';
@@ -211,12 +212,12 @@ function pt_duration_label(int $minutes): string
     $hours = intdiv($minutes, 60);
     $rest = $minutes % 60;
     if ($hours === 0) {
-        return $rest . ' мин';
+        return $rest . ($copy['ui_min'] ?? ' мин');
     }
     if ($rest === 0) {
-        return $hours . ' ч';
+        return $hours . ($copy['ui_hour'] ?? ' ч');
     }
-    return $hours . ' ч ' . $rest . ' мин';
+    return $hours . ($copy['ui_hour'] ?? ' ч') . ' ' . $rest . ($copy['ui_min'] ?? ' мин');
 }
 
 function pt_money_label($value): string

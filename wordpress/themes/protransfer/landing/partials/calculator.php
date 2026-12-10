@@ -186,7 +186,7 @@
                     type="button"
                     @click="swap()"
                     class="absolute right-2 top-1/2 z-10 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-ink/10 bg-white text-ink/60 shadow-sm transition hover:rotate-180 hover:text-ink"
-                    aria-label="Поменять местами откуда и куда"
+                    aria-label="<?= pt_attr(pt_copy($copy, 'ui_swap_points')) ?>"
                   >
                     <svg class="icon h-4 w-4" aria-hidden="true"><use href="#i-swap" /></svg>
                   </button>
@@ -230,11 +230,11 @@
                     </button>
                   </div>
                   <p x-show="activeCrossingMode === 'bypass'" class="mt-2.5 text-[11px] leading-snug text-ink/60">
-                    <span x-text="routeInfo ? routeKmLabel + ' · ' + durationLabel : 'Считаем объезд…'"></span>
+                    <span x-text="routeInfo ? routeKmLabel + ' · ' + durationLabel : copyText('ui_calculating_bypass')"></span>
                   </p>
                   <div x-show="activeCrossingMode === 'train'" x-cloak>
                     <p class="mt-2.5 text-[11px] leading-snug text-ink/60" ><?= esc_html(pt_copy($copy, 'calc_crossing_train_note', 'До станции — на автомобиле, через мост — на поезде, на другой стороне встречает другой автомобиль. Билеты на поезд пассажир покупает отдельно.')) ?></p>
-                    <p class="mt-1 text-[10px] leading-snug text-ink/40" x-text="trainFromPoint && trainToPoint ? 'Станции: ' + trainFromPoint.name + ' → ' + trainToPoint.name : ''"></p>
+                    <p class="mt-1 text-[10px] leading-snug text-ink/40" x-text="trainFromPoint && trainToPoint ? copyText('ui_stations') + trainFromPoint.name + ' → ' + trainToPoint.name : ''"></p>
                   </div>
                 </div>
 
@@ -285,7 +285,7 @@
                         @click="stepPax(-1)"
                         :disabled="passengers <= 1"
                         class="grid h-8 w-8 place-items-center rounded-lg border border-ink/10 bg-paper text-ink transition hover:bg-sand disabled:opacity-30"
-                        aria-label="Меньше пассажиров"
+                        aria-label="<?= pt_attr(pt_copy($copy, 'ui_less_passengers')) ?>"
                       >
                         <svg class="icon h-4 w-4" aria-hidden="true"><use href="#i-minus" /></svg>
                       </button>
@@ -295,7 +295,7 @@
                         @click="stepPax(1)"
                         :disabled="passengers >= maxPassengers"
                         class="grid h-8 w-8 place-items-center rounded-lg border border-ink/10 bg-paper text-ink transition hover:bg-sand disabled:opacity-30"
-                        aria-label="Больше пассажиров"
+                        aria-label="<?= pt_attr(pt_copy($copy, 'ui_more_passengers')) ?>"
                       >
                         <svg class="icon h-4 w-4" aria-hidden="true"><use href="#i-plus" /></svg>
                       </button>
@@ -317,7 +317,7 @@
                 <div class="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-[12px] text-ink/60">
                   <label class="flex cursor-pointer items-center gap-2">
                     <input type="checkbox" class="h-4 w-4 rounded accent-ink" x-model="childSeat" />
-                    <span ><?= esc_html(pt_copy($copy, 'calc_child_seat', 'Детское кресло')) ?></span> <span class="text-ink/35" x-text="calc.child_seat_price ? `+${money(calc.child_seat_price)}` : 'бесплатно'"></span>
+                    <span ><?= esc_html(pt_copy($copy, 'calc_child_seat', 'Детское кресло')) ?></span> <span class="text-ink/35" x-text="calc.child_seat_price ? `+${money(calc.child_seat_price)}` : copyText('ui_free')"></span>
                   </label>
                   <label class="flex cursor-pointer items-center gap-2">
                     <input type="checkbox" class="h-4 w-4 rounded accent-ink" x-model="extraStop" />
@@ -395,14 +395,14 @@
                         </svg>
                       </span>
                       <span class="mt-1 block text-[10px] leading-none" :class="tariffId === t.id ? 'text-white/50' : 'text-ink/40'">
-                        <span x-text="seatsLabel(t.seats)"></span> · <span x-text="t.bags + ' баг.'"></span>
+                        <span x-text="seatsLabel(t.seats)"></span> · <span x-text="t.bags + copyText('ui_baggage_short')"></span>
                       </span>
                       <span class="mt-2 block text-[14px] font-extrabold leading-none" :class="tariffId === t.id ? 'text-accent' : 'text-ink'">
-                        <span x-show="t.onRequest && t.price == null">По запросу</span>
+                        <span x-show="t.onRequest && t.price == null"><?= esc_html(pt_copy($copy, 'ui_on_request')) ?></span>
                         <span x-show="!t.onRequest || t.price != null" x-text="t.price ? money(t.price) : '—'"></span>
                       </span>
                       <span x-show="!t.fits" class="absolute inset-0 grid place-items-center rounded-xl bg-white/75 text-[10px] font-extrabold text-ink/60">
-                        мало мест
+                        <?= esc_html(pt_copy($copy, 'ui_few_seats')) ?>
                       </span>
                     </button>
                   </template>
@@ -434,14 +434,14 @@
                     </div>
                     <div x-show="isCrossRegion" x-cloak class="flex items-center justify-between gap-3 text-ink/50">
                       <span ><?= esc_html(pt_copy($copy, 'calc_summary_crossing', 'Через пролив')) ?></span>
-                      <span class="text-right font-semibold text-ink" x-text="activeCrossingMode === 'train' ? 'авто + поезд' : 'объезд по материку'"></span>
+                      <span class="text-right font-semibold text-ink" x-text="activeCrossingMode === 'train' ? copyText('ui_auto_train') : copyText('ui_cross_bypass')"></span>
                     </div>
                     <template x-if="activeCrossingMode === 'train' && trainPriceParts.length">
                       <div class="space-y-1">
                         <template x-for="part in trainPriceParts" :key="part.from + part.to">
                           <div class="flex items-center justify-between gap-3 pl-2 text-[11px] text-ink/45">
                             <span class="truncate" x-text="pointName(part.from) + ' → ' + pointName(part.to)"></span>
-                            <span class="shrink-0" x-text="part.km + ' км · ' + money(part.basePrice)"></span>
+                            <span class="shrink-0" x-text="part.km + copyText('ui_km') + ' · ' + money(part.basePrice)"></span>
                           </div>
                         </template>
                       </div>
@@ -456,7 +456,7 @@
                     </div>
                     <div x-show="childSeat" x-cloak class="flex items-center justify-between gap-3 text-ink/50">
                       <span ><?= esc_html(pt_copy($copy, 'calc_summary_child_seat', 'Детское кресло')) ?></span>
-                      <span class="font-semibold text-ink" x-text="calc.child_seat_price ? `+${money(calc.child_seat_price)}` : 'бесплатно'"></span>
+                      <span class="font-semibold text-ink" x-text="calc.child_seat_price ? `+${money(calc.child_seat_price)}` : copyText('ui_free')"></span>
                     </div>
                     <div x-show="extraStop" x-cloak class="flex items-center justify-between gap-3 text-ink/50">
                       <span ><?= esc_html(pt_copy($copy, 'calc_summary_extra_stop', 'Доп. остановка')) ?></span>

@@ -712,9 +712,6 @@ function pt_point_payload(WP_Post $post): array
 function pt_tariff_photo_url(WP_Post $post): string
 {
     $photo_id = (int) get_post_thumbnail_id($post);
-    if (!$photo_id && function_exists('carbon_get_post_meta')) {
-        $photo_id = (int) carbon_get_post_meta($post->ID, 'pt_photo');
-    }
     if (!$photo_id) {
         return '';
     }

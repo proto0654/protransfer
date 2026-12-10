@@ -92,10 +92,10 @@ if (!defined('ABSPATH')) {
                     <svg class="icon h-4 w-4" aria-hidden="true"><use href="#i-telegram" /></svg>
                     <span ><?= esc_html(pt_copy($copy, 'contact_telegram', 'Telegram')) ?></span>
                   </a>
-                  <a href="<?= pt_url(pt_max_href($site)) ?>" target="_blank" rel="noopener" class="btn btn-light">
+                  <?php if (!empty($site['max'])): ?><a href="<?= pt_url(pt_max_href($site)) ?>" target="_blank" rel="noopener" class="btn btn-light">
                     <svg class="icon h-4 w-4" aria-hidden="true"><use href="#i-max" /></svg>
                     <span ><?= esc_html(pt_copy($copy, 'contact_max', 'MAX')) ?></span>
-                  </a>
+                  </a><?php endif; ?>
                 </div>
               </div>
 

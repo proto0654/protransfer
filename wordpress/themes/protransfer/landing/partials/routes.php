@@ -21,13 +21,13 @@ if (!defined('ABSPATH')) {
  foreach (pt_route_cards($data) as $card): ?>
               <a
                 href="<?= pt_url(pt_route_href((string) $card['from']['id'], (string) $card['to']['id'])) ?>"
-                aria-label="Такси <?= pt_attr((string) $card['from']['name']) ?> — <?= pt_attr((string) $card['to']['name']) ?>"
+                aria-label="<?= pt_attr(strtr(pt_copy($copy, 'rt_card_aria'), ['{from}' => (string) $card['from']['name'], '{to}' => (string) $card['to']['name']])) ?>"
                 class="card group p-5 text-left transition hover:-translate-y-1 hover:border-ink/20 hover:shadow-soft sm:p-6"
               >
                 <div class="flex items-center justify-between gap-3">
                   <span class="chip">
                     <?= pt_icon('route', 'icon h-3 w-3 text-ink/40') ?>
-                    <span><?= esc_html((string) round((float) $card['km'])) ?> км</span>
+                    <span><?= esc_html((string) round((float) $card['km'])) ?><?= esc_html(pt_copy($copy, 'ui_km')) ?></span>
                   </span>
                   <span class="text-[11px] font-semibold text-ink/40"><?= esc_html((string) $card['duration']) ?></span>
                 </div>
@@ -38,7 +38,7 @@ if (!defined('ABSPATH')) {
                 </div>
                 <div class="mt-5 flex items-end justify-between gap-3">
                   <div>
-                    <div class="text-[10px] font-bold uppercase tracking-wider text-ink/35"><?= esc_html((string) $card['tariffName']) ?> · в одну сторону</div>
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-ink/35"><?= esc_html((string) $card['tariffName']) ?> · <?= esc_html(pt_copy($copy, 'ui_one_way')) ?></div>
                     <div class="mt-0.5 text-xl font-extrabold"><?= esc_html((string) $card['price_label']) ?></div>
                   </div>
                   <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ink text-white transition group-hover:bg-accent group-hover:text-white">
@@ -51,7 +51,7 @@ if (!defined('ABSPATH')) {
 
           <div class="mt-8">
             <a href="<?= pt_url(home_url('/napravleniya/')) ?>" class="btn btn-outline">
-              Все направления
+              <?= esc_html(pt_copy($copy, 'ui_all_routes')) ?>
               <?= pt_icon('arrow-right', 'icon h-4 w-4') ?>
             </a>
           </div>

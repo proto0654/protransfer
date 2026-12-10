@@ -45,7 +45,7 @@ if (!defined('ABSPATH')) {
                     <span class="absolute left-3 top-3 rounded-full bg-accent px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-[0.1em] text-white"><?= esc_html($tag) ?></span>
                   <?php endif; ?>
                   <span class="absolute right-3 top-3 rounded-full bg-white/85 px-2.5 py-1 text-[10px] font-bold text-ink/70 backdrop-blur">
-                    до <?= esc_html((string) $seats) ?> мест
+                    <?= esc_html(pt_copy($copy, 'ui_seats_to')) ?> <?= esc_html((string) $seats) ?> <?= esc_html(pt_copy($copy, 'ui_seats_many')) ?>
                   </span>
                 </div>
 
@@ -54,7 +54,7 @@ if (!defined('ABSPATH')) {
                     <h3 class="text-lg font-extrabold"><?= esc_html($name) ?></h3>
                     <div class="text-right">
                       <div class="text-[9px] font-bold uppercase tracking-wider text-ink/35"><?= esc_html(pt_copy($copy, 'tariff_cost_label')) ?></div>
-                      <div class="text-[13px] font-extrabold leading-tight"><?= esc_html(pt_tariff_price_label($tariff)) ?></div>
+                      <div class="text-[13px] font-extrabold leading-tight"><?= esc_html(pt_tariff_price_label($tariff, $copy)) ?></div>
                     </div>
                   </div>
 
@@ -63,18 +63,18 @@ if (!defined('ABSPATH')) {
                   <div class="mt-3 flex flex-wrap gap-1.5">
                     <span class="chip">
                       <?= pt_icon('users', 'icon h-3 w-3 text-ink/40') ?>
-                      <span><?= esc_html(pt_seats_label($seats)) ?></span>
+                      <span><?= esc_html(pt_seats_label($seats, $copy)) ?></span>
                     </span>
                     <span class="chip">
                       <?= pt_icon('bag', 'icon h-3 w-3 text-ink/40') ?>
-                      <span><?= esc_html(pt_bags_label($bags)) ?></span>
+                      <span><?= esc_html(pt_bags_label($bags, $copy)) ?></span>
                     </span>
                   </div>
 
                   <p class="mt-3 text-[11px] leading-relaxed text-ink/35"><?= esc_html($cars) ?></p>
 
                   <button type="button" class="btn btn-outline mt-4 w-full" @click="chooseTariff('<?= esc_js((string) ($tariff['id'] ?? '')) ?>')">
-                    Выбрать тариф
+                    <?= esc_html(pt_copy($copy, 'ui_choose_tariff')) ?>
                     <?= pt_icon('arrow-right', 'icon h-3.5 w-3.5') ?>
                   </button>
                 </div>
@@ -95,10 +95,10 @@ if (!defined('ABSPATH')) {
                   <svg class="icon h-4 w-4" aria-hidden="true"><use href="#i-phone" /></svg>
                   <span ><?= esc_html((string) ($site['phone'] ?? '')) ?></span>
                 </a>
-                <a href="<?= pt_url(pt_max_href($site)) ?>" target="_blank" rel="noopener" class="btn btn-light w-full">
+                <?php if (!empty($site['max'])): ?><a href="<?= pt_url(pt_max_href($site)) ?>" target="_blank" rel="noopener" class="btn btn-light w-full">
                   <svg class="icon h-4 w-4" aria-hidden="true"><use href="#i-max" /></svg>
                   <span ><?= esc_html(pt_copy($copy, 'cta_max', 'Написать в MAX')) ?></span>
-                </a>
+                </a><?php endif; ?>
               </div>
             </article>
           </div>

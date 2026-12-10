@@ -105,6 +105,12 @@ function wp_json_encode($value, $flags = 0): string
     return (string) json_encode($value, $flags);
 }
 
+function metadata_exists($type, $id, $key): bool
+{
+    global $carbon;
+    return array_key_exists(ltrim($key, '_'), $carbon[(int) $id] ?? []);
+}
+
 function carbon_get_post_meta($id, $key)
 {
     global $carbon;
@@ -567,5 +573,11 @@ $bypass = pt_create_order(order_input(['from' => 'airport', 'to' => 'anapa', 'cr
 $bypass_text = pt_order_notification_markdown(get_post($bypass['id']));
 expect(str_contains($bypass_text, 'объезд по материку'), 'Removing a station must not disable the land bypass');
 expect(str_contains($bypass_text, '1081 км (OSRM)'), 'The bypass notification must retain the distance source');
+
+$carbon[900]['pt_copy_err_name'] = 'Другое сообщение';
+expect((errors_for(order_input(['name' => '']))['name'] ?? '') === 'Другое сообщение', 'Order validation must use editor text');
+$carbon[900]['pt_copy_err_name'] = '';
+expect((errors_for(order_input(['name' => '']))['name'] ?? null) === '', 'An explicitly empty order message must stay empty');
+unset($carbon[900]['pt_copy_err_name']);
 
 echo 'Order intake: ' . (int) ($GLOBALS['pt_checks'] ?? 0) . " checks passed\n";

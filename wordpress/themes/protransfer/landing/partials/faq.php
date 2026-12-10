@@ -14,10 +14,10 @@
                   <svg class="icon h-4 w-4" aria-hidden="true"><use href="#i-phone" /></svg>
                   <span ><?= esc_html((string) ($site['phone'] ?? '')) ?></span>
                 </a>
-                <a href="<?= pt_url(pt_max_href($site)) ?>" target="_blank" rel="noopener" class="btn btn-outline mt-2 w-full">
+                <?php if (!empty($site['max'])): ?><a href="<?= pt_url(pt_max_href($site)) ?>" target="_blank" rel="noopener" class="btn btn-outline mt-2 w-full">
                   <svg class="icon h-4 w-4" aria-hidden="true"><use href="#i-max" /></svg>
                   <span ><?= esc_html(pt_copy($copy, 'cta_max', 'Написать в MAX')) ?></span>
-                </a>
+                </a><?php endif; ?>
               </div>
             </div>
           </div>

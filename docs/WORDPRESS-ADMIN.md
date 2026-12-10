@@ -105,12 +105,12 @@ For the website calculator, routing is attempted through Yandex when configured,
 
 ## «Тарифы»
 
-Each published tariff defines the vehicle class name, image, seats, baggage, vehicle examples, description, base amount, per-kilometre rate, minimum price, badge and «Цена по запросу». A record's featured image («Изображение записи») takes precedence over its «Фото авто» field. The number of seats controls whether the tariff fits the passenger count; the maximum passenger selector is derived from the available tariffs.
+Each published tariff defines the vehicle class name, image, seats, baggage, vehicle examples, description, base amount, per-kilometre rate, minimum price, badge and «Цена по запросу». The tariff photo is its featured image («Изображение записи»). The former «Фото авто» field is no longer used. Before upgrading an installation with legacy-only photos, preview `wp pt migrate-tariff-photos` and explicitly apply with `--apply` after deploying. Existing featured images are never overwritten. All seven staging tariffs already have featured images. The number of seats controls whether the tariff fits the passenger count; the maximum passenger selector is derived from the available tariffs.
 
 ### Scenario: change a tariff price or photo
 
 1. Open «Тарифы» and the desired published class.
-2. Edit «База, ₽», «₽ / км» and «Минималка, ₽»; use the image field or featured image for a new photo.
+2. Edit «База, ₽», «₽ / км» and «Минималка, ₽»; use «Изображение записи» for a new photo.
 3. Click «Обновить» and open «Тарифы» → «Проверка расчёта» to test a representative route. Then verify the tariff card and calculator on the landing.
 4. To display «По запросу» instead of a calculated amount, enable «Цена по запросу» and check the result on the site.
 
@@ -136,7 +136,7 @@ For «Вопросы и ответы», the record title is the question and «�
 
 For «Отзывы», the title is the author/name. Edit city, route, rating, date label and review text. Publish only approved real content. Update the displayed rating and review count separately in «Контент сайта» → «Настройки сайта» → «Отзывы».
 
-Use «Медиафайлы» to upload/select images. Changing a media library item or choosing a different hero/tariff image requires checking the affected public card or hero after saving. For tariffs, remember the featured-image priority above.
+Use «Медиафайлы» to upload/select images. Changing a media library item or choosing a different hero/tariff image requires checking the affected public card or hero after saving. For tariffs, use the tariff featured image.
 
 ## «Заявки»: incoming orders
 
@@ -191,3 +191,9 @@ MAX is an approved notification channel: the client asked for leads in a closed 
 - **Need an initial import, deployment, rollback or access recovery:** use the operations instructions in [WordPress staging](WORDPRESS-STAGING.md). Normal editing does not require running seed, especially `--force`.
 
 The menu, route and card forms, and their existing data were verified in a local WordPress installation. A field-by-field staging walkthrough is still pending.
+
+## Text and image fields
+
+«Настройки сайта» contains groups for route pages, calculator and booking messages, order notifications, SEO settings and the logo. Route templates accept the placeholders shown beside each field; an explicitly saved empty text stays empty. The home hero, logo and social images are selected from the media library.
+
+For an existing installation, preview `wp pt initialize-content` and `wp pt migrate-site-images` after deploying the new code, then explicitly run each with `--apply`. These operations fill missing fields only; saved values are not overwritten. The image migration imports the former bundled logo, hero and social covers into the media library. Plan the deployment and image migration together: the site now displays the media fields, so a missing image has no bundled-image fallback.

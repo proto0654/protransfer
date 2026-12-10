@@ -27,13 +27,15 @@ function pt_landing_copy(int $settings_id): array
 function pt_landing_seo(int $settings_id): array
 {
     $name = trim((string) get_bloginfo('name'));
+    $copy = pt_landing_copy($settings_id);
     $defaults = [
-        'title' => $name !== '' ? $name . ' — такси и трансферы по Крыму и Югу России' : 'Такси и трансферы по Крыму и Югу России',
-        'description' => 'Трансфер из аэропорта и вокзала по Крыму и Югу России. Фиксированная цена, встреча с табличкой, оплата водителю без предоплаты.',
+        'title' => $name !== '' ? $name . $copy['seo_default_title_suffix'] : $copy['seo_default_title'],
+        'description' => $copy['seo_default_description'],
     ];
     foreach ($defaults as $key => $fallback) {
-        $value = function_exists('carbon_get_post_meta') ? carbon_get_post_meta($settings_id, 'pt_seo_' . $key) : '';
-        $defaults[$key] = $value === '' || $value === null ? $fallback : (string) $value;
+        $meta = 'pt_seo_' . $key;
+        $defaults[$key] = function_exists('carbon_get_post_meta') && metadata_exists('post', $settings_id, '_' . $meta)
+            ? (string) carbon_get_post_meta($settings_id, $meta) : $fallback;
     }
     return $defaults;
 }

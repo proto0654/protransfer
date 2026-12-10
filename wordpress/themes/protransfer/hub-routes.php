@@ -27,16 +27,16 @@ ksort($groups, SORT_STRING);
 
 $bootstrap = $data;
 $meta = [
-    'title' => 'Направления трансферов по Крыму и Югу России — цены и заказ | ' . (string) ($site['brand'] ?? ''),
-    'description' => 'Популярные направления трансферов: аэропорты Симферополя, Сочи, Анапы, Краснодара, города Крыма и Юга России. Фиксированные цены, встреча с табличкой, оплата после поездки.',
+    'title' => pt_copy($copy, 'rt_hub_title') . ' | ' . (string) ($site['brand'] ?? ''),
+    'description' => pt_copy($copy, 'rt_hub_description'),
     'canonical' => home_url('/napravleniya/'),
     'og_type' => 'website',
     'robots' => 'index,follow',
     'schema' => [
         pt_schema_organization($site),
         pt_schema_breadcrumbs([
-            ['name' => 'Главная', 'url' => $home],
-            ['name' => 'Направления', 'url' => home_url('/napravleniya/')],
+            ['name' => pt_copy($copy, 'route_text_ffddd31c12'), 'url' => $home],
+            ['name' => pt_copy($copy, 'route_text_01dd683071'), 'url' => home_url('/napravleniya/')],
         ]),
     ],
 ];
@@ -46,21 +46,20 @@ require __DIR__ . '/landing/partials/header.php';
 ?>
 <main id="main" class="pt-24 pb-16 sm:pt-28">
   <div class="container-x">
-    <nav class="text-[12px] text-ink/45" aria-label="Хлебные крошки">
-      <a href="<?= pt_url($home) ?>" class="hover:text-ink">Главная</a>
+    <nav class="text-[12px] text-ink/45" aria-label="<?= pt_attr(pt_copy($copy, 'rt_breadcrumbs')) ?>">
+      <a href="<?= pt_url($home) ?>" class="hover:text-ink"><?= esc_html(pt_copy($copy, 'route_text_ffddd31c12')) ?></a>
       <span aria-hidden="true"> / </span>
-      <span class="text-ink/70">Направления</span>
+      <span class="text-ink/70"><?= esc_html(pt_copy($copy, 'route_text_01dd683071')) ?></span>
     </nav>
 
     <div class="mt-6 max-w-3xl">
-      <p class="eyebrow"><span class="h-px w-6 bg-accent"></span>Направления</p>
-      <h1 class="mt-3 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl">Трансферы по Крыму и Югу России</h1>
+      <p class="eyebrow"><span class="h-px w-6 bg-accent"></span><?= esc_html(pt_copy($copy, 'route_text_01dd683071')) ?></p>
+      <h1 class="mt-3 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl"><?= esc_html(pt_copy($copy, 'route_text_6574dcc002')) ?></h1>
       <p class="mt-5 text-[15px] leading-relaxed text-ink/60">
-        Цены за автомобиль в одну сторону. Выберите направление, чтобы увидеть расстояние, время в пути и стоимость по тарифам.
-        Если нужного маршрута нет — позвоните, рассчитаем индивидуально.
+        <?= esc_html(pt_copy($copy, 'route_text_d4b0f5a23e')) ?>
       </p>
       <div class="mt-6 flex flex-wrap gap-3">
-        <a href="<?= pt_url(home_url('/#calculator')) ?>" class="btn btn-accent">Рассчитать поездку</a>
+        <a href="<?= pt_url(home_url('/#calculator')) ?>" class="btn btn-accent"><?= esc_html(pt_copy($copy, 'route_text_bc3447008c')) ?></a>
         <a href="tel:<?= pt_attr($site['phoneHref']) ?>" class="btn btn-outline"><?= esc_html($site['phone']) ?></a>
       </div>
     </div>
@@ -68,7 +67,7 @@ require __DIR__ . '/landing/partials/header.php';
     <div class="mt-12 grid gap-8 lg:grid-cols-2">
       <?php foreach ($groups as $from_name => $items): ?>
         <section class="card p-5 sm:p-6">
-          <h2 class="text-lg font-extrabold">Из <?= esc_html($from_name) ?></h2>
+          <h2 class="text-lg font-extrabold"><?= esc_html(pt_copy($copy, 'rt_group_from')) ?><?= esc_html($from_name) ?></h2>
           <ul class="mt-4 grid gap-2 text-[13px] sm:grid-cols-2">
             <?php foreach ($items as $pair): ?>
               <li>

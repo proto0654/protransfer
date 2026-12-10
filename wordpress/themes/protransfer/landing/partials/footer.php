@@ -97,7 +97,7 @@ if (!defined('ABSPATH')) {
               type="button"
               class="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-ink/10 text-ink/50 transition hover:bg-paper hover:text-ink"
               @click="closeBooking()"
-              aria-label="Закрыть"
+              aria-label="<?= pt_attr(pt_copy($copy, 'ui_close')) ?>"
             >
               <svg class="icon h-4 w-4" aria-hidden="true"><use href="#i-close" /></svg>
             </button>
@@ -111,9 +111,9 @@ if (!defined('ABSPATH')) {
             </div>
             <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-ink/50">
               <span><span x-text="dateLabel"></span> · <span x-text="time"></span></span>
-              <span><span x-text="passengers"></span> пасс.</span>
+              <span><span x-text="passengers"></span><?= esc_html(pt_copy($copy, 'ui_passenger_short')) ?></span>
               <span x-text="selectedTariff ? selectedTariff.name : ''"></span>
-              <span x-show="isCrossRegion" x-cloak class="text-amber-700" x-text="activeCrossingMode === 'train' ? 'авто + поезд' : 'объезд по материку'"></span>
+              <span x-show="isCrossRegion" x-cloak class="text-amber-700" x-text="activeCrossingMode === 'train' ? copyText('ui_auto_train') : copyText('ui_cross_bypass')"></span>
               <span x-show="roundTrip" x-cloak class="text-emerald-700"><span ><?= esc_html(pt_copy($copy, 'booking_option_round_trip', 'туда и обратно')) ?></span></span>
               <span x-show="childSeat" x-cloak><span ><?= esc_html(pt_copy($copy, 'booking_option_child_seat', 'детское кресло')) ?></span></span>
               <span x-show="extraStop" x-cloak><span ><?= esc_html(pt_copy($copy, 'booking_option_extra_stop', '+ остановка')) ?></span></span>
@@ -191,7 +191,7 @@ if (!defined('ABSPATH')) {
             <p x-show="submitError" x-cloak role="alert" aria-live="polite" class="text-[12px] font-semibold leading-relaxed text-red-600" x-text="submitError"></p>
 
             <button type="submit" class="btn btn-accent btn-lg w-full disabled:cursor-not-allowed disabled:opacity-60" :disabled="submitting || !canBook">
-              <span x-text="submitting ? 'Отправляем…' : 'Отправить заявку'"></span>
+              <span x-text="submitting ? copyText('ui_sending') : copyText('ui_send')"></span>
               <svg class="icon h-4 w-4" aria-hidden="true"><use href="#i-arrow-right" /></svg>
             </button>
             <p class="text-center text-[10px] text-ink/35" ><?= esc_html(pt_copy($copy, 'booking_prepay_note', 'Предоплата не нужна. Оплата водителю после поездки.')) ?></p>
@@ -220,13 +220,13 @@ if (!defined('ABSPATH')) {
               type="button"
               class="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-ink/10 text-ink/50 transition hover:bg-paper hover:text-ink"
               @click="closeSuccess()"
-              aria-label="Закрыть"
+              aria-label="<?= pt_attr(pt_copy($copy, 'ui_close')) ?>"
             >
               <svg class="icon h-4 w-4" aria-hidden="true"><use href="#i-close" /></svg>
             </button>
           </div>
 
-          <h2 id="success-title" class="mt-4 text-2xl font-extrabold tracking-tight" x-text="order && order.delivered ? 'Заявка принята' : 'Заявка сформирована'">Заявка сформирована</h2>
+          <h2 id="success-title" class="mt-4 text-2xl font-extrabold tracking-tight" x-text="order && order.delivered ? copyText('ui_success_delivered') : copyText('ui_success_draft')"><?= esc_html(pt_copy($copy, 'ui_success_draft')) ?></h2>
           <p x-show="order && order.delivered" class="mt-1.5 text-[13px] leading-relaxed text-ink/50">
             <span ><?= esc_html(pt_copy($copy, 'success_number_label', 'Номер')) ?></span>
             <strong class="text-ink" x-text="order ? order.id : ''"></strong>.
@@ -247,10 +247,10 @@ if (!defined('ABSPATH')) {
           </div>
 
           <div class="mt-4 space-y-2" x-show="!order || !order.delivered">
-            <a href="<?= pt_url(pt_max_href($site)) ?>" target="_blank" rel="noopener" class="btn btn-accent w-full">
+            <?php if (!empty($site['max'])): ?><a href="<?= pt_url(pt_max_href($site)) ?>" target="_blank" rel="noopener" class="btn btn-accent w-full">
               <svg class="icon h-4 w-4" aria-hidden="true"><use href="#i-max" /></svg>
               <span ><?= esc_html(pt_copy($copy, 'success_max', 'Отправить в MAX')) ?></span>
-            </a>
+            </a><?php endif; ?>
             <div class="grid grid-cols-2 gap-2">
               <a :href="tgHref" target="_blank" rel="noopener" class="btn btn-ink">
                 <svg class="icon h-4 w-4" aria-hidden="true"><use href="#i-telegram" /></svg>
@@ -258,7 +258,7 @@ if (!defined('ABSPATH')) {
               </a>
               <button type="button" class="btn btn-outline" @click="copyOrder()">
                 <svg class="icon h-4 w-4" aria-hidden="true"><use href="#i-copy" /></svg>
-                <span x-text="copied ? 'Скопировано' : 'Скопировать'"></span>
+                <span x-text="copied ? copyText('ui_copied') : copyText('ui_copy')"></span>
               </button>
             </div>
           </div>

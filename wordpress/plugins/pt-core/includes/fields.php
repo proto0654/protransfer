@@ -216,8 +216,6 @@ add_action('carbon_fields_register_fields', function () {
     Container::make('post_meta', 'Тариф')
         ->where('post_type', '=', 'pt_tariff')
         ->add_fields([
-            Field::make('image', 'pt_photo', 'Фото авто')
-                ->set_help_text('Или задайте «Изображение записи» слева — оно приоритетнее.'),
             Field::make('text', 'pt_seats', 'Мест')->set_attribute('type', 'number'),
             Field::make('text', 'pt_bags', 'Багаж')->set_attribute('type', 'number'),
             Field::make('text', 'pt_cars', 'Примеры авто'),
@@ -347,11 +345,15 @@ add_action('carbon_fields_register_fields', function () {
         'how_it_works' => 'Как это работает', 'services' => 'Услуги', 'reviews' => 'Отзывы',
         'faq' => 'Вопросы и ответы', 'contacts' => 'Контакты', 'contacts_/_cta' => 'Контакты и связь', 'footer' => 'Подвал',
         'navigation' => 'Навигация', 'calculator' => 'Калькулятор', 'booking' => 'Бронирование',
+        'route_pages' => 'Страницы направлений', 'messages' => 'Сообщения калькулятора',
+        'notifications' => 'Уведомления о заказах',
     ];
     foreach (pt_landing_schema() as $key => $definition) {
         $group = $group_labels[$definition['group']] ?? $definition['group'];
-        $content_groups[$group][] = Field::make($definition['type'] ?? 'textarea', 'pt_copy_' . $key, $definition['label'])
+        $field = Field::make($definition['type'] ?? 'textarea', 'pt_copy_' . $key, $definition['label'])
             ->set_default_value($definition['default']);
+        if (!empty($definition['help'])) $field->set_help_text($definition['help']);
+        $content_groups[$group][] = $field;
     }
     foreach ($content_groups as $group => $fields) {
         Container::make('post_meta', 'Лендинг: ' . $group)
@@ -363,6 +365,7 @@ add_action('carbon_fields_register_fields', function () {
         ->add_fields([
             Field::make('text', 'pt_seo_title', 'Заголовок страницы для поисковых систем'),
             Field::make('textarea', 'pt_seo_description', 'Описание страницы для поисковых систем'),
+            Field::make('image', 'pt_logo_image', 'Логотип'),
             Field::make('image', 'pt_hero_image', 'Фоновое изображение первого экрана'),
             Field::make('image', 'pt_social_home_image', 'Обложка для соцсетей: главная'),
             Field::make('image', 'pt_social_default_image', 'Обложка для соцсетей: остальные страницы'),

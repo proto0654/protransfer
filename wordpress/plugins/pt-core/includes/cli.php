@@ -31,9 +31,100 @@ class PT_CLI_Command
         $this->seed_faq($this->read_json($data . 'faq.json'), $force);
         $this->seed_reviews($this->read_json($data . 'reviews.json'), $force);
         $this->seed_site($this->read_json($data . 'site.json'), $force);
+        $this->initialize_content([], ['apply' => true]);
+        $this->migrate_site_images([], ['apply' => true]);
         $this->seed_calc_defaults($force);
 
         WP_CLI::success('Seed completed');
+    }
+
+    /**
+     * Import the old bundled site images into missing WordPress media fields.
+     * Existing and explicitly cleared fields are never overwritten.
+     *
+     * [--apply]
+     * : Import and assign the images after previewing.
+     *
+     * @subcommand migrate-site-images
+     * @when after_wp_load
+     */
+    public function migrate_site_images($args, $assoc_args): void
+    {
+        $id = pt_settings_id();
+        if (!$id) WP_CLI::error('No site settings record exists.');
+        $assets = get_stylesheet_directory() . '/assets/';
+        $paths = [
+            'pt_logo_image' => $assets . 'logo-transfer.png',
+            'pt_hero_image' => $assets . 'migration/hero.jpg',
+            'pt_social_home_image' => $assets . 'social/home.jpg',
+            'pt_social_default_image' => $assets . 'social/routes.jpg',
+        ];
+        foreach ($paths as $field => $path) {
+            if (metadata_exists('post', $id, '_' . $field)) continue;
+            if (!$path || !is_readable($path)) { WP_CLI::warning('Missing bundled source for ' . $field); continue; }
+            WP_CLI::log($field . ': ' . basename($path));
+            if (empty($assoc_args['apply'])) continue;
+            $attachment = $this->ensure_fleet_attachment($path, $field);
+            if (!$attachment) WP_CLI::error('Could not import ' . $field);
+            carbon_set_post_meta($id, $field, (string) $attachment);
+            if ((int) carbon_get_post_meta($id, $field) !== $attachment) WP_CLI::error('Could not save ' . $field);
+        }
+        WP_CLI::success(empty($assoc_args['apply']) ? 'Preview only.' : 'Missing site images imported.');
+    }
+
+    /**
+     * Populate missing landing content fields with their initial values.
+     * Existing fields, including explicitly empty ones, are never overwritten.
+     *
+     * [--apply]
+     * : Save missing fields after previewing.
+     *
+     * @subcommand initialize-content
+     * @when after_wp_load
+     */
+    public function initialize_content($args, $assoc_args): void
+    {
+        $id = pt_settings_id();
+        if (!$id) WP_CLI::error('No site settings record exists.');
+        $count = 0;
+        foreach (pt_landing_schema() as $key => $definition) {
+            $meta = 'pt_copy_' . $key;
+            if (metadata_exists('post', $id, '_' . $meta)) continue;
+            $count++;
+            if (empty($assoc_args['apply'])) continue;
+            carbon_set_post_meta($id, $meta, (string) ($definition['default'] ?? ''));
+            if (!metadata_exists('post', $id, '_' . $meta)) WP_CLI::error('Could not save field ' . $meta);
+        }
+        WP_CLI::success($count . (empty($assoc_args['apply']) ? ' missing fields (preview).' : ' missing fields initialized.'));
+    }
+
+    /**
+     * Copy old tariff photo fields to missing featured images.
+     *
+     * [--apply]
+     * : Save the missing featured images after previewing.
+     *
+     * @subcommand migrate-tariff-photos
+     * @when after_wp_load
+     */
+    public function migrate_tariff_photos($args, $assoc_args): void
+    {
+        $posts = get_posts(['post_type' => 'pt_tariff', 'post_status' => 'any', 'numberposts' => -1]);
+        $count = 0;
+        foreach ($posts as $post) {
+            $old = (int) carbon_get_post_meta($post->ID, 'pt_photo');
+            if (!$old || get_post_thumbnail_id($post->ID)) continue;
+            if (!wp_attachment_is_image($old)) {
+                WP_CLI::warning('Invalid legacy image on tariff ' . $post->post_name);
+                continue;
+            }
+            WP_CLI::log($post->post_name . ': attachment ' . $old);
+            if (!empty($assoc_args['apply']) && !set_post_thumbnail($post->ID, $old)) {
+                WP_CLI::error('Could not set featured image for ' . $post->post_name);
+            }
+            $count++;
+        }
+        WP_CLI::success($count . (empty($assoc_args['apply']) ? ' tariff images to copy (preview).' : ' tariff images copied.'));
     }
 
     /**
@@ -388,9 +479,6 @@ class PT_CLI_Command
         }
 
         set_post_thumbnail($post_id, $attachment_id);
-        if (function_exists('carbon_set_post_meta')) {
-            carbon_set_post_meta($post_id, 'pt_photo', (string) $attachment_id);
-        }
         return true;
     }
 

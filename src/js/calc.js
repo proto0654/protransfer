@@ -70,13 +70,13 @@ export function estimateMinutes(km, settings = defaults) {
   return Math.round(minutes / settings.time_round) * settings.time_round
 }
 
-export function formatDuration(minutes) {
+export function formatDuration(minutes, units = { hour: ' ч', minute: ' мин' }) {
   if (!minutes) return ''
   const h = Math.floor(minutes / 60)
   const m = minutes % 60
-  if (h === 0) return `${m} мин`
-  if (m === 0) return `${h} ч`
-  return `${h} ч ${m} мин`
+  if (h === 0) return `${m}${units.minute}`
+  if (m === 0) return `${h}${units.hour}`
+  return `${h}${units.hour} ${m}${units.minute}`
 }
 
 export function roundPrice(value, settings = defaults) {

@@ -10,8 +10,8 @@
               <p class="eyebrow-light"><span class="h-px w-6 bg-accent"></span><span><?= esc_html(pt_copy($copy, 'reviews_label_1', 'Отзывы')) ?></span></p>
               <h2 class="h2 mt-3"><?= esc_html(pt_copy($copy, 'reviews_title_1', 'Нас рекомендуют друзьям')) ?></h2>
               <p class="mt-4 text-[15px] leading-relaxed text-white/50">
-                Средняя оценка <strong class="text-white" ><?= esc_html((string) ($site['rating'] ?? '')) ?></strong> из 5 по
-                <strong class="text-white" ><?= esc_html((string) ($site['reviewsCount'] ?? '')) ?></strong> отзывам клиентов.
+                <?= esc_html(pt_copy($copy, 'ui_review_average')) ?> <strong class="text-white" ><?= esc_html((string) ($site['rating'] ?? '')) ?></strong> <?= esc_html(pt_copy($copy, 'ui_review_out_of')) ?>
+                <strong class="text-white" ><?= esc_html((string) ($site['reviewsCount'] ?? '')) ?></strong> <?= esc_html(pt_copy($copy, 'ui_review_clients')) ?>
               </p>
             </div>
             <div class="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3">

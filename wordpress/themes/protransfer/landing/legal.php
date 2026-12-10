@@ -13,7 +13,7 @@ $copy = $site['copy'];
 $bootstrap = $data;
 $meta = [
     'title' => pt_copy($copy, 'legal_title', 'Документы') . ' — ' . (string) ($site['brand'] ?? ''),
-    'description' => 'Политика конфиденциальности, согласие на обработку данных и публичная оферта сервиса «' . (string) ($site['brand'] ?? '') . '».',
+    'description' => str_replace('{brand}', (string) ($site['brand'] ?? ''), pt_copy($copy, 'legal_meta_description')),
     'canonical' => add_query_arg('pt_legal', '1', home_url('/')),
     'og_type' => 'article',
     'robots' => 'noindex,follow',
@@ -35,7 +35,7 @@ require __DIR__ . '/partials/head.php';
   <p class="eyebrow"><span class="h-px w-6 bg-accent"></span><?= esc_html(pt_copy($copy, 'legal_eyebrow')) ?></p>
   <h1 class="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl"><?= esc_html(pt_copy($copy, 'legal_title', 'Документы')) ?></h1>
 
-  <nav class="mt-8 flex flex-wrap gap-2" aria-label="Документы">
+  <nav class="mt-8 flex flex-wrap gap-2" aria-label="<?= pt_attr(pt_copy($copy, 'legal_title')) ?>">
     <a href="#privacy" class="chip"><?= esc_html(pt_copy($copy, 'legal_privacy_title')) ?></a>
     <a href="#consent" class="chip"><?= esc_html(pt_copy($copy, 'legal_consent_short')) ?></a>
     <a href="#offer" class="chip"><?= esc_html(pt_copy($copy, 'legal_offer_title')) ?></a>

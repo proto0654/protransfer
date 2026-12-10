@@ -71,3 +71,12 @@ pt_expect(str_contains($llms, 'Телефон:'), 'llms.txt must include the pho
 pt_expect(str_contains($llms, 'Такси Ялта — Керчь'), 'llms-full.txt must include Yalta — Kerch');
 
 echo "SEO audit: 24 checks passed\n";
+
+$custom_data = $data;
+$custom_data['site']['copy']['rt_page_h1'] = 'Маршрут {from} → {to}';
+$custom_data['site']['copy']['rt_faq_price_q'] = 'Цена для {from} → {to}?';
+$custom_data['site']['copy']['rt_faq_price_a'] = '';
+$custom_route = pt_route_page($custom_data, 'yalta', 'kerch');
+pt_expect($custom_route['h1'] === 'Маршрут Ялта → Керчь', 'Route heading must use the editable template and substitute points');
+pt_expect($custom_route['faq'][0]['q'] === 'Цена для Ялта → Керчь?', 'Route FAQ must use its editable template');
+pt_expect($custom_route['faq'][0]['a'] === '', 'An explicitly empty route template must stay empty');

@@ -7,13 +7,26 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+/** Editor-defined public order messages, including explicitly empty values. */
+function pt_order_copy(string $key): string
+{
+    static $schema;
+    if ($schema === null) $schema = json_decode((string) file_get_contents(PT_CORE_PATH . 'data/content.json'), true) ?: [];
+    $settings_id = function_exists('pt_settings_id') ? pt_settings_id() : 0;
+    $meta = 'pt_copy_' . $key;
+    if ($settings_id && function_exists('metadata_exists') && function_exists('carbon_get_post_meta') && metadata_exists('post', $settings_id, '_' . $meta)) {
+        return (string) carbon_get_post_meta($settings_id, $meta);
+    }
+    return (string) ($schema[$key]['default'] ?? '');
+}
+
 function pt_order_statuses(): array
 {
     return [
-        'new' => 'Новая',
-        'confirmed' => 'Подтверждена',
-        'done' => 'Выполнена',
-        'cancelled' => 'Отменена',
+        'new' => pt_order_copy('notice_d26e7d4d55'),
+        'confirmed' => pt_order_copy('notice_9a9a7ee08c'),
+        'done' => pt_order_copy('notice_1fd4e5a14d'),
+        'cancelled' => pt_order_copy('notice_ac740653a6'),
     ];
 }
 
@@ -178,57 +191,57 @@ function pt_order_prepare(array $input): array
     $errors = [];
 
     if (mb_strlen($data['name']) < 2) {
-        $errors['name'] = 'Укажите имя (не меньше 2 символов)';
+        $errors['name'] = pt_order_copy('err_name');
     }
     if ($data['phone'] === '') {
-        $errors['phone'] = 'Укажите корректный телефон в формате +7 (XXX) XXX-XX-XX';
+        $errors['phone'] = pt_order_copy('err_phone');
     }
     if (!$from_post) {
-        $errors['from'] = 'Выберите пункт отправления из списка';
+        $errors['from'] = pt_order_copy('err_from');
     }
     if (!$to_post) {
-        $errors['to'] = 'Выберите пункт прибытия из списка';
+        $errors['to'] = pt_order_copy('err_to');
     } elseif ($from_post && $from_post->ID === $to_post->ID) {
-        $errors['to'] = 'Пункты отправления и прибытия должны различаться';
+        $errors['to'] = pt_order_copy('err_same');
     }
     if (!$tariff_post) {
-        $errors['tariff'] = 'Выберите тариф из списка';
+        $errors['tariff'] = pt_order_copy('err_tariff');
     }
 
     $trip = null;
     $date_object = DateTimeImmutable::createFromFormat('!Y-m-d', $date, $timezone);
     if (!$date_object || $date_object->format('Y-m-d') !== $date) {
-        $errors['date'] = 'Укажите дату поездки в формате ГГГГ-ММ-ДД';
+        $errors['date'] = pt_order_copy('err_date');
         $date_object = null;
     } elseif ($date_object < $now->setTime(0, 0)) {
-        $errors['date'] = 'Дата поездки уже прошла';
+        $errors['date'] = pt_order_copy('err_date_past');
     }
 
     if (!preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $time)) {
-        $errors['time'] = 'Укажите время поездки в формате ЧЧ:ММ';
+        $errors['time'] = pt_order_copy('err_time');
     } elseif ($date_object) {
         $trip = DateTimeImmutable::createFromFormat('!Y-m-d H:i', $date . ' ' . $time, $timezone);
         if (!$trip) {
-            $errors['time'] = 'Укажите время поездки в формате ЧЧ:ММ';
+            $errors['time'] = pt_order_copy('err_time');
         } elseif (!isset($errors['date']) && $date_object->format('Y-m-d') === $now->format('Y-m-d') && $trip <= $now->modify('+30 minutes')) {
-            $errors['time'] = 'Выберите время не раньше чем через 30 минут';
+            $errors['time'] = pt_order_copy('err_time_soon');
         }
     }
 
     if ($data['passengers'] < 1) {
-        $errors['passengers'] = 'Укажите количество пассажиров';
+        $errors['passengers'] = pt_order_copy('err_passengers');
     } elseif ($tariff_post) {
         $seats = (int) (pt_tariff_payload($tariff_post)['seats'] ?? 0);
         if ($seats > 0 && $data['passengers'] > $seats) {
-            $errors['passengers'] = 'Для выбранного тарифа максимум ' . $seats . ' пассажиров';
+            $errors['passengers'] = str_replace('{seats}', (string) $seats, pt_order_copy('err_passenger_limit'));
         }
     }
 
     if (!$data['consent']) {
-        $errors['consent'] = 'Нужно согласие на обработку персональных данных';
+        $errors['consent'] = pt_order_copy('err_consent');
     }
     if ($data['company'] !== '') {
-        $errors['company'] = 'Заявка не отправлена. Попробуйте ещё раз.';
+        $errors['company'] = pt_order_copy('err_company');
     }
 
     return [
@@ -251,7 +264,7 @@ function pt_create_order(array $input): array|WP_Error
     if (pt_order_rate_limited($ip)) {
         return new WP_Error(
             'pt_order_rate_limited',
-            'Слишком много заявок. Попробуйте позже или позвоните нам.',
+            pt_order_copy('err_limit'),
             ['status' => 429]
         );
     }
@@ -296,7 +309,7 @@ function pt_create_order(array $input): array|WP_Error
     }
 
     $total = is_int($quote['total']) ? $quote['total'] : null;
-    $price = $total === null ? 'По запросу' : (string) $total;
+    $price = $total === null ? pt_order_copy('notice_f5e0e58498') : (string) $total;
     $title = sprintf(
         '%s · %s → %s · %s %s',
         $data['name'],
@@ -341,7 +354,7 @@ function pt_create_order(array $input): array|WP_Error
     if (is_wp_error($post_id) || !$post_id) {
         return new WP_Error(
             'pt_order_save_failed',
-            'Не удалось сохранить заявку. Позвоните нам, мы поможем.',
+            pt_order_copy('err_save'),
             ['status' => 500]
         );
     }
@@ -479,35 +492,35 @@ function pt_order_notification_rows(WP_Post $order): array
     $crossing = (string) ($quote['mode'] ?? $payload['crossing_mode'] ?? '');
     $itemized_price = !isset($quote['fixed_price']) && is_numeric($price);
     $km_sources = [
-        'manual' => 'километры из формы',
-        'override' => 'ручные км маршрута',
-        'haversine' => 'оценка по координатам',
-        'bypass' => 'оценка по участкам объезда',
-        'yandex' => 'Яндекс Карты',
+        'manual' => pt_order_copy('notice_c824c68d93'),
+        'override' => pt_order_copy('notice_c2c4f58d6a'),
+        'haversine' => pt_order_copy('notice_fa959be201'),
+        'bypass' => pt_order_copy('notice_f413d35dc9'),
+        'yandex' => pt_order_copy('notice_9fa0331df8'),
         'osrm' => 'OSRM',
     ];
 
     $tariff = (string) get_post_meta($order->ID, 'pt_tariff', true);
     $route_rate = (string) ($quote['per_km_source'] ?? '') === 'route';
     if (isset($quote['fixed_price'])) {
-        $tariff .= ' — фиксированная цена ' . pt_order_money((float) $quote['fixed_price']);
+        $tariff .= pt_order_copy('notice_1800d91543') . pt_order_money((float) $quote['fixed_price']);
     } elseif ($crossing !== 'train' && $base !== null && $per_km !== null && $per_km > 0) {
-        $tariff .= ' — ' . pt_order_money($base) . ' база + ' . pt_order_money($per_km) . '/км'
-            . ($route_rate ? ' (цена маршрута)' : '');
+        $tariff .= ' — ' . pt_order_money($base) . pt_order_copy('notice_3275916756') . pt_order_money($per_km) . pt_order_copy('notice_187a95c478')
+            . ($route_rate ? pt_order_copy('notice_020bb51a95') : '');
     }
 
     $options = [];
     if (!empty($payload['round_trip'])) {
         $factor = $itemized_price && is_numeric($quote['round_trip_factor'] ?? null) ? (float) $quote['round_trip_factor'] : null;
-        $options[] = 'туда и обратно' . ($factor !== null ? ' (×' . rtrim(rtrim(number_format($factor, 2, ',', ''), '0'), ',') . ')' : '');
+        $options[] = pt_order_copy('notice_fb282a3f29') . ($factor !== null ? ' (×' . rtrim(rtrim(number_format($factor, 2, ',', ''), '0'), ',') . ')' : '');
     }
     if (!empty($payload['extra_stop'])) {
         $extra = isset($quote['extra_stop_price']) && is_numeric($quote['extra_stop_price']) ? (float) $quote['extra_stop_price'] : 0.0;
-        $options[] = 'дополнительная остановка' . ($itemized_price && $extra > 0 ? ' (' . pt_order_money($extra) . ')' : '');
+        $options[] = pt_order_copy('notice_02b20d6743') . ($itemized_price && $extra > 0 ? ' (' . pt_order_money($extra) . ')' : '');
     }
     if (!empty($payload['child_seat'])) {
         $seat = isset($quote['child_seat_price']) && is_numeric($quote['child_seat_price']) ? (float) $quote['child_seat_price'] : 0.0;
-        $options[] = 'детское кресло' . ($itemized_price && $seat > 0 ? ' (' . pt_order_money($seat) . ')' : '');
+        $options[] = pt_order_copy('notice_13939f06f1') . ($itemized_price && $seat > 0 ? ' (' . pt_order_money($seat) . ')' : '');
     }
 
     $when = (string) get_post_meta($order->ID, 'pt_when', true);
@@ -517,21 +530,21 @@ function pt_order_notification_rows(WP_Post $order): array
     }
 
     $rows = [
-        ['Маршрут', (string) get_post_meta($order->ID, 'pt_from', true) . ' → ' . (string) get_post_meta($order->ID, 'pt_to', true)],
-        ['Дата и время', $when],
-        ['Тариф', $tariff],
+        [pt_order_copy('notice_b765f32584'), (string) get_post_meta($order->ID, 'pt_from', true) . ' → ' . (string) get_post_meta($order->ID, 'pt_to', true)],
+        [pt_order_copy('notice_0011621b7a'), $when],
+        [pt_order_copy('notice_587c1dcd00'), $tariff],
     ];
 
     if ($crossing === 'train') {
-        $rows[] = ['Как добраться', 'авто + поезд через мост'];
+        $rows[] = [pt_order_copy('notice_7754317126'), pt_order_copy('notice_5d83b50b5d')];
     } elseif ($crossing === 'bypass') {
-        $rows[] = ['Как добраться', 'объезд по материку'];
+        $rows[] = [pt_order_copy('notice_7754317126'), pt_order_copy('notice_7cd9177072')];
     }
 
     if ($km !== null) {
         $legacy_source = $crossing === 'bypass' ? '' : ($quote['km_source'] ?? '');
         $source = $km_sources[$quote['distance_source'] ?? $legacy_source] ?? '';
-        $rows[] = ['Километраж', pt_order_km($km) . ($crossing === 'train' ? ' на авто' : ($source !== '' ? ' (' . $source . ')' : ''))];
+        $rows[] = [pt_order_copy('notice_fcf1f4fe62'), pt_order_km($km) . ($crossing === 'train' ? pt_order_copy('notice_99d13a2999') : ($source !== '' ? ' (' . $source . ')' : ''))];
     }
     if ($crossing === 'train') {
         foreach ($quote['legs'] ?? [] as $leg) {
@@ -542,51 +555,51 @@ function pt_order_notification_rows(WP_Post $order): array
             $detail = pt_order_km((float) $leg['km']) . ($source !== '' ? ' (' . $source . ')' : '');
             if ($itemized_price && isset($leg['base_price'], $leg['base'], $leg['per_km'])) {
                 $detail .= ' · ' . pt_order_money((float) $leg['base_price'])
-                    . ' (база ' . pt_order_money((float) $leg['base'])
-                    . ', ставка ' . pt_order_money((float) $leg['per_km']) . '/км)';
+                    . pt_order_copy('notice_20b947b921') . pt_order_money((float) $leg['base'])
+                    . pt_order_copy('notice_d6e406dd8e') . pt_order_money((float) $leg['per_km']) . pt_order_copy('notice_d1f33829e7');
             }
-            $rows[] = ['Автоучасток', $leg['from_name'] . ' → ' . $leg['to_name'] . ' · ' . $detail];
+            $rows[] = [pt_order_copy('notice_6f10e07340'), $leg['from_name'] . ' → ' . $leg['to_name'] . ' · ' . $detail];
         }
     }
     if (isset($quote['minutes']) && is_numeric($quote['minutes']) && (int) $quote['minutes'] > 0) {
         $minutes = (int) $quote['minutes'];
-        $rows[] = ['В пути', $minutes >= 60 ? '~' . intdiv($minutes, 60) . ' ч ' . ($minutes % 60) . ' мин' : '~' . $minutes . ' мин'];
+        $rows[] = [pt_order_copy('notice_2d990c6285'), $minutes >= 60 ? '~' . intdiv($minutes, 60) . pt_order_copy('notice_1589166ce2') . ($minutes % 60) . pt_order_copy('notice_04530f57ea') : '~' . $minutes . pt_order_copy('notice_04530f57ea')];
     }
 
-    $rows[] = ['Пассажиров', (string) ($payload['passengers'] ?? '')];
+    $rows[] = [pt_order_copy('notice_f508bcc3a4'), (string) ($payload['passengers'] ?? '')];
 
     if ($km !== null && $base !== null && $per_km !== null && $per_km > 0 && $crossing !== 'train' && $itemized_price) {
-        $formula = pt_order_money($base) . ' + ' . pt_order_km($km) . ' × ' . pt_order_money($per_km) . '/км';
+        $formula = pt_order_money($base) . ' + ' . pt_order_km($km) . ' × ' . pt_order_money($per_km) . pt_order_copy('notice_187a95c478');
         $formula_total = $base + $per_km * $km;
         if (!empty($quote['used_min_price'])) {
-            $formula .= ' = ' . pt_order_money($formula_total) . ', но не меньше ' . pt_order_money($min_price);
+            $formula .= ' = ' . pt_order_money($formula_total) . pt_order_copy('notice_7562ccbd89') . pt_order_money($min_price);
         } else {
             $formula .= ' = ' . pt_order_money($formula_total);
         }
-        $rows[] = [$route_rate ? 'Расчёт по маршруту' : 'Расчёт по тарифу', $formula];
+        $rows[] = [$route_rate ? pt_order_copy('notice_968fe6e7d5') : pt_order_copy('notice_150aff53f0'), $formula];
     }
 
     if ($itemized_price && ($quote['price_round'] ?? 0) > 1) {
-        $rows[] = ['Округление итога', 'до ' . pt_order_money((float) $quote['price_round'])];
+        $rows[] = [pt_order_copy('notice_463420215f'), pt_order_copy('notice_33c302a322') . pt_order_money((float) $quote['price_round'])];
     }
-    $rows[] = ['Итого', $price_label];
+    $rows[] = [pt_order_copy('notice_d27a4757ff'), $price_label];
     if ($options) {
-        $rows[] = ['Опции', implode(', ', $options)];
+        $rows[] = [pt_order_copy('notice_4061601ffe'), implode(', ', $options)];
     }
-    $rows[] = ['Имя', (string) ($payload['name'] ?? '')];
-    $rows[] = ['Телефон', pt_format_phone((string) get_post_meta($order->ID, 'pt_phone', true))];
+    $rows[] = [pt_order_copy('notice_aee78fe860'), (string) ($payload['name'] ?? '')];
+    $rows[] = [pt_order_copy('notice_87ec4b495b'), pt_format_phone((string) get_post_meta($order->ID, 'pt_phone', true))];
     if (trim((string) ($payload['comment'] ?? '')) !== '') {
-        $rows[] = ['Комментарий', (string) $payload['comment']];
+        $rows[] = [pt_order_copy('notice_829038c9ec'), (string) $payload['comment']];
     }
     if (function_exists('get_post_time') && $order instanceof WP_Post) {
         $created = get_post_time('d.m.Y H:i', false, $order);
         if (is_string($created) && $created !== '') {
-            $rows[] = ['Заявка создана', $created];
+            $rows[] = [pt_order_copy('notice_4ffc3aa9a9'), $created];
         }
     }
 
     return [
-        'title' => 'Новая заявка ' . pt_order_number($order->ID),
+        'title' => pt_order_copy('notice_7f92018e21') . pt_order_number($order->ID),
         'rows' => $rows,
     ];
 }
@@ -601,7 +614,7 @@ function pt_order_money(float $value): string
 
 function pt_order_km(float $value): string
 {
-    return rtrim(rtrim(number_format($value, 1, ',', ''), '0'), ',') . ' км';
+    return rtrim(rtrim(number_format($value, 1, ',', ''), '0'), ',') . pt_order_copy('notice_b165b67d55');
 }
 
 function pt_order_notification_message(WP_Post $order): string
@@ -677,7 +690,7 @@ function pt_max_contact_attachment(WP_Post $order): array
     $payload = is_array($payload) ? $payload : [];
     $name = trim((string) ($payload['name'] ?? ''));
     if ($name === '') {
-        $name = 'Клиент';
+        $name = pt_order_copy('notice_190a9bec38');
     }
     $name = str_replace(['\\', ',', ';'], ['\\\\', '\\,', '\\;'], $name);
 
@@ -759,7 +772,7 @@ function pt_notify_telegram(WP_Post $order, string $message): string
     $token = pt_order_setting('pt_tg_bot_token');
     $chat_id = pt_order_setting('pt_tg_chat_id');
     if ($token === '' || $chat_id === '') {
-        return 'Telegram: не заданы токен бота или chat id';
+        return pt_order_copy('notice_ead5b15954');
     }
 
     $response = wp_remote_post('https://api.telegram.org/bot' . $token . '/sendMessage', [
@@ -791,13 +804,13 @@ function pt_notify_telegram(WP_Post $order, string $message): string
 add_filter('manage_pt_order_posts_columns', function ($columns) {
     return [
         'cb' => $columns['cb'] ?? '<input type="checkbox" />',
-        'title' => 'Заявка',
-        'pt_when' => 'Дата и время',
-        'pt_phone' => 'Телефон',
-        'pt_route' => 'Маршрут',
-        'pt_price' => 'Цена',
-        'pt_status' => 'Статус',
-        'pt_notify' => 'Уведомление',
+        'title' => pt_order_copy('notice_ca87acdc9c'),
+        'pt_when' => pt_order_copy('notice_0011621b7a'),
+        'pt_phone' => pt_order_copy('notice_87ec4b495b'),
+        'pt_route' => pt_order_copy('notice_b765f32584'),
+        'pt_price' => pt_order_copy('notice_367e2792c1'),
+        'pt_status' => pt_order_copy('notice_f7f293b5c5'),
+        'pt_notify' => pt_order_copy('notice_3a42cfebfe'),
     ];
 });
 
@@ -829,7 +842,7 @@ add_action('manage_pt_order_posts_custom_column', function ($column, $post_id) {
         if ($error !== '') {
             echo '<span style="color:#b32d2e">Ошибка: ' . esc_html($error) . '</span>';
         } elseif ($notified !== '') {
-            echo 'Отправлено';
+            echo pt_order_copy('notice_add0be7985');
         } else {
             echo '—';
         }

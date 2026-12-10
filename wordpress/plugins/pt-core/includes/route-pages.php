@@ -6,6 +6,17 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+/** Render an editor-defined route template with safe named substitutions. */
+function pt_route_text(array $data, string $key, array $values = []): string
+{
+    static $schema;
+    if ($schema === null) $schema = json_decode((string) file_get_contents(PT_CORE_PATH . 'data/content.json'), true) ?: [];
+    $template = (string) ($data['site']['copy'][$key] ?? $schema[$key]['default'] ?? '');
+    $replacements = [];
+    foreach ($values as $name => $value) $replacements['{' . $name . '}'] = (string) $value;
+    return strtr($template, $replacements);
+}
+
 function pt_route_path(string $from, string $to): string
 {
     return '/napravleniya/' . rawurlencode($from) . '/' . rawurlencode($to) . '/';
@@ -91,7 +102,7 @@ function pt_route_page(array $data, string $from_id, string $to_id): ?array
             'seats' => (int) ($tariff['seats'] ?? 0),
             'bags' => (int) ($tariff['bags'] ?? 0),
             'price' => $price,
-            'price_label' => $price === null ? 'По запросу' : pt_money_label($price),
+            'price_label' => $price === null ? pt_route_text($data, 'ui_on_request') : pt_money_label($price),
             'on_request' => $price === null,
             'km' => (float) ($quote['km'] ?? 0),
             'minutes' => (int) ($quote['minutes'] ?? 0),
@@ -116,10 +127,11 @@ function pt_route_page(array $data, string $from_id, string $to_id): ?array
     $to_kind = pt_point_kind($to);
     $from_name = (string) ($from['name'] ?? $from_id);
     $to_name = (string) ($to['name'] ?? $to_id);
-    $duration = pt_duration_label($minutes);
-    $price_text = $price_from === null ? 'по запросу' : 'от ' . pt_money_label($price_from);
-
-    $description = sprintf('Трансфер %s — %s и обратно. Примерное расстояние: %s км, время в пути: %s. Стоимость %s; уточняйте при бронировании.', $from_name, $to_name, (string) round($km), $duration !== '' ? $duration : 'по запросу', $price_text);
+    $duration = pt_duration_label($minutes, $data['site']['copy'] ?? []);
+    $request_text = pt_route_text($data, 'rt_on_request');
+    $price_text = $price_from === null ? $request_text : pt_route_text($data, 'rt_price_from') . pt_money_label($price_from);
+    $values = ['from' => $from_name, 'to' => $to_name, 'km' => (string) round($km), 'duration' => $duration !== '' ? $duration : $request_text, 'price' => $price_text];
+    $description = pt_route_text($data, 'rt_description', $values);
     $details = [];
     foreach (($data['routes']['overrides'] ?? []) as $row) {
         if ((($row['from'] ?? '') === $from_id && ($row['to'] ?? '') === $to_id) || (($row['from'] ?? '') === $to_id && ($row['to'] ?? '') === $from_id)) {
@@ -128,8 +140,8 @@ function pt_route_page(array $data, string $from_id, string $to_id): ?array
         }
     }
     $faq = [
-        ['q' => sprintf('Сколько стоит поездка %s — %s?', $from_name, $to_name), 'a' => 'Стоимость ' . $price_text . ' за автомобиль. Уточните итоговую цену при бронировании.'],
-        ['q' => sprintf('Сколько ехать по маршруту %s — %s?', $from_name, $to_name), 'a' => sprintf('Примерное расстояние — %s км, время в пути — %s. Время зависит от дорожной ситуации.', (string) round($km), $duration !== '' ? $duration : 'по запросу')],
+        ['q' => pt_route_text($data, 'rt_faq_price_q', $values), 'a' => pt_route_text($data, 'rt_faq_price_a', $values)],
+        ['q' => pt_route_text($data, 'rt_faq_time_q', $values), 'a' => pt_route_text($data, 'rt_faq_time_a', $values)],
     ];
 
     if (!empty($details['route_faq_question']) && !empty($details['route_faq_answer'])) {
@@ -139,6 +151,7 @@ function pt_route_page(array $data, string $from_id, string $to_id): ?array
     return [
         'from' => $from,
         'to' => $to,
+        'service_type' => pt_route_text($data, 'seo_service_type'),
         'from_id' => $from_id,
         'to_id' => $to_id,
         'from_name' => $from_name,
@@ -156,8 +169,8 @@ function pt_route_page(array $data, string $from_id, string $to_id): ?array
         'description' => $description,
         'details' => $details,
         'faq' => $faq,
-        'title' => sprintf('Такси %s — %s: цена %s', $from_name, $to_name, $price_from === null ? 'по запросу' : 'от ' . pt_money_label($price_from)),
-        'h1' => sprintf('Такси %s — %s', $from_name, $to_name),
+        'title' => pt_route_text($data, 'rt_page_title', $values),
+        'h1' => pt_route_text($data, 'rt_page_h1', $values),
         'meta_description' => $description,
     ];
 }

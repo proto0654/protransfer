@@ -40,29 +40,29 @@ function pt_plural(int $n, string $one, string $few, string $many): string
     return $many;
 }
 
-function pt_seats_label(int $n): string
+function pt_seats_label(int $n, array $copy = []): string
 {
-    return $n . ' ' . pt_plural($n, 'место', 'места', 'мест');
+    return $n . ' ' . pt_plural($n, $copy['ui_seat_one'] ?? 'место', $copy['ui_seat_few'] ?? 'места', $copy['ui_seat_many'] ?? 'мест');
 }
 
-function pt_bags_label(int $n): string
+function pt_bags_label(int $n, array $copy = []): string
 {
-    return $n . ' ' . pt_plural($n, 'чемодан', 'чемодана', 'чемоданов');
+    return $n . ' ' . pt_plural($n, $copy['ui_bag_one'] ?? 'чемодан', $copy['ui_bag_few'] ?? 'чемодана', $copy['ui_bag_many'] ?? 'чемоданов');
 }
 
 function pt_max_href(array $site): string
 {
     $href = (string) ($site['max'] ?? '');
-    return $href !== '' ? $href : 'https://max.ru/';
+    return $href;
 }
 
-function pt_tariff_price_label(array $tariff): string
+function pt_tariff_price_label(array $tariff, array $copy = []): string
 {
     if (!empty($tariff['on_request'])) {
-        return 'по запросу';
+        return $copy['ui_price_lower'] ?? 'по запросу';
     }
     $min = (float) ($tariff['min_price'] ?? 0);
-    return $min > 0 ? 'от ' . pt_money_label($min) : '—';
+    return $min > 0 ? ($copy['rt_price_from'] ?? 'от ') . pt_money_label($min) : '—';
 }
 
 function pt_initial(string $name): string

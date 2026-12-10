@@ -1,3 +1,4 @@
+import contentSchema from '../../wordpress/plugins/pt-core/data/content.json' with { type: 'json' }
 import {
   buildOverrides,
   buildRoutePrices,
@@ -31,6 +32,7 @@ export default function app(data) {
   const routeCache = new Map()
   let routeRevision = 0
   const site = data.site
+  const copyText = (key) => site.copy?.[key] ?? contentSchema[key]?.default ?? ''
   const points = data.points
   const tariffs = data.tariffs
   const reviews = data.reviews
@@ -61,6 +63,7 @@ export default function app(data) {
 
   return {
     site,
+    copyText,
     calc,
     points,
     tariffs,
@@ -299,7 +302,7 @@ export default function app(data) {
           if (!station) continue
           mapStore.layer.add(new ymaps.Placemark(
             [station.lat, station.lon],
-            { iconContent: 'П', hintContent: station.name },
+            { iconContent: copyText('ui_map_station'), hintContent: station.name },
             { preset: 'islands#circleIcon', iconColor: '#2F6FED' },
           ))
         }
@@ -315,8 +318,8 @@ export default function app(data) {
         }
       }
 
-      const pinFrom = this.pin('А', '#0B1422')
-      const pinTo = this.pin('Б', '#D93B31')
+      const pinFrom = this.pin(copyText('ui_map_from'), '#0B1422')
+      const pinTo = this.pin(copyText('ui_map_to'), '#D93B31')
       mapStore.layer.add(
         new ymaps.Placemark([from.lat, from.lon], { ...pinFrom.properties, hintContent: from.name }, pinFrom.options),
       )
@@ -724,11 +727,11 @@ export default function app(data) {
     },
 
     seatsLabel(n) {
-      return `${n} ${plural(n, ['место', 'места', 'мест'])}`
+      return `${n} ${plural(n, [copyText('ui_seat_one'), copyText('ui_seat_few'), copyText('ui_seat_many')])}`
     },
 
     bagsLabel(n) {
-      return `${n} ${plural(n, ['чемодан', 'чемодана', 'чемоданов'])}`
+      return `${n} ${plural(n, [copyText('ui_bag_one'), copyText('ui_bag_few'), copyText('ui_bag_many')])}`
     },
 
     money,
@@ -790,11 +793,11 @@ export default function app(data) {
     },
 
     get crossingModeLabel() {
-      return this.activeCrossingMode === 'train' ? 'авто + поезд через мост' : 'объезд по материку'
+      return this.activeCrossingMode === 'train' ? copyText('ui_cross_train') : copyText('ui_cross_bypass')
     },
 
     get crossingModeShort() {
-      return this.activeCrossingMode === 'train' ? 'Поезд через мост' : 'По материку'
+      return this.activeCrossingMode === 'train' ? copyText('ui_cross_train_short') : copyText('ui_cross_bypass_short')
     },
 
     pointName(id) {
@@ -831,41 +834,41 @@ export default function app(data) {
             ? geo.rawMinutes
             : estimateMinutes(geo.km, this.calc) + this.crossing.railMinutes + this.crossing.transferMinutes
           const minutes = roundMinutes(raw)
-          return { km: geo.km, minutes, duration: formatDuration(minutes), exact: Boolean(geo.exact), source: 'train', mode: 'train', legs: geo.legs }
+          return { km: geo.km, minutes, duration: formatDuration(minutes, { hour: copyText('ui_hour'), minute: copyText('ui_min') }), exact: Boolean(geo.exact), source: 'train', mode: 'train', legs: geo.legs }
         }
         if (mode === 'bypass') {
           const raw = Number.isFinite(geo.rawMinutes) ? geo.rawMinutes : estimateMinutes(geo.km, this.calc)
           const minutes = roundMinutes(raw)
-          return { km: geo.km, minutes, duration: formatDuration(minutes), exact: Boolean(geo.rawMinutes), source: geo.source || 'bypass', mode: 'bypass' }
+          return { km: geo.km, minutes, duration: formatDuration(minutes, { hour: copyText('ui_hour'), minute: copyText('ui_min') }), exact: Boolean(geo.rawMinutes), source: geo.source || 'bypass', mode: 'bypass' }
         }
         if (Number.isFinite(geo.rawMinutes)) {
           const minutes = roundMinutes(geo.rawMinutes)
-          return { km: geo.km, minutes, duration: formatDuration(minutes), exact: true, source: geo.source, mode: 'direct' }
+          return { km: geo.km, minutes, duration: formatDuration(minutes, { hour: copyText('ui_hour'), minute: copyText('ui_min') }), exact: true, source: geo.source, mode: 'direct' }
         }
       }
 
       if (mode === 'train') {
         const fallback = this.estimateTrainRoute(from, to)
         if (fallback) {
-          return { km: fallback.km, minutes: fallback.minutes, duration: formatDuration(fallback.minutes), exact: false, source: 'train', mode: 'train', legs: fallback.legs }
+          return { km: fallback.km, minutes: fallback.minutes, duration: formatDuration(fallback.minutes, { hour: copyText('ui_hour'), minute: copyText('ui_min') }), exact: false, source: 'train', mode: 'train', legs: fallback.legs }
         }
       }
       if (mode === 'bypass') {
         const fallback = this.estimateRoute(from, to, this.crossingCorridorPoints)
         if (fallback) {
-          return { km: fallback.km, minutes: fallback.minutes, duration: formatDuration(fallback.minutes), exact: false, source: 'bypass', mode: 'bypass' }
+          return { km: fallback.km, minutes: fallback.minutes, duration: formatDuration(fallback.minutes, { hour: copyText('ui_hour'), minute: copyText('ui_min') }), exact: false, source: 'bypass', mode: 'bypass' }
         }
       }
 
       const km = estimateKm(from, to, overrides, this.calc)
       const minutes = estimateMinutes(km, this.calc)
-      return { km, minutes, duration: formatDuration(minutes), exact: false, source: overrides[`${from.id}|${to.id}`] != null ? 'override' : 'haversine', mode: 'direct' }
+      return { km, minutes, duration: formatDuration(minutes, { hour: copyText('ui_hour'), minute: copyText('ui_min') }), exact: false, source: overrides[`${from.id}|${to.id}`] != null ? 'override' : 'haversine', mode: 'direct' }
     },
 
     get routeKmLabel() {
       const km = this.routeInfo?.km
       if (!Number.isFinite(km)) return ''
-      return this.activeCrossingMode === 'train' ? `${km} км на авто` : `${km} км`
+      return this.activeCrossingMode === 'train' ? `${km}${copyText('ui_auto_km')}` : `${km}${copyText('ui_km')}`
     },
 
     get durationLabel() {
@@ -929,8 +932,8 @@ export default function app(data) {
     },
 
     get labDistanceSource() {
-      const labels = { yandex: 'Яндекс', osrm: 'OSRM', override: 'Ручной маршрут', haversine: 'Оценка по координатам', bypass: 'По материку', train: 'Авто + поезд' }
-      return labels[this.routeInfo?.source] || 'Маршрут не выбран'
+      const labels = { yandex: copyText('ui_provider_yandex'), osrm: copyText('ui_provider_osrm'), override: copyText('ui_manual_route'), haversine: copyText('ui_estimated_route'), bypass: copyText('ui_cross_bypass_short'), train: copyText('ui_train_route') }
+      return labels[this.routeInfo?.source] || copyText('ui_route_unselected')
     },
 
     get tariffOptions() {
@@ -947,7 +950,7 @@ export default function app(data) {
 
     get totalLabel() {
       if (!this.routeInfo) return '—'
-      if (this.breakdownFor(this.selectedTariff)?.onRequest) return 'По запросу'
+      if (this.breakdownFor(this.selectedTariff)?.onRequest) return copyText('ui_on_request')
       return this.total ? money(this.total) : '—'
     },
 
@@ -981,7 +984,7 @@ export default function app(data) {
           const minutes = route.minutes ?? estimateMinutes(km, this.calc)
           const key = `${from.id}|${to.id}|${economy.id}`
           const price = priceBreakdown(economy, km, { perKm: routePrices[key], fixedPrice: fixedPrices[key] }, this.calc).total
-          return { from, to, km, duration: formatDuration(minutes), price, tariffName: economy.name }
+          return { from, to, km, duration: formatDuration(minutes, { hour: copyText('ui_hour'), minute: copyText('ui_min') }), price, tariffName: economy.name }
         })
         .filter(Boolean)
     },
@@ -1078,17 +1081,17 @@ export default function app(data) {
 
     validateBooking() {
       const errors = {}
-      if (this.name.trim().length < 2) errors.name = 'Укажите, как к вам обращаться'
-      if (this.phone.replace(/\D/g, '').length !== 11) errors.phone = 'Введите номер полностью'
-      if (!this.consent) errors.consent = 'Нужно согласие на обработку данных'
-      if (!this.date) errors.date = 'Укажите дату'
+      if (this.name.trim().length < 2) errors.name = copyText('ui_error_name')
+      if (this.phone.replace(/\D/g, '').length !== 11) errors.phone = copyText('ui_error_phone')
+      if (!this.consent) errors.consent = copyText('ui_error_consent')
+      if (!this.date) errors.date = copyText('ui_error_date')
       if (!this.time) {
-        errors.time = 'Укажите время'
+        errors.time = copyText('ui_error_time')
       } else if (this.date === todayISO()) {
         const [h, m] = this.time.split(':').map(Number)
         const now = new Date()
         if (h * 60 + m <= now.getHours() * 60 + now.getMinutes() + 30) {
-          errors.time = 'Выберите время не раньше чем через 30 минут'
+          errors.time = copyText('ui_error_time_min')
         }
       }
       this.errors = errors
@@ -1115,7 +1118,7 @@ export default function app(data) {
         this.successOpen = true
         this.copied = false
       } catch (error) {
-        this.submitError = error?.message || 'Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам.'
+        this.submitError = error?.message || copyText('ui_error_submit')
         if (error?.fieldErrors && typeof error.fieldErrors === 'object') {
           this.errors = { ...this.errors, ...error.fieldErrors }
         }
@@ -1156,7 +1159,7 @@ export default function app(data) {
         crossingLabel: this.isCrossRegion ? this.crossingModeLabel : '',
         legs: this.orderAutoLegs(info),
         clientTotal: isRequest ? null : this.total,
-        price: isRequest ? 'по запросу' : money(this.total),
+        price: isRequest ? copyText('ui_price_lower') : money(this.total),
         name: this.name.trim(),
         phone: this.phone,
         comment: this.comment.trim(),
@@ -1228,7 +1231,7 @@ export default function app(data) {
 
       const message = typeof data?.message === 'string' && data.message.trim()
         ? data.message
-        : 'Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам.'
+        : copyText('ui_error_submit')
       const error = new Error(message)
       error.fieldErrors = data?.data?.errors && typeof data.data.errors === 'object' ? data.data.errors : {}
       throw error
@@ -1260,15 +1263,15 @@ export default function app(data) {
     get orderSummary() {
       if (!this.order) return ''
       return [
-        `Маршрут: ${this.order.from} → ${this.order.to}`,
-        this.order.crossingLabel ? `Как добраться: ${this.order.crossingLabel}` : '',
-        `Дата и время: ${formatDate(this.order.date)}, ${this.order.time}`,
-        `Пассажиров: ${this.order.passengers}`,
-        `Тариф: ${this.order.tariff}`,
-        `Стоимость: ${this.order.price}`,
-        this.order.roundTrip ? 'Туда и обратно: да' : '',
-        this.order.childSeat ? 'Детское кресло: да' : '',
-        this.order.extraStop ? 'Дополнительная остановка: да' : '',
+        `${copyText('msg_route')}: ${this.order.from} → ${this.order.to}`,
+        this.order.crossingLabel ? `${copyText('msg_crossing')}: ${this.order.crossingLabel}` : '',
+        `${copyText('msg_datetime')}: ${formatDate(this.order.date)}, ${this.order.time}`,
+        `${copyText('msg_passengers')}: ${this.order.passengers}`,
+        `${copyText('msg_tariff')}: ${this.order.tariff}`,
+        `${copyText('msg_price')}: ${this.order.price}`,
+        this.order.roundTrip ? copyText('msg_return') : '',
+        this.order.childSeat ? copyText('msg_seat') : '',
+        this.order.extraStop ? copyText('msg_stop') : '',
       ]
         .filter(Boolean)
         .join('\n')
@@ -1277,28 +1280,28 @@ export default function app(data) {
     get orderText() {
       if (!this.order) return ''
       return [
-        `Заявка ${this.order.id} — ${this.site.brand}`,
+        `${copyText('msg_order')} ${this.order.id} — ${this.site.brand}`,
         this.orderSummary,
-        `Имя: ${this.order.name}`,
-        `Телефон: ${this.order.phone}`,
-        this.order.comment ? `Комментарий: ${this.order.comment}` : '',
+        `${copyText('msg_name')}: ${this.order.name}`,
+        `${copyText('msg_phone')}: ${this.order.phone}`,
+        this.order.comment ? `${copyText('msg_comment')}: ${this.order.comment}` : '',
         '',
-        'Оплата водителю после поездки.',
+        copyText('msg_payment'),
       ]
         .filter(Boolean)
         .join('\n')
     },
 
     get maxHref() {
-      return this.site.max || 'https://max.ru/'
+      return this.site.max || ''
     },
 
     get tgHref() {
-      return `https://t.me/share/url?url=${encodeURIComponent('https://protransfer.ru')}&text=${encodeURIComponent(this.orderText)}`
+      return `https://t.me/share/url?url=${encodeURIComponent(globalThis.location?.origin || '')}&text=${encodeURIComponent(this.orderText)}`
     },
 
     get mailHref() {
-      const subject = this.order ? `Заявка ${this.order.id} — трансфер` : 'Заявка на трансфер'
+      const subject = this.order ? `${copyText('msg_order')} ${this.order.id} — ${copyText('msg_transfer')}` : copyText('msg_order_subject')
       return `mailto:${this.site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(this.orderText)}`
     },
 

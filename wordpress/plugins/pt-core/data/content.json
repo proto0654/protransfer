@@ -791,5 +791,1067 @@
     "label": "Ссылка перехода к содержанию",
     "group": "navigation",
     "default": "К содержанию"
+  },
+  "route_text_ffddd31c12": {
+    "label": "Главная",
+    "group": "route_pages",
+    "default": "Главная"
+  },
+  "route_text_01dd683071": {
+    "label": "Направления",
+    "group": "route_pages",
+    "default": "Направления"
+  },
+  "route_text_ad9546b098": {
+    "label": "Трансфер по Крыму и Югу России",
+    "group": "route_pages",
+    "default": "Трансфер по Крыму и Югу России"
+  },
+  "route_text_aa6f70939a": {
+    "label": "Цены по тарифам",
+    "group": "route_pages",
+    "default": "Цены по тарифам"
+  },
+  "route_text_10c897f4fc": {
+    "label": "Ориентировочная стоимость за автомобиль в одну сторону. Итоговую цену уточняйте при бронировании.",
+    "group": "route_pages",
+    "default": "Ориентировочная стоимость за автомобиль в одну сторону. Итоговую цену уточняйте при бронировании."
+  },
+  "route_text_587c1dcd00": {
+    "label": "Тариф",
+    "group": "route_pages",
+    "default": "Тариф"
+  },
+  "route_text_a4ee9fee6b": {
+    "label": "Мест",
+    "group": "route_pages",
+    "default": "Мест"
+  },
+  "route_text_7c4359bb7f": {
+    "label": "Багаж",
+    "group": "route_pages",
+    "default": "Багаж"
+  },
+  "route_text_367e2792c1": {
+    "label": "Цена",
+    "group": "route_pages",
+    "default": "Цена"
+  },
+  "route_text_23eadfd3be": {
+    "label": "Выберите направление поездки для расчёта и бронирования.",
+    "group": "route_pages",
+    "default": "Выберите направление поездки для расчёта и бронирования."
+  },
+  "route_text_c936cbf007": {
+    "label": "Поменять направление",
+    "group": "route_pages",
+    "default": "Поменять направление"
+  },
+  "route_text_f504242d4c": {
+    "label": "Вопросы по маршруту",
+    "group": "route_pages",
+    "default": "Вопросы по маршруту"
+  },
+  "route_text_3380024755": {
+    "label": "Заказать трансфер",
+    "group": "route_pages",
+    "default": "Заказать трансфер"
+  },
+  "route_text_b1cf8e8ff7": {
+    "label": "Оставьте заявку или позвоните — диспетчер подтвердит маршрут и цену.",
+    "group": "route_pages",
+    "default": "Оставьте заявку или позвоните — диспетчер подтвердит маршрут и цену."
+  },
+  "route_text_08ea57fda3": {
+    "label": "Рассчитать и забронировать",
+    "group": "route_pages",
+    "default": "Рассчитать и забронировать"
+  },
+  "route_text_a652a6432d": {
+    "label": "Соседние направления",
+    "group": "route_pages",
+    "default": "Соседние направления"
+  },
+  "route_text_1b8e3adb85": {
+    "label": "Все направления",
+    "group": "route_pages",
+    "default": "Все направления"
+  },
+  "route_text_6574dcc002": {
+    "label": "Трансферы по Крыму и Югу России",
+    "group": "route_pages",
+    "default": "Трансферы по Крыму и Югу России"
+  },
+  "route_text_d4b0f5a23e": {
+    "label": "Цены за автомобиль в одну сторону. Выберите направление, чтобы увидеть расстояние, время в пути и ст",
+    "group": "route_pages",
+    "default": "Цены за автомобиль в одну сторону. Выберите направление, чтобы увидеть расстояние, время в пути и стоимость по тарифам. Если нужного маршрута нет — позвоните, рассчитаем индивидуально."
+  },
+  "route_text_bc3447008c": {
+    "label": "Рассчитать поездку",
+    "group": "route_pages",
+    "default": "Рассчитать поездку"
+  },
+  "ui_cross_train": {
+    "label": "Название маршрута поездом",
+    "group": "messages",
+    "default": "авто + поезд через мост"
+  },
+  "ui_cross_bypass": {
+    "label": "Название маршрута в объезд",
+    "group": "messages",
+    "default": "объезд по материку"
+  },
+  "ui_cross_train_short": {
+    "label": "Короткое название поездом",
+    "group": "messages",
+    "default": "Поезд через мост"
+  },
+  "ui_cross_bypass_short": {
+    "label": "Короткое название в объезд",
+    "group": "messages",
+    "default": "По материку"
+  },
+  "ui_manual_route": {
+    "label": "Источник: ручной маршрут",
+    "group": "messages",
+    "default": "Ручной маршрут"
+  },
+  "ui_estimated_route": {
+    "label": "Источник: расчёт по координатам",
+    "group": "messages",
+    "default": "Оценка по координатам"
+  },
+  "ui_train_route": {
+    "label": "Источник: автомобиль и поезд",
+    "group": "messages",
+    "default": "Авто + поезд"
+  },
+  "ui_route_unselected": {
+    "label": "Маршрут не выбран",
+    "group": "messages",
+    "default": "Маршрут не выбран"
+  },
+  "ui_on_request": {
+    "label": "Цена по запросу",
+    "group": "messages",
+    "default": "По запросу"
+  },
+  "ui_error_name": {
+    "label": "Ошибка: имя",
+    "group": "messages",
+    "default": "Укажите, как к вам обращаться"
+  },
+  "ui_error_phone": {
+    "label": "Ошибка: телефон",
+    "group": "messages",
+    "default": "Введите номер полностью"
+  },
+  "ui_error_consent": {
+    "label": "Ошибка: согласие",
+    "group": "messages",
+    "default": "Нужно согласие на обработку данных"
+  },
+  "ui_error_date": {
+    "label": "Ошибка: дата",
+    "group": "messages",
+    "default": "Укажите дату"
+  },
+  "ui_error_time": {
+    "label": "Ошибка: время",
+    "group": "messages",
+    "default": "Укажите время"
+  },
+  "ui_error_time_min": {
+    "label": "Ошибка: ближайшее время",
+    "group": "messages",
+    "default": "Выберите время не раньше чем через 30 минут"
+  },
+  "ui_error_submit": {
+    "label": "Ошибка отправки заявки",
+    "group": "messages",
+    "default": "Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам."
+  },
+  "ui_free": {
+    "label": "Бесплатно",
+    "group": "messages",
+    "default": "бесплатно"
+  },
+  "ui_few_seats": {
+    "label": "Недостаточно мест",
+    "group": "messages",
+    "default": "мало мест"
+  },
+  "ui_calculating_bypass": {
+    "label": "Расчёт объезда",
+    "group": "messages",
+    "default": "Считаем объезд…"
+  },
+  "ui_stations": {
+    "label": "Подпись станций",
+    "group": "messages",
+    "default": "Станции: "
+  },
+  "ui_baggage_short": {
+    "label": "Краткая подпись багажа",
+    "group": "messages",
+    "default": " баг."
+  },
+  "rt_page_title": {
+    "label": "SEO-заголовок маршрута",
+    "group": "route_pages",
+    "default": "Такси {from} — {to}: цена {price}",
+    "help": "Доступные подстановки: {from}, {to}, {km}, {duration}, {price}."
+  },
+  "rt_page_h1": {
+    "label": "Заголовок маршрута",
+    "group": "route_pages",
+    "default": "Такси {from} — {to}",
+    "help": "Доступные подстановки: {from}, {to}, {km}, {duration}, {price}."
+  },
+  "rt_description": {
+    "label": "Описание маршрута и SEO-описание",
+    "group": "route_pages",
+    "default": "Трансфер {from} — {to} и обратно. Примерное расстояние: {km} км, время в пути: {duration}. Стоимость {price}; уточняйте при бронировании.",
+    "help": "Доступные подстановки: {from}, {to}, {km}, {duration}, {price}."
+  },
+  "rt_faq_price_q": {
+    "label": "Вопрос о цене",
+    "group": "route_pages",
+    "default": "Сколько стоит поездка {from} — {to}?",
+    "help": "Доступные подстановки: {from}, {to}, {km}, {duration}, {price}."
+  },
+  "rt_faq_price_a": {
+    "label": "Ответ о цене",
+    "group": "route_pages",
+    "default": "Стоимость {price} за автомобиль. Уточните итоговую цену при бронировании.",
+    "help": "Доступные подстановки: {from}, {to}, {km}, {duration}, {price}."
+  },
+  "rt_faq_time_q": {
+    "label": "Вопрос о времени",
+    "group": "route_pages",
+    "default": "Сколько ехать по маршруту {from} — {to}?",
+    "help": "Доступные подстановки: {from}, {to}, {km}, {duration}, {price}."
+  },
+  "rt_faq_time_a": {
+    "label": "Ответ о времени",
+    "group": "route_pages",
+    "default": "Примерное расстояние — {km} км, время в пути — {duration}. Время зависит от дорожной ситуации.",
+    "help": "Доступные подстановки: {from}, {to}, {km}, {duration}, {price}."
+  },
+  "rt_on_request": {
+    "label": "Цена по запросу",
+    "group": "route_pages",
+    "default": "по запросу"
+  },
+  "rt_price_from": {
+    "label": "Префикс цены",
+    "group": "route_pages",
+    "default": "от "
+  },
+  "rt_hub_title": {
+    "label": "SEO-заголовок списка направлений",
+    "group": "route_pages",
+    "default": "Направления трансферов по Крыму и Югу России — цены и заказ"
+  },
+  "rt_hub_description": {
+    "label": "SEO-описание списка направлений",
+    "group": "route_pages",
+    "default": "Популярные направления трансферов: аэропорты Симферополя, Сочи, Анапы, Краснодара, города Крыма и Юга России. Фиксированные цены, встреча с табличкой, оплата после поездки."
+  },
+  "rt_breadcrumbs": {
+    "label": "Подпись навигационной цепочки",
+    "group": "route_pages",
+    "default": "Хлебные крошки"
+  },
+  "rt_group_from": {
+    "label": "Префикс групп направлений",
+    "group": "route_pages",
+    "default": "Из "
+  },
+  "rt_price_notice": {
+    "label": "Уточнение цены",
+    "group": "route_pages",
+    "default": "Цена уточняется при бронировании"
+  },
+  "rt_reverse": {
+    "label": "Обратный маршрут",
+    "group": "route_pages",
+    "default": "Обратный маршрут: "
+  },
+  "rt_selected": {
+    "label": "Выбранный маршрут",
+    "group": "route_pages",
+    "default": "Выбрано: "
+  },
+  "rt_details_title": {
+    "label": "Описание маршрута",
+    "group": "route_pages",
+    "default": "О маршруте"
+  },
+  "rt_details_road": {
+    "label": "Особенности пути",
+    "group": "route_pages",
+    "default": "Особенности пути"
+  },
+  "rt_details_meeting": {
+    "label": "Встреча и прибытие",
+    "group": "route_pages",
+    "default": "Встреча и прибытие"
+  },
+  "ui_swap_points": {
+    "label": "Поменять местами откуда и куда",
+    "group": "messages",
+    "default": "Поменять местами откуда и куда"
+  },
+  "ui_less_passengers": {
+    "label": "Меньше пассажиров",
+    "group": "messages",
+    "default": "Меньше пассажиров"
+  },
+  "ui_more_passengers": {
+    "label": "Больше пассажиров",
+    "group": "messages",
+    "default": "Больше пассажиров"
+  },
+  "ui_close": {
+    "label": "Закрыть",
+    "group": "messages",
+    "default": "Закрыть"
+  },
+  "ui_sending": {
+    "label": "Отправляем…",
+    "group": "messages",
+    "default": "Отправляем…"
+  },
+  "ui_send": {
+    "label": "Отправить заявку",
+    "group": "messages",
+    "default": "Отправить заявку"
+  },
+  "ui_success_delivered": {
+    "label": "Заявка принята",
+    "group": "messages",
+    "default": "Заявка принята"
+  },
+  "ui_success_draft": {
+    "label": "Заявка сформирована",
+    "group": "messages",
+    "default": "Заявка сформирована"
+  },
+  "ui_copied": {
+    "label": "Скопировано",
+    "group": "messages",
+    "default": "Скопировано"
+  },
+  "ui_copy": {
+    "label": "Скопировать",
+    "group": "messages",
+    "default": "Скопировать"
+  },
+  "ui_open_menu": {
+    "label": "Открыть меню",
+    "group": "messages",
+    "default": "Открыть меню"
+  },
+  "ui_close_menu": {
+    "label": "Закрыть меню",
+    "group": "messages",
+    "default": "Закрыть меню"
+  },
+  "ui_main_nav": {
+    "label": "Основная навигация",
+    "group": "messages",
+    "default": "Основная навигация"
+  },
+  "ui_mobile_nav": {
+    "label": "Мобильная навигация",
+    "group": "messages",
+    "default": "Мобильная навигация"
+  },
+  "ui_menu": {
+    "label": "Меню",
+    "group": "messages",
+    "default": "Меню"
+  },
+  "ui_home_aria": {
+    "label": "на главную",
+    "group": "messages",
+    "default": "на главную"
+  },
+  "ui_one_way": {
+    "label": "в одну сторону",
+    "group": "messages",
+    "default": "в одну сторону"
+  },
+  "ui_all_routes": {
+    "label": "Все направления",
+    "group": "messages",
+    "default": "Все направления"
+  },
+  "ui_choose_tariff": {
+    "label": "Выбрать тариф",
+    "group": "messages",
+    "default": "Выбрать тариф"
+  },
+  "ui_seats_to": {
+    "label": "до",
+    "group": "messages",
+    "default": "до"
+  },
+  "ui_seats_many": {
+    "label": "мест",
+    "group": "messages",
+    "default": "мест"
+  },
+  "ui_review_average": {
+    "label": "Средняя оценка",
+    "group": "messages",
+    "default": "Средняя оценка"
+  },
+  "ui_review_out_of": {
+    "label": "из 5 по",
+    "group": "messages",
+    "default": "из 5 по"
+  },
+  "ui_review_clients": {
+    "label": "отзывам клиентов.",
+    "group": "messages",
+    "default": "отзывам клиентов."
+  },
+  "ui_passenger_short": {
+    "label": "пасс.",
+    "group": "messages",
+    "default": " пасс."
+  },
+  "ui_car_alt": {
+    "label": "Автомобиль на дороге —",
+    "group": "messages",
+    "default": "Автомобиль на дороге — "
+  },
+  "ui_km": {
+    "label": "км",
+    "group": "messages",
+    "default": " км"
+  },
+  "ui_auto_train": {
+    "label": "авто + поезд",
+    "group": "messages",
+    "default": "авто + поезд"
+  },
+  "msg_route": {
+    "label": "Маршрут",
+    "group": "messages",
+    "default": "Маршрут"
+  },
+  "msg_crossing": {
+    "label": "Как добраться",
+    "group": "messages",
+    "default": "Как добраться"
+  },
+  "msg_datetime": {
+    "label": "Дата и время",
+    "group": "messages",
+    "default": "Дата и время"
+  },
+  "msg_passengers": {
+    "label": "Пассажиров",
+    "group": "messages",
+    "default": "Пассажиров"
+  },
+  "msg_tariff": {
+    "label": "Тариф",
+    "group": "messages",
+    "default": "Тариф"
+  },
+  "msg_price": {
+    "label": "Стоимость",
+    "group": "messages",
+    "default": "Стоимость"
+  },
+  "msg_return": {
+    "label": "Туда и обратно: да",
+    "group": "messages",
+    "default": "Туда и обратно: да"
+  },
+  "msg_seat": {
+    "label": "Детское кресло: да",
+    "group": "messages",
+    "default": "Детское кресло: да"
+  },
+  "msg_stop": {
+    "label": "Дополнительная остановка: да",
+    "group": "messages",
+    "default": "Дополнительная остановка: да"
+  },
+  "msg_name": {
+    "label": "Имя",
+    "group": "messages",
+    "default": "Имя"
+  },
+  "msg_phone": {
+    "label": "Телефон",
+    "group": "messages",
+    "default": "Телефон"
+  },
+  "msg_comment": {
+    "label": "Комментарий",
+    "group": "messages",
+    "default": "Комментарий"
+  },
+  "msg_payment": {
+    "label": "Оплата водителю после поездки.",
+    "group": "messages",
+    "default": "Оплата водителю после поездки."
+  },
+  "msg_order": {
+    "label": "Заявка",
+    "group": "messages",
+    "default": "Заявка"
+  },
+  "msg_transfer": {
+    "label": "трансфер",
+    "group": "messages",
+    "default": "трансфер"
+  },
+  "msg_order_subject": {
+    "label": "Заявка на трансфер",
+    "group": "messages",
+    "default": "Заявка на трансфер"
+  },
+  "ui_price_lower": {
+    "label": "по запросу",
+    "group": "messages",
+    "default": "по запросу"
+  },
+  "ui_seat_one": {
+    "label": "место",
+    "group": "messages",
+    "default": "место"
+  },
+  "ui_seat_few": {
+    "label": "места",
+    "group": "messages",
+    "default": "места"
+  },
+  "ui_seat_many": {
+    "label": "мест",
+    "group": "messages",
+    "default": "мест"
+  },
+  "ui_bag_one": {
+    "label": "чемодан",
+    "group": "messages",
+    "default": "чемодан"
+  },
+  "ui_bag_few": {
+    "label": "чемодана",
+    "group": "messages",
+    "default": "чемодана"
+  },
+  "ui_bag_many": {
+    "label": "чемоданов",
+    "group": "messages",
+    "default": "чемоданов"
+  },
+  "err_name": {
+    "label": "Укажите имя (не меньше 2 символов)",
+    "group": "messages",
+    "default": "Укажите имя (не меньше 2 символов)"
+  },
+  "err_phone": {
+    "label": "Укажите корректный телефон в формате +7 (XXX) XXX-XX-XX",
+    "group": "messages",
+    "default": "Укажите корректный телефон в формате +7 (XXX) XXX-XX-XX"
+  },
+  "err_from": {
+    "label": "Выберите пункт отправления из списка",
+    "group": "messages",
+    "default": "Выберите пункт отправления из списка"
+  },
+  "err_to": {
+    "label": "Выберите пункт прибытия из списка",
+    "group": "messages",
+    "default": "Выберите пункт прибытия из списка"
+  },
+  "err_same": {
+    "label": "Пункты отправления и прибытия должны различаться",
+    "group": "messages",
+    "default": "Пункты отправления и прибытия должны различаться"
+  },
+  "err_tariff": {
+    "label": "Выберите тариф из списка",
+    "group": "messages",
+    "default": "Выберите тариф из списка"
+  },
+  "err_date": {
+    "label": "Укажите дату поездки в формате ГГГГ-ММ-ДД",
+    "group": "messages",
+    "default": "Укажите дату поездки в формате ГГГГ-ММ-ДД"
+  },
+  "err_date_past": {
+    "label": "Дата поездки уже прошла",
+    "group": "messages",
+    "default": "Дата поездки уже прошла"
+  },
+  "err_time": {
+    "label": "Укажите время поездки в формате ЧЧ:ММ",
+    "group": "messages",
+    "default": "Укажите время поездки в формате ЧЧ:ММ"
+  },
+  "err_time_soon": {
+    "label": "Выберите время не раньше чем через 30 минут",
+    "group": "messages",
+    "default": "Выберите время не раньше чем через 30 минут"
+  },
+  "err_passengers": {
+    "label": "Укажите количество пассажиров",
+    "group": "messages",
+    "default": "Укажите количество пассажиров"
+  },
+  "err_passenger_limit": {
+    "label": "Для выбранного тарифа максимум {seats} пассажиров",
+    "group": "messages",
+    "default": "Для выбранного тарифа максимум {seats} пассажиров"
+  },
+  "err_consent": {
+    "label": "Нужно согласие на обработку персональных данных",
+    "group": "messages",
+    "default": "Нужно согласие на обработку персональных данных"
+  },
+  "err_company": {
+    "label": "Заявка не отправлена. Попробуйте ещё раз.",
+    "group": "messages",
+    "default": "Заявка не отправлена. Попробуйте ещё раз."
+  },
+  "err_limit": {
+    "label": "Слишком много заявок. Попробуйте позже или позвоните нам.",
+    "group": "messages",
+    "default": "Слишком много заявок. Попробуйте позже или позвоните нам."
+  },
+  "err_save": {
+    "label": "Не удалось сохранить заявку. Позвоните нам, мы поможем.",
+    "group": "messages",
+    "default": "Не удалось сохранить заявку. Позвоните нам, мы поможем."
+  },
+  "notice_d26e7d4d55": {
+    "label": "Новая",
+    "group": "notifications",
+    "default": "Новая"
+  },
+  "notice_9a9a7ee08c": {
+    "label": "Подтверждена",
+    "group": "notifications",
+    "default": "Подтверждена"
+  },
+  "notice_1fd4e5a14d": {
+    "label": "Выполнена",
+    "group": "notifications",
+    "default": "Выполнена"
+  },
+  "notice_ac740653a6": {
+    "label": "Отменена",
+    "group": "notifications",
+    "default": "Отменена"
+  },
+  "notice_f5e0e58498": {
+    "label": "По запросу",
+    "group": "notifications",
+    "default": "По запросу"
+  },
+  "notice_c824c68d93": {
+    "label": "километры из формы",
+    "group": "notifications",
+    "default": "километры из формы"
+  },
+  "notice_c2c4f58d6a": {
+    "label": "ручные км маршрута",
+    "group": "notifications",
+    "default": "ручные км маршрута"
+  },
+  "notice_fa959be201": {
+    "label": "оценка по координатам",
+    "group": "notifications",
+    "default": "оценка по координатам"
+  },
+  "notice_f413d35dc9": {
+    "label": "оценка по участкам объезда",
+    "group": "notifications",
+    "default": "оценка по участкам объезда"
+  },
+  "notice_9fa0331df8": {
+    "label": "Яндекс Карты",
+    "group": "notifications",
+    "default": "Яндекс Карты"
+  },
+  "notice_1800d91543": {
+    "label": "— фиксированная цена",
+    "group": "notifications",
+    "default": " — фиксированная цена "
+  },
+  "notice_3275916756": {
+    "label": "база +",
+    "group": "notifications",
+    "default": " база + "
+  },
+  "notice_187a95c478": {
+    "label": "/км",
+    "group": "notifications",
+    "default": "/км"
+  },
+  "notice_020bb51a95": {
+    "label": "(цена маршрута)",
+    "group": "notifications",
+    "default": " (цена маршрута)"
+  },
+  "notice_fb282a3f29": {
+    "label": "туда и обратно",
+    "group": "notifications",
+    "default": "туда и обратно"
+  },
+  "notice_02b20d6743": {
+    "label": "дополнительная остановка",
+    "group": "notifications",
+    "default": "дополнительная остановка"
+  },
+  "notice_13939f06f1": {
+    "label": "детское кресло",
+    "group": "notifications",
+    "default": "детское кресло"
+  },
+  "notice_b765f32584": {
+    "label": "Маршрут",
+    "group": "notifications",
+    "default": "Маршрут"
+  },
+  "notice_0011621b7a": {
+    "label": "Дата и время",
+    "group": "notifications",
+    "default": "Дата и время"
+  },
+  "notice_587c1dcd00": {
+    "label": "Тариф",
+    "group": "notifications",
+    "default": "Тариф"
+  },
+  "notice_7754317126": {
+    "label": "Как добраться",
+    "group": "notifications",
+    "default": "Как добраться"
+  },
+  "notice_5d83b50b5d": {
+    "label": "авто + поезд через мост",
+    "group": "notifications",
+    "default": "авто + поезд через мост"
+  },
+  "notice_7cd9177072": {
+    "label": "объезд по материку",
+    "group": "notifications",
+    "default": "объезд по материку"
+  },
+  "notice_fcf1f4fe62": {
+    "label": "Километраж",
+    "group": "notifications",
+    "default": "Километраж"
+  },
+  "notice_99d13a2999": {
+    "label": "на авто",
+    "group": "notifications",
+    "default": " на авто"
+  },
+  "notice_20b947b921": {
+    "label": "(база",
+    "group": "notifications",
+    "default": " (база "
+  },
+  "notice_d6e406dd8e": {
+    "label": ", ставка",
+    "group": "notifications",
+    "default": ", ставка "
+  },
+  "notice_d1f33829e7": {
+    "label": "/км)",
+    "group": "notifications",
+    "default": "/км)"
+  },
+  "notice_6f10e07340": {
+    "label": "Автоучасток",
+    "group": "notifications",
+    "default": "Автоучасток"
+  },
+  "notice_2d990c6285": {
+    "label": "В пути",
+    "group": "notifications",
+    "default": "В пути"
+  },
+  "notice_1589166ce2": {
+    "label": "ч",
+    "group": "notifications",
+    "default": " ч "
+  },
+  "notice_04530f57ea": {
+    "label": "мин",
+    "group": "notifications",
+    "default": " мин"
+  },
+  "notice_f508bcc3a4": {
+    "label": "Пассажиров",
+    "group": "notifications",
+    "default": "Пассажиров"
+  },
+  "notice_7562ccbd89": {
+    "label": ", но не меньше",
+    "group": "notifications",
+    "default": ", но не меньше "
+  },
+  "notice_968fe6e7d5": {
+    "label": "Расчёт по маршруту",
+    "group": "notifications",
+    "default": "Расчёт по маршруту"
+  },
+  "notice_150aff53f0": {
+    "label": "Расчёт по тарифу",
+    "group": "notifications",
+    "default": "Расчёт по тарифу"
+  },
+  "notice_463420215f": {
+    "label": "Округление итога",
+    "group": "notifications",
+    "default": "Округление итога"
+  },
+  "notice_33c302a322": {
+    "label": "до",
+    "group": "notifications",
+    "default": "до "
+  },
+  "notice_d27a4757ff": {
+    "label": "Итого",
+    "group": "notifications",
+    "default": "Итого"
+  },
+  "notice_4061601ffe": {
+    "label": "Опции",
+    "group": "notifications",
+    "default": "Опции"
+  },
+  "notice_aee78fe860": {
+    "label": "Имя",
+    "group": "notifications",
+    "default": "Имя"
+  },
+  "notice_87ec4b495b": {
+    "label": "Телефон",
+    "group": "notifications",
+    "default": "Телефон"
+  },
+  "notice_829038c9ec": {
+    "label": "Комментарий",
+    "group": "notifications",
+    "default": "Комментарий"
+  },
+  "notice_4ffc3aa9a9": {
+    "label": "Заявка создана",
+    "group": "notifications",
+    "default": "Заявка создана"
+  },
+  "notice_7f92018e21": {
+    "label": "Новая заявка",
+    "group": "notifications",
+    "default": "Новая заявка "
+  },
+  "notice_b165b67d55": {
+    "label": "км",
+    "group": "notifications",
+    "default": " км"
+  },
+  "notice_190a9bec38": {
+    "label": "Клиент",
+    "group": "notifications",
+    "default": "Клиент"
+  },
+  "notice_ead5b15954": {
+    "label": "Telegram: не заданы токен бота или chat id",
+    "group": "notifications",
+    "default": "Telegram: не заданы токен бота или chat id"
+  },
+  "notice_ca87acdc9c": {
+    "label": "Заявка",
+    "group": "notifications",
+    "default": "Заявка"
+  },
+  "notice_367e2792c1": {
+    "label": "Цена",
+    "group": "notifications",
+    "default": "Цена"
+  },
+  "notice_f7f293b5c5": {
+    "label": "Статус",
+    "group": "notifications",
+    "default": "Статус"
+  },
+  "notice_3a42cfebfe": {
+    "label": "Уведомление",
+    "group": "notifications",
+    "default": "Уведомление"
+  },
+  "notice_add0be7985": {
+    "label": "Отправлено",
+    "group": "notifications",
+    "default": "Отправлено"
+  },
+  "rt_price_caption": {
+    "label": "Подпись таблицы цен",
+    "group": "route_pages",
+    "default": "Цены на такси {from} — {to} по тарифам"
+  },
+  "rt_card_aria": {
+    "label": "Подпись карточки",
+    "group": "route_pages",
+    "default": "Такси {from} — {to}"
+  },
+  "ui_auto_km": {
+    "label": " км на авто",
+    "group": "messages",
+    "default": " км на авто"
+  },
+  "ui_provider_yandex": {
+    "label": "Яндекс",
+    "group": "messages",
+    "default": "Яндекс"
+  },
+  "ui_provider_osrm": {
+    "label": "OSRM",
+    "group": "messages",
+    "default": "OSRM"
+  },
+  "ui_map_from": {
+    "label": "А",
+    "group": "messages",
+    "default": "А"
+  },
+  "ui_map_to": {
+    "label": "Б",
+    "group": "messages",
+    "default": "Б"
+  },
+  "ui_map_station": {
+    "label": "П",
+    "group": "messages",
+    "default": "П"
+  },
+  "seo_areas": {
+    "label": "Регионы для поисковых систем, через запятую",
+    "group": "route_pages",
+    "default": "Крым, Краснодарский край, Ростовская область, Ставропольский край"
+  },
+  "seo_opening_hours": {
+    "label": "Часы для поисковых систем (schema.org)",
+    "group": "route_pages",
+    "default": "Mo-Su 00:00-23:59"
+  },
+  "seo_price_range": {
+    "label": "Диапазон цен для поисковых систем",
+    "group": "route_pages",
+    "default": "₽₽"
+  },
+  "seo_service_type": {
+    "label": "Тип услуги для поисковых систем",
+    "group": "route_pages",
+    "default": "Трансфер"
+  },
+  "llm_facts": {
+    "label": "Факты",
+    "group": "route_pages",
+    "default": "Факты"
+  },
+  "llm_phone": {
+    "label": "Телефон",
+    "group": "route_pages",
+    "default": "Телефон"
+  },
+  "llm_email": {
+    "label": "Почта",
+    "group": "route_pages",
+    "default": "Почта"
+  },
+  "llm_address": {
+    "label": "Адрес",
+    "group": "route_pages",
+    "default": "Адрес"
+  },
+  "llm_hours": {
+    "label": "Режим работы",
+    "group": "route_pages",
+    "default": "Режим работы"
+  },
+  "llm_area": {
+    "label": "Зона работы",
+    "group": "route_pages",
+    "default": "Зона работы"
+  },
+  "llm_payment": {
+    "label": "Оплата",
+    "group": "route_pages",
+    "default": "Оплата"
+  },
+  "llm_pages": {
+    "label": "Страницы",
+    "group": "route_pages",
+    "default": "Страницы"
+  },
+  "llm_routes": {
+    "label": "Маршруты и цены",
+    "group": "route_pages",
+    "default": "Маршруты и цены"
+  },
+  "llm_distance": {
+    "label": "Расстояние",
+    "group": "route_pages",
+    "default": "Расстояние"
+  },
+  "llm_time": {
+    "label": "Время",
+    "group": "route_pages",
+    "default": "Время"
+  },
+  "llm_price": {
+    "label": "Цена",
+    "group": "route_pages",
+    "default": "Цена"
+  },
+  "llm_time_unknown": {
+    "label": "по маршруту",
+    "group": "route_pages",
+    "default": "по маршруту"
+  },
+  "ui_min": {
+    "label": "мин",
+    "group": "messages",
+    "default": " мин"
+  },
+  "ui_hour": {
+    "label": "ч",
+    "group": "messages",
+    "default": " ч"
+  },
+  "seo_default_title_suffix": {
+    "label": "Начальный заголовок сайта, после названия",
+    "group": "route_pages",
+    "default": " — такси и трансферы по Крыму и Югу России"
+  },
+  "seo_default_title": {
+    "label": "Начальный заголовок без названия",
+    "group": "route_pages",
+    "default": "Такси и трансферы по Крыму и Югу России"
+  },
+  "seo_default_description": {
+    "label": "Начальное описание сайта",
+    "group": "route_pages",
+    "default": "Трансфер из аэропорта и вокзала по Крыму и Югу России. Фиксированная цена, встреча с табличкой, оплата водителю без предоплаты."
+  },
+  "legal_meta_description": {
+    "label": "SEO-описание документов",
+    "group": "route_pages",
+    "default": "Политика конфиденциальности, согласие на обработку данных и публичная оферта сервиса «{brand}»."
   }
 }

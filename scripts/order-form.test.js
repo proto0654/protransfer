@@ -265,3 +265,13 @@ test('a static host answering 404 also falls back to the local draft', async () 
     restoreWindow()
   }
 })
+
+test('booking messages use editor copy, including intentionally empty text', () => {
+  const state = instance()
+  state.site.copy = { ui_error_name: 'Введите имя гостя', ui_error_consent: '' }
+  state.name = ''
+  state.consent = false
+  state.validateBooking()
+  assert.equal(state.errors.name, 'Введите имя гостя')
+  assert.equal(state.errors.consent, '')
+})

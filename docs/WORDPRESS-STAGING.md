@@ -67,7 +67,7 @@ Run `node --test scripts/calculator.test.js` with PHP and Node installed to comp
 
 Edit **Контент сайта → Настройки сайта** to manage brand, contacts, SEO title/description, the hero image, and grouped landing copy. The content schema in `wordpress/plugins/pt-core/data/content.json` defines labels and initial text for the same fields used by PHP and Vite. An unset field receives its initial text; explicitly saving empty text keeps it empty. The historical files under `mvp` are not modified by content updates.
 
-FAQ, reviews, fleet and points retain their own editors. **Контент сайта → Популярные направления** controls the displayed card tariff; route flags control the lists after the updated code is published. **Маршруты** holds fallback distances, route prices, the «Быстрый выбор»/«Карточка на главной» ticks and Kerch Strait settings. The passenger limit is derived from fleet capacity. Form control labels, SVG decoration and layout remain template code.
+FAQ, reviews, fleet and points retain their own editors. **Контент сайта → Популярные направления** controls the displayed card tariff; route flags control the lists after the updated code is published. **Маршруты** holds fallback distances, route prices, the «Быстрый выбор»/«Карточка на главной» ticks and Kerch Strait settings. The passenger limit is derived from fleet capacity. Content labels and messages are managed in site settings; SVG decoration and layout remain template code.
 
 The child theme renders the landing, route pages, hub and legal documents in PHP, applies escaped content and SEO metadata, embeds public bootstrap data, and calls `wp_head`, `wp_body_open` and `wp_footer`. The frontend uses that embedded data without a second bootstrap request. Vite builds only JS/CSS assets and a manifest. Route pages use `/napravleniya/{from}/{to}/`; the theme serves `sitemap.xml`, `llms.txt` and `llms-full.txt`.
 
@@ -101,7 +101,7 @@ Expected failures such as a missing token or a wrong chat id appear in the order
 
 For each publication, inspect the Actions conclusion and the private `deployed-commit` file, then check the homepage, `/?pt_legal=1`, bootstrap API and admin/login response. Verify built JS/CSS responses and MIME types, valid content identifiers and public `noindex` headers. Local `/wp-json/pt/v1/bootstrap` must reach the same staging backend. These read-only checks do not verify logging in or saving content.
 
-The calculator still uses provider distances in the browser and estimated/manual distances in admin. Orders now use server-side intake: the public form creates a `pt_order`, the price is recalculated on the server, and Telegram delivery is attempted only where notifications are enabled. Some UI strings and template content remain code; do not treat marker coverage as a complete inventory of all editorial values.
+The calculator still uses provider distances in the browser and estimated/manual distances in admin. Orders now use server-side intake: the public form creates a `pt_order`, the price is recalculated on the server, and Telegram delivery is attempted only where notifications are enabled. Run an authenticated field-by-field acceptance pass after migrating content and images; HTTP smoke checks alone do not prove editorial persistence.
 
 ## Point relationship migration
 

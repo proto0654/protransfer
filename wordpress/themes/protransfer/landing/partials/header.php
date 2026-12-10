@@ -19,15 +19,15 @@ $is_home = $is_home ?? false;
   <?php if ($is_home): ?>:class="scrolled ? 'bg-ink/95 shadow-[0_10px_30px_-18px_rgba(0,0,0,.8)] backdrop-blur-md' : 'bg-transparent'"<?php endif; ?>
 >
   <div class="container-x flex h-16 items-center justify-between gap-4 lg:h-20">
-    <a href="<?= pt_url($home) ?>" class="flex items-center gap-2.5 text-white" aria-label="<?= pt_attr($site['brand']) ?> — на главную">
-      <span class="grid h-11 w-14 shrink-0 place-items-center"><img src="<?= pt_url(get_stylesheet_directory_uri() . '/assets/logo-transfer.png') ?>" alt="" width="550" height="370" class="h-full w-full object-contain" /></span>
+    <a href="<?= pt_url($home) ?>" class="flex items-center gap-2.5 text-white" aria-label="<?= pt_attr($site['brand']) ?> — <?= pt_attr(pt_copy($copy, 'ui_home_aria')) ?>">
+      <span class="grid h-11 w-14 shrink-0 place-items-center"><?php if (!empty($site['logoImage'])): ?><img src="<?= pt_url($site['logoImage']) ?>" alt="" width="550" height="370" class="h-full w-full object-contain" /><?php else: ?><?= esc_html(pt_copy($copy, 'brand_initials')) ?><?php endif; ?></span>
       <span class="leading-tight">
         <span class="block text-[14px] font-extrabold uppercase tracking-[0.12em]"><?= esc_html($site['brand']) ?></span>
         <span class="block text-[10px] uppercase tracking-[0.16em] text-white/45"><span><?= esc_html(pt_copy($copy, 'brand_region', 'Крым · Юг России')) ?></span></span>
       </span>
     </a>
 
-    <nav class="hidden items-center gap-7 text-[13px] font-semibold text-white/65 lg:flex" aria-label="Основная навигация">
+    <nav class="hidden items-center gap-7 text-[13px] font-semibold text-white/65 lg:flex" aria-label="<?= pt_attr(pt_copy($copy, 'ui_main_nav')) ?>">
       <a href="<?= pt_url($home) ?>#tariffs" class="transition hover:text-white"><?= esc_html(pt_copy($copy, 'nav_tariffs', 'Тарифы')) ?></a>
       <a href="<?= pt_url($home) ?>#routes" class="transition hover:text-white"><?= esc_html(pt_copy($copy, 'nav_routes', 'Направления')) ?></a>
       <a href="<?= pt_url($home) ?>#how" class="transition hover:text-white"><?= esc_html(pt_copy($copy, 'nav_how', 'Как это работает')) ?></a>
@@ -48,7 +48,7 @@ $is_home = $is_home ?? false;
         type="button"
         class="grid h-10 w-10 place-items-center rounded-xl border border-white/15 text-white lg:hidden"
         @click="mobileOpen = true"
-        aria-label="Открыть меню"
+        aria-label="<?= pt_attr(pt_copy($copy, 'ui_open_menu')) ?>"
       >
         <?= pt_icon('menu', 'icon h-5 w-5') ?>
       </button>
@@ -64,7 +64,7 @@ $is_home = $is_home ?? false;
   class="fixed inset-0 z-[60] bg-ink text-white lg:hidden"
   role="dialog"
   aria-modal="true"
-  aria-label="Меню"
+  aria-label="<?= pt_attr(pt_copy($copy, 'ui_menu')) ?>"
 >
   <div class="container-x flex h-16 items-center justify-between">
     <span class="text-[14px] font-extrabold uppercase tracking-[0.12em]"><?= esc_html($site['brand']) ?></span>
@@ -72,12 +72,12 @@ $is_home = $is_home ?? false;
       type="button"
       class="grid h-10 w-10 place-items-center rounded-xl border border-white/15"
       @click="mobileOpen = false"
-      aria-label="Закрыть меню"
+      aria-label="<?= pt_attr(pt_copy($copy, 'ui_close_menu')) ?>"
     >
       <?= pt_icon('close', 'icon h-5 w-5') ?>
     </button>
   </div>
-  <nav class="container-x mt-6 flex flex-col gap-1 text-2xl font-extrabold" aria-label="Мобильная навигация">
+  <nav class="container-x mt-6 flex flex-col gap-1 text-2xl font-extrabold" aria-label="<?= pt_attr(pt_copy($copy, 'ui_mobile_nav')) ?>">
     <a href="<?= pt_url($home) ?>#calculator" @click="mobileOpen = false" class="border-b border-white/10 py-4"><?= esc_html(pt_copy($copy, 'nav_calculate', 'Рассчитать поездку')) ?></a>
     <a href="<?= pt_url($home) ?>#tariffs" @click="mobileOpen = false" class="border-b border-white/10 py-4"><?= esc_html(pt_copy($copy, 'nav_tariffs', 'Тарифы')) ?></a>
     <a href="<?= pt_url($home) ?>#routes" @click="mobileOpen = false" class="border-b border-white/10 py-4"><?= esc_html(pt_copy($copy, 'nav_routes', 'Направления')) ?></a>
@@ -90,9 +90,9 @@ $is_home = $is_home ?? false;
       <?= pt_icon('phone', 'icon h-4 w-4') ?>
       <span><?= esc_html($site['phone']) ?></span>
     </a>
-    <a href="<?= pt_url($max) ?>" target="_blank" rel="noopener" class="btn btn-light w-full">
+    <?php if (!empty($site['max'])): ?><a href="<?= pt_url($max) ?>" target="_blank" rel="noopener" class="btn btn-light w-full">
       <?= esc_html(pt_copy($copy, 'cta_max', 'Написать в MAX')) ?>
-    </a>
+    </a><?php endif; ?>
     <p class="pt-2 text-center text-sm text-white/45"><?= esc_html($site['hours']) ?></p>
   </div>
 </div>

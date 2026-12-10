@@ -57,8 +57,8 @@ $meta = [
     'schema' => [
         pt_schema_organization($site),
         pt_schema_breadcrumbs([
-            ['name' => 'Главная', 'url' => $home],
-            ['name' => 'Направления', 'url' => $hub],
+            ['name' => pt_copy($copy, 'route_text_ffddd31c12'), 'url' => $home],
+            ['name' => pt_copy($copy, 'route_text_01dd683071'), 'url' => $hub],
             ['name' => $route['from_name'] . ' — ' . $route['to_name'], 'url' => $route['url']],
         ]),
         pt_schema_route($route),
@@ -71,31 +71,31 @@ require __DIR__ . '/landing/partials/header.php';
 ?>
 <main id="main" class="pt-24 pb-16 sm:pt-28">
   <div class="container-x">
-    <nav class="text-[12px] text-ink/45" aria-label="Хлебные крошки">
-      <a href="<?= pt_url($home) ?>" class="hover:text-ink">Главная</a>
+    <nav class="text-[12px] text-ink/45" aria-label="<?= pt_attr(pt_copy($copy, 'rt_breadcrumbs')) ?>">
+      <a href="<?= pt_url($home) ?>" class="hover:text-ink"><?= esc_html(pt_copy($copy, 'route_text_ffddd31c12')) ?></a>
       <span aria-hidden="true"> / </span>
-      <a href="<?= pt_url($hub) ?>" class="hover:text-ink">Направления</a>
+      <a href="<?= pt_url($hub) ?>" class="hover:text-ink"><?= esc_html(pt_copy($copy, 'route_text_01dd683071')) ?></a>
       <span aria-hidden="true"> / </span>
       <span class="text-ink/70"><?= esc_html($route['from_name']) ?> — <?= esc_html($route['to_name']) ?></span>
     </nav>
 
     <div class="mt-6 grid gap-10 lg:grid-cols-12 lg:gap-12">
       <div class="lg:col-span-7">
-        <p class="eyebrow"><span class="h-px w-6 bg-accent"></span>Трансфер по Крыму и Югу России</p>
+        <p class="eyebrow"><span class="h-px w-6 bg-accent"></span><?= esc_html(pt_copy($copy, 'route_text_ad9546b098')) ?></p>
         <h1 class="mt-3 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl"><?= esc_html($route['h1']) ?></h1>
         <p class="mt-5 max-w-2xl text-[15px] leading-relaxed text-ink/60">
           <?= esc_html($route['description']) ?>
         </p>
 
         <div class="mt-6 flex flex-wrap gap-2">
-          <span class="chip"><?= pt_icon('route', 'icon h-3.5 w-3.5 text-ink/40') ?> <?= esc_html((string) round($route['km'])) ?> км</span>
+          <span class="chip"><?= pt_icon('route', 'icon h-3.5 w-3.5 text-ink/40') ?> <?= esc_html((string) round($route['km'])) ?><?= esc_html(pt_copy($copy, 'ui_km')) ?></span>
           <span class="chip"><?= pt_icon('clock', 'icon h-3.5 w-3.5 text-ink/40') ?> <?= esc_html($route['duration'] !== '' ? $route['duration'] : '—') ?></span>
-          <span class="chip border-emerald-200 bg-emerald-50 text-emerald-700"><?= pt_icon('shield', 'icon h-3.5 w-3.5') ?> Цена уточняется при бронировании</span>
+          <span class="chip border-emerald-200 bg-emerald-50 text-emerald-700"><?= pt_icon('shield', 'icon h-3.5 w-3.5') ?> <?= esc_html(pt_copy($copy, 'rt_price_notice')) ?></span>
         </div>
 
         <div class="mt-8 flex flex-wrap gap-3">
           <a href="<?= pt_url($calculator) ?>" class="btn btn-accent btn-lg">
-            Рассчитать поездку
+            <?= esc_html(pt_copy($copy, 'route_text_bc3447008c')) ?>
             <?= pt_icon('arrow-right', 'icon h-4 w-4') ?>
           </a>
           <a href="tel:<?= pt_attr($site['phoneHref']) ?>" class="btn btn-outline btn-lg">
@@ -105,17 +105,17 @@ require __DIR__ . '/landing/partials/header.php';
         </div>
 
         <section class="mt-10">
-          <h2 class="text-xl font-extrabold tracking-tight">Цены по тарифам</h2>
-          <p class="mt-2 text-[13px] leading-relaxed text-ink/50">Ориентировочная стоимость за автомобиль в одну сторону. Итоговую цену уточняйте при бронировании.</p>
+          <h2 class="text-xl font-extrabold tracking-tight"><?= esc_html(pt_copy($copy, 'route_text_aa6f70939a')) ?></h2>
+          <p class="mt-2 text-[13px] leading-relaxed text-ink/50"><?= esc_html(pt_copy($copy, 'route_text_10c897f4fc')) ?></p>
           <div class="mt-4 overflow-x-auto rounded-2xl border border-ink/10 bg-white">
             <table class="w-full min-w-[520px] text-left text-[13px]">
-              <caption class="sr-only">Цены на такси <?= esc_html($route['from_name']) ?> — <?= esc_html($route['to_name']) ?> по тарифам</caption>
+              <caption class="sr-only"><?= esc_html(pt_route_text($data, 'rt_price_caption', ['from' => $route['from_name'], 'to' => $route['to_name']])) ?></caption>
               <thead class="bg-paper text-[11px] uppercase tracking-wider text-ink/45">
                 <tr>
-                  <th class="px-4 py-3 font-bold">Тариф</th>
-                  <th class="px-4 py-3 font-bold">Мест</th>
-                  <th class="px-4 py-3 font-bold">Багаж</th>
-                  <th class="px-4 py-3 text-right font-bold">Цена</th>
+                  <th class="px-4 py-3 font-bold"><?= esc_html(pt_copy($copy, 'route_text_587c1dcd00')) ?></th>
+                  <th class="px-4 py-3 font-bold"><?= esc_html(pt_copy($copy, 'route_text_a4ee9fee6b')) ?></th>
+                  <th class="px-4 py-3 font-bold"><?= esc_html(pt_copy($copy, 'route_text_7c4359bb7f')) ?></th>
+                  <th class="px-4 py-3 text-right font-bold"><?= esc_html(pt_copy($copy, 'route_text_367e2792c1')) ?></th>
                 </tr>
               </thead>
               <tbody>
@@ -123,7 +123,7 @@ require __DIR__ . '/landing/partials/header.php';
                   <tr class="border-t border-ink/5">
                     <td class="px-4 py-3 font-semibold"><?= esc_html($row['name']) ?></td>
                     <td class="px-4 py-3 text-ink/55"><?= esc_html((string) $row['seats']) ?></td>
-                    <td class="px-4 py-3 text-ink/55"><?= esc_html(pt_bags_label((int) $row['bags'])) ?></td>
+                    <td class="px-4 py-3 text-ink/55"><?= esc_html(pt_bags_label((int) $row['bags'], $copy)) ?></td>
                     <td class="px-4 py-3 text-right font-extrabold"><?= esc_html($row['price_label']) ?></td>
                   </tr>
                 <?php endforeach; ?>
@@ -133,11 +133,11 @@ require __DIR__ . '/landing/partials/header.php';
         </section>
 
         <section class="mt-10">
-          <h2 class="text-xl font-extrabold">Обратный маршрут: <?= esc_html($route['to_name']) ?> — <?= esc_html($route['from_name']) ?></h2>
-          <p>Выберите направление поездки для расчёта и бронирования.</p>
-          <p>Выбрано: <?= esc_html($reverse ? $route['to_name'] . ' — ' . $route['from_name'] : $route['from_name'] . ' — ' . $route['to_name']) ?></p>
-          <a class="btn btn-outline mt-3" href="<?= pt_url($route['url'] . ($reverse ? '' : '?reverse=1')) ?>">Поменять направление</a>
-          <?php foreach (['route_description' => 'О маршруте', 'route_details' => 'Особенности пути', 'route_meeting' => 'Встреча и прибытие'] as $key => $label): ?>
+          <h2 class="text-xl font-extrabold"><?= esc_html(pt_copy($copy, 'rt_reverse')) ?><?= esc_html($route['to_name']) ?> — <?= esc_html($route['from_name']) ?></h2>
+          <p><?= esc_html(pt_copy($copy, 'route_text_23eadfd3be')) ?></p>
+          <p><?= esc_html(pt_copy($copy, 'rt_selected')) ?><?= esc_html($reverse ? $route['to_name'] . ' — ' . $route['from_name'] : $route['from_name'] . ' — ' . $route['to_name']) ?></p>
+          <a class="btn btn-outline mt-3" href="<?= pt_url($route['url'] . ($reverse ? '' : '?reverse=1')) ?>"><?= esc_html(pt_copy($copy, 'route_text_c936cbf007')) ?></a>
+          <?php foreach (['route_description' => pt_copy($copy, 'rt_details_title'), 'route_details' => pt_copy($copy, 'rt_details_road'), 'route_meeting' => pt_copy($copy, 'rt_details_meeting')] as $key => $label): ?>
             <?php if (!empty($route['details'][$key])): ?>
               <h3 class="mt-4 font-bold"><?= esc_html($label) ?></h3>
               <p><?= esc_html($route['details'][$key]) ?></p>
@@ -146,7 +146,7 @@ require __DIR__ . '/landing/partials/header.php';
         </section>
 
         <section class="mt-10">
-          <h2 class="text-xl font-extrabold tracking-tight">Вопросы по маршруту</h2>
+          <h2 class="text-xl font-extrabold tracking-tight"><?= esc_html(pt_copy($copy, 'route_text_f504242d4c')) ?></h2>
           <div class="mt-4 space-y-3">
             <?php foreach ($route['faq'] as $item): ?>
               <details class="faq group card px-5 py-1">
@@ -163,18 +163,18 @@ require __DIR__ . '/landing/partials/header.php';
 
       <aside class="lg:col-span-5">
         <div class="card p-5 sm:p-6">
-          <h2 class="text-lg font-extrabold">Заказать трансфер</h2>
-          <p class="mt-2 text-[13px] leading-relaxed text-ink/55">Оставьте заявку или позвоните — диспетчер подтвердит маршрут и цену.</p>
-          <a href="<?= pt_url($calculator) ?>" class="btn btn-accent mt-4 w-full">Рассчитать и забронировать</a>
+          <h2 class="text-lg font-extrabold"><?= esc_html(pt_copy($copy, 'route_text_3380024755')) ?></h2>
+          <p class="mt-2 text-[13px] leading-relaxed text-ink/55"><?= esc_html(pt_copy($copy, 'route_text_b1cf8e8ff7')) ?></p>
+          <a href="<?= pt_url($calculator) ?>" class="btn btn-accent mt-4 w-full"><?= esc_html(pt_copy($copy, 'route_text_08ea57fda3')) ?></a>
           <a href="tel:<?= pt_attr($site['phoneHref']) ?>" class="btn btn-outline mt-2 w-full"><?= esc_html($site['phone']) ?></a>
           <a href="https://t.me/<?= pt_attr($site['telegram']) ?>" class="btn btn-outline mt-2 w-full">Telegram</a>
-          <a href="<?= pt_url(pt_max_href($site)) ?>" class="btn btn-outline mt-2 w-full">MAX</a>
+          <?php if (!empty($site['max'])): ?><a href="<?= pt_url(pt_max_href($site)) ?>" class="btn btn-outline mt-2 w-full">MAX</a><?php endif; ?>
 
         </div>
 
         <?php if ($related): ?>
           <div class="card mt-4 p-5 sm:p-6">
-            <h2 class="text-lg font-extrabold">Соседние направления</h2>
+            <h2 class="text-lg font-extrabold"><?= esc_html(pt_copy($copy, 'route_text_a652a6432d')) ?></h2>
             <ul class="mt-3 space-y-2 text-[13px]">
               <?php foreach ($related as $pair): ?>
                 <li>
@@ -185,7 +185,7 @@ require __DIR__ . '/landing/partials/header.php';
                 </li>
               <?php endforeach; ?>
             </ul>
-            <a href="<?= pt_url($hub) ?>" class="mt-4 inline-flex text-[12px] font-bold text-accent">Все направления</a>
+            <a href="<?= pt_url($hub) ?>" class="mt-4 inline-flex text-[12px] font-bold text-accent"><?= esc_html(pt_copy($copy, 'route_text_1b8e3adb85')) ?></a>
           </div>
         <?php endif; ?>
       </aside>

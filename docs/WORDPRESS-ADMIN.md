@@ -97,7 +97,7 @@ Open «Маршруты» in the main menu. The «Расстояния и цен
 
 The «Керченский пролив» tab contains both train stations, the train and transfer times, and the switch for offering a combined car–train–car trip.
 
-The route editor offers an alphabetical list of published points. If a saved code no longer matches a published point, the list includes a preserving option such as `sip-air — точка не найдена`. Restore the point's publication or select a replacement. Renaming a point's title is safe because its code stays the same. If its code (slug) changes, re-select it in every affected row. Row headers show the selected point names and update when a selection changes. A «Км и цены маршрутов» row also shows its distance and own prices. Publishing a tariff adds its two price fields on the next page load.
+The route editor offers an alphabetical list of published points. If a saved code no longer matches a published point, the list includes a preserving option such as `old-point — точка не найдена`. Restore the point's publication or select a replacement. Renaming a point's title is safe because its code stays the same. If its code (slug) changes, re-select it in every affected row. Row headers show the selected point names and update when a selection changes. A «Км и цены маршрутов» row also shows its distance and own prices. Publishing a tariff adds its two price fields on the next page load.
 
 The per-row «Цены по тарифам» panel groups the two price fields under each tariff. It opens automatically when the row already has a price. «Показать» and «Скрыть» only change the panel's visibility.
 
@@ -197,3 +197,9 @@ The menu, route and card forms, and their existing data were verified in a local
 «Настройки сайта» contains groups for route pages, calculator and booking messages, order notifications, SEO settings and the logo. Route templates accept the placeholders shown beside each field; an explicitly saved empty text stays empty. The home hero, logo and social images are selected from the media library.
 
 For an existing installation, preview `wp pt initialize-content` and `wp pt migrate-site-images` after deploying the new code, then explicitly run each with `--apply`. These operations fill missing fields only; saved values are not overwritten. The image migration imports the former bundled logo, hero and social covers into the media library. Plan the deployment and image migration together: the site now displays the media fields, so a missing image has no bundled-image fallback.
+
+## Order editor field migration
+
+Orders created before the editor synchronization fix have their data in WordPress metadata; preview `wp pt migrate-order-editor` and apply with `--apply` after deploying. It copies only missing editor fields and reports conflicts without overwriting existing edits. The order editor synchronizes changes to the list and notification fields on save.
+
+The closed Simferopol airport, Yalta routes up to 30 km, demonstrative reviews and demo rating/statistics have been removed from the current seed and staging data. Published settlement points remain available for other routes. The review section and navigation are hidden until a published review exists; aggregate ratings appear only when populated.

@@ -1301,6 +1301,7 @@ export default function app(data) {
     },
 
     get mailHref() {
+      if (!this.site.email) return ''
       const subject = this.order ? `${copyText('msg_order')} ${this.order.id} — ${copyText('msg_transfer')}` : copyText('msg_order_subject')
       return `mailto:${this.site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(this.orderText)}`
     },

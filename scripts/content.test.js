@@ -53,3 +53,23 @@ test('the static landing sources are gone', () => {
     assert.equal(existsSync(file), false, `${file} must not exist`)
   }
 })
+
+test('current seed data excludes the closed airport and short Yalta routes', () => {
+  for (const root of ['src/data', 'wordpress/plugins/pt-core/data']) {
+    const points = JSON.parse(readFileSync(`${root}/points.json`, 'utf8'))
+    const routes = JSON.parse(readFileSync(`${root}/routes.json`, 'utf8'))
+    const reviews = JSON.parse(readFileSync(`${root}/reviews.json`, 'utf8'))
+    assert.ok(!points.some((point) => point.id === 'sip-air'))
+    assert.ok([...routes.popular, ...routes.overrides].every((row) => row.from !== 'sip-air' && row.to !== 'sip-air'))
+    assert.ok(routes.overrides.every((row) => !((row.from === 'yalta' && ['alushta', 'gurzuf', 'alupka'].includes(row.to)) || (row.to === 'yalta' && ['alushta', 'gurzuf', 'alupka'].includes(row.from)))))
+    assert.deepEqual(reviews, [])
+  }
+})
+
+test('every landing copy field is used by application code', () => {
+  const tracked = execFileSync('git', ['ls-files', 'src/js', 'wordpress/plugins/pt-core/includes', 'wordpress/themes/protransfer'], { encoding: 'utf8' }).split('\n').filter((file) => /\.(php|js)$/.test(file))
+  const code = tracked.map((file) => readFileSync(file, 'utf8')).join('\n')
+  for (const key of Object.keys(schema)) {
+    assert.ok(code.includes(`'${key}'`) || code.includes(`"${key}"`), `Unused field: ${key}`)
+  }
+})

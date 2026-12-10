@@ -95,6 +95,9 @@ function sanitize_key($value): string
     return strtolower(preg_replace('/[^a-z0-9_\-]/i', '', (string) $value));
 }
 
+function wp_slash($value) { return $value; }
+function get_post_type($id) { return get_post($id)?->post_type; }
+
 function wp_unslash($value)
 {
     return $value;
@@ -107,8 +110,8 @@ function wp_json_encode($value, $flags = 0): string
 
 function metadata_exists($type, $id, $key): bool
 {
-    global $carbon;
-    return array_key_exists(ltrim($key, '_'), $carbon[(int) $id] ?? []);
+    global $carbon, $meta;
+    return array_key_exists($key, $meta[(int) $id] ?? []) || array_key_exists(ltrim($key, '_'), $carbon[(int) $id] ?? []);
 }
 
 function carbon_get_post_meta($id, $key)
@@ -579,5 +582,29 @@ expect((errors_for(order_input(['name' => '']))['name'] ?? '') === 'Другое
 $carbon[900]['pt_copy_err_name'] = '';
 expect((errors_for(order_input(['name' => '']))['name'] ?? null) === '', 'An explicitly empty order message must stay empty');
 unset($carbon[900]['pt_copy_err_name']);
+
+// The editor and order list must share every field, including changes and blanks.
+foreach (pt_order_editor_fields() as $key) {
+    expect(get_post_meta($result['id'], '_' . $key) === get_post_meta($result['id'], $key), 'New order editor field must match ' . $key);
+}
+update_post_meta($result['id'], '_pt_status', 'confirmed');
+update_post_meta($result['id'], '_pt_phone', '');
+$editor_container = new class { public function get_id() { return 'pt-order-details'; } };
+pt_sync_order_editor_meta($result['id'], $editor_container);
+expect(get_post_meta($result['id'], 'pt_status') === 'confirmed', 'Editor status must reach the order list');
+expect(get_post_meta($result['id'], 'pt_phone') === '', 'Clearing an editor field must clear the list value');
+update_post_meta($result['id'], '_pt_status', 'cancelled');
+pt_sync_order_editor_meta($result['id'], new class { public function get_id() { return 'unrelated'; } });
+expect(get_post_meta($result['id'], 'pt_status') === 'confirmed', 'Another container must not overwrite an order');
+$posts[600] = new WP_Post(600, 'old', 'pt_order', 'publish');
+update_post_meta(600, 'pt_phone', '123');
+update_post_meta(600, 'pt_status', 'new');
+$preview = pt_migrate_order_editor_meta(600, false);
+expect($preview['missing'] === 2 && !metadata_exists('post', 600, '_pt_phone'), 'Preview must not write legacy order fields');
+pt_migrate_order_editor_meta(600, true);
+expect(get_post_meta(600, '_pt_phone') === '123', 'Migration must copy missing editor fields');
+update_post_meta(600, '_pt_status', 'confirmed');
+$migration = pt_migrate_order_editor_meta(600, true);
+expect($migration['conflicts'] === 1 && get_post_meta(600, '_pt_status') === 'confirmed', 'Migration must preserve conflicting edits');
 
 echo 'Order intake: ' . (int) ($GLOBALS['pt_checks'] ?? 0) . " checks passed\n";

@@ -67,6 +67,7 @@ pt_expect(str_contains($sitemap, '/napravleniya/yalta/kerch/'), 'Sitemap must in
 
 $llms = pt_llms_text($data, true);
 pt_expect(str_contains($llms, 'Факты'), 'llms.txt must include facts');
+pt_expect(!str_contains($llms, '- Почта:') && !str_contains($llms, '- Адрес:'), 'Empty contacts must not be published');
 pt_expect(str_contains($llms, 'Телефон:'), 'llms.txt must include the phone');
 pt_expect(str_contains($llms, 'Такси Ялта — Керчь'), 'llms-full.txt must include Yalta — Kerch');
 

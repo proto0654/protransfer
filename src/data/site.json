@@ -5,20 +5,15 @@
   "phoneHref": "+79780000000",
   "telegram": "protransfer_bot",
   "max": "https://web.max.ru/888630310",
-  "email": "hello@protransfer.ru",
-  "address": "Симферополь, ул. Севастопольская, 1",
+  "email": "",
+  "address": "",
   "hours": "Круглосуточно, без выходных",
   "map": {
     "apiKey": "9b435c14-fe7b-4ff0-a582-4c8f0ade19d5"
   },
-  "rating": 4.9,
-  "reviewsCount": 1247,
-  "stats": [
-    { "value": "10 лет", "label": "на дорогах Крыма и Юга" },
-    { "value": "40+", "label": "автомобилей в парке" },
-    { "value": "12 000", "label": "поездок за год" },
-    { "value": "4,9", "label": "средняя оценка клиентов" }
-  ],
+  "rating": 0,
+  "reviewsCount": 0,
+  "stats": [],
   "advantages": [
     {
       "icon": "wallet",

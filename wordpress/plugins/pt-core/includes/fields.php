@@ -243,7 +243,7 @@ add_action('carbon_fields_register_fields', function () {
             Field::make('textarea', 'pt_text', 'Текст'),
         ]);
 
-    Container::make('post_meta', 'Заявка')
+    Container::make('post_meta', 'pt-order-details', 'Заявка')
         ->where('post_type', '=', 'pt_order')
         ->add_fields([
             Field::make('text', 'pt_phone', 'Телефон'),

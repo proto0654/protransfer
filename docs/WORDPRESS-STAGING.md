@@ -116,3 +116,7 @@ Verify `php scripts/point-editor.test.php`, `php scripts/point-migration.test.ph
 ## Route list data migration on staging
 
 On 2026-12-10, the seven legacy card pairs were copied into the route rows with both card and quick-pick flags, preserving all 44 original rows. Five pairs required new rows. Fifteen previously bundled SEO route pairs were also added as rows so their pages remain available after the code switches to stored routes. A database export was verified at `~/.local/share/protransfer/backups/route-lists-20261210T193808Z/database.sql.gz`; `pt_route_lists_migration_backup` also stores the original route and legacy card lists. The public bootstrap returned seven cards and seven quick picks after the change. Do not rerun `migrate-route-lists --apply` on this installation: its backup already exists. The corresponding code changes were deployed to staging on 2026-12-10.
+
+## December content cleanup
+
+The missing `sip-air` routes and Yalta–Alushta, Yalta–Gurzuf and Yalta–Alupka rows were removed; the points remain. The duplicate Kerch–Feodosia rows were merged without changing their distance or display flags. Six unedited demo reviews were moved to trash, and matching demo rating and statistics cleared. Demo email and address were cleared at the owner's request; the default consent text now points to the contacts on the site. Fourteen existing orders had their eight fields copied to Carbon editor metadata without overwriting conflicts; order save synchronization requires the matching code deployment.

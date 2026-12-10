@@ -9,11 +9,14 @@
             <div class="max-w-2xl">
               <p class="eyebrow-light"><span class="h-px w-6 bg-accent"></span><span><?= esc_html(pt_copy($copy, 'reviews_label_1', 'Отзывы')) ?></span></p>
               <h2 class="h2 mt-3"><?= esc_html(pt_copy($copy, 'reviews_title_1', 'Нас рекомендуют друзьям')) ?></h2>
+              <?php if (!empty($site['rating']) && !empty($site['reviewsCount'])): ?>
               <p class="mt-4 text-[15px] leading-relaxed text-white/50">
                 <?= esc_html(pt_copy($copy, 'ui_review_average')) ?> <strong class="text-white" ><?= esc_html((string) ($site['rating'] ?? '')) ?></strong> <?= esc_html(pt_copy($copy, 'ui_review_out_of')) ?>
                 <strong class="text-white" ><?= esc_html((string) ($site['reviewsCount'] ?? '')) ?></strong> <?= esc_html(pt_copy($copy, 'ui_review_clients')) ?>
               </p>
+              <?php endif; ?>
             </div>
+            <?php if (!empty($site['rating']) && !empty($site['reviewsCount'])): ?>
             <div class="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
               <div class="flex gap-0.5 text-accent">
                 <?php
@@ -29,6 +32,7 @@ if (!defined('ABSPATH')) {
                 <span class="text-white/40">/ 5</span>
               </div>
             </div>
+            <?php endif; ?>
           </div>
 
           <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

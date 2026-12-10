@@ -20,6 +20,50 @@ function pt_order_copy(string $key): string
     return (string) ($schema[$key]['default'] ?? '');
 }
 
+/** Fields edited through Carbon and used by the order list and notifications. */
+function pt_order_editor_fields(): array
+{
+    return ['pt_phone', 'pt_from', 'pt_to', 'pt_tariff', 'pt_price', 'pt_when', 'pt_payload', 'pt_status'];
+}
+
+/** Write the public order meta and the Carbon editor value together. */
+function pt_order_update_field(int $post_id, string $key, string $value): void
+{
+    update_post_meta($post_id, $key, wp_slash($value));
+    update_post_meta($post_id, '_' . $key, wp_slash($value));
+}
+
+/** After Carbon saves the order container, propagate even intentionally empty values. */
+function pt_sync_order_editor_meta(int $post_id, $container): void
+{
+    if (get_post_type($post_id) !== 'pt_order' || !is_object($container)
+        || !method_exists($container, 'get_id') || $container->get_id() !== 'pt-order-details') return;
+    foreach (pt_order_editor_fields() as $key) {
+        update_post_meta($post_id, $key, wp_slash((string) get_post_meta($post_id, '_' . $key, true)));
+    }
+}
+add_action('carbon_fields_post_meta_container_saved', 'pt_sync_order_editor_meta', 10, 2);
+
+/** Preview or copy old order values to missing editor fields without overwriting edits. */
+function pt_migrate_order_editor_meta(int $post_id, bool $apply): array
+{
+    $result = ['missing' => 0, 'conflicts' => 0, 'failed' => 0];
+    foreach (pt_order_editor_fields() as $key) {
+        if (!metadata_exists('post', $post_id, $key)) continue;
+        $value = (string) get_post_meta($post_id, $key, true);
+        if (metadata_exists('post', $post_id, '_' . $key)) {
+            if ((string) get_post_meta($post_id, '_' . $key, true) !== $value) $result['conflicts']++;
+            continue;
+        }
+        $result['missing']++;
+        if ($apply) {
+            update_post_meta($post_id, '_' . $key, wp_slash($value));
+            if (!metadata_exists('post', $post_id, '_' . $key) || (string) get_post_meta($post_id, '_' . $key, true) !== $value) $result['failed']++;
+        }
+    }
+    return $result;
+}
+
 function pt_order_statuses(): array
 {
     return [
@@ -360,14 +404,14 @@ function pt_create_order(array $input): array|WP_Error
     }
     $post_id = (int) $post_id;
 
-    update_post_meta($post_id, 'pt_phone', $data['phone']);
-    update_post_meta($post_id, 'pt_from', $from->post_title);
-    update_post_meta($post_id, 'pt_to', $to->post_title);
-    update_post_meta($post_id, 'pt_tariff', $tariff->post_title);
-    update_post_meta($post_id, 'pt_price', $price);
-    update_post_meta($post_id, 'pt_when', $data['date'] . ' ' . $data['time']);
-    update_post_meta($post_id, 'pt_payload', (string) wp_json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
-    update_post_meta($post_id, 'pt_status', 'new');
+    pt_order_update_field($post_id, 'pt_phone', $data['phone']);
+    pt_order_update_field($post_id, 'pt_from', $from->post_title);
+    pt_order_update_field($post_id, 'pt_to', $to->post_title);
+    pt_order_update_field($post_id, 'pt_tariff', $tariff->post_title);
+    pt_order_update_field($post_id, 'pt_price', $price);
+    pt_order_update_field($post_id, 'pt_when', $data['date'] . ' ' . $data['time']);
+    pt_order_update_field($post_id, 'pt_payload', (string) wp_json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+    pt_order_update_field($post_id, 'pt_status', 'new');
     update_post_meta($post_id, '_pt_km_source', (string) $quote['km_source']);
     update_post_meta($post_id, '_pt_quote', (string) wp_json_encode([
         'mode' => $quote['mode'] ?? 'direct',

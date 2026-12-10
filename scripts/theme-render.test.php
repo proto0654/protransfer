@@ -16,9 +16,11 @@ require dirname(__DIR__) . '/wordpress/themes/protransfer/landing/home.php';
 $home = (string) ob_get_clean();
 
 pt_expect(str_contains($home, '<h1'), 'Home must have an H1');
+pt_expect(!str_contains($home, 'id="reviews"') && !str_contains($home, '#reviews'), 'Empty review data must not render a misleading section or links');
+pt_expect(!str_contains($home, 'mailto:') && !str_contains($home, 'Симферополь, ул. Севастопольская'), 'Empty contacts must not render');
 pt_expect(str_contains($home, 'Такси и трансфер по Крыму'), 'Hero copy must be rendered');
 pt_expect(str_contains($home, 'Эконом') && str_contains($home, 'Бизнес+'), 'All tariffs must be in HTML');
-pt_expect(str_contains($home, 'Аэропорт Симферополь') && str_contains($home, 'Ялта'), 'Popular routes must be in HTML');
+pt_expect(str_contains($home, 'Аэропорт Сочи') && str_contains($home, 'Красная Поляна'), 'Popular routes must be in HTML');
 pt_expect(str_contains($home, 'Моего маршрута нет в списке'), 'FAQ must be in HTML');
 pt_expect(str_contains($home, 'application/ld+json'), 'JSON-LD must be rendered');
 pt_expect(str_contains($home, '<link rel="canonical"'), 'Canonical must be rendered');
@@ -36,19 +38,19 @@ foreach ([
     pt_expect(!str_contains($home, $forbidden), 'Content loop still client-rendered: ' . $forbidden);
 }
 
-// Route page: sip-air → yalta is a curated pair.
+// Route page: sip-rail → yalta is a curated pair.
 $GLOBALS['pt_is_front'] = false;
 $data = pt_fixture_data();
-$GLOBALS['pt_query_vars'] = ['pt_route_from' => 'sip-air', 'pt_route_to' => 'yalta'];
+$GLOBALS['pt_query_vars'] = ['pt_route_from' => 'sip-rail', 'pt_route_to' => 'yalta'];
 $GLOBALS['pt_redirect'] = null;
 ob_start();
 require dirname(__DIR__) . '/wordpress/themes/protransfer/route.php';
 $route = (string) ob_get_clean();
 
 pt_expect($GLOBALS['pt_redirect'] === null, 'Canonical pair must not redirect');
-pt_expect(str_contains($route, 'Такси Аэропорт Симферополь — Ялта'), 'Route H1 must be rendered');
+pt_expect(str_contains($route, 'Такси ЖД вокзал Симферополь — Ялта'), 'Route H1 must be rendered');
 pt_expect(str_contains($route, 'Цены по тарифам'), 'Route price table must be rendered');
-pt_expect(str_contains($route, 'Сколько ехать по маршруту Аэропорт Симферополь — Ялта'), 'Route FAQ must be rendered');
+pt_expect(str_contains($route, 'Сколько ехать по маршруту ЖД вокзал Симферополь — Ялта'), 'Route FAQ must be rendered');
 pt_expect(str_contains($route, '"@type":"Service"'), 'Route Service schema must be rendered');
 pt_expect(str_contains($route, '"@type":"Offer"'), 'Route offers must be rendered');
 pt_expect(str_contains($route, '<link rel="canonical"'), 'Route canonical must be rendered');
@@ -58,9 +60,9 @@ ob_start();
 require dirname(__DIR__) . '/wordpress/themes/protransfer/route.php';
 $reversed = (string) ob_get_clean();
 unset($_GET['reverse']);
-pt_expect(str_contains($reversed, '?from=yalta&amp;to=sip-air#calculator'), 'Reverse selection must reach calculator');
+pt_expect(str_contains($reversed, '?from=yalta&amp;to=sip-rail#calculator'), 'Reverse selection must reach calculator');
 
-$GLOBALS['pt_query_vars'] = ['pt_route_from' => 'yalta', 'pt_route_to' => 'sip-air'];
+$GLOBALS['pt_query_vars'] = ['pt_route_from' => 'yalta', 'pt_route_to' => 'sip-rail'];
 $GLOBALS['pt_redirect'] = null;
 try {
     ob_start();
@@ -75,11 +77,11 @@ ob_start();
 require dirname(__DIR__) . '/wordpress/themes/protransfer/hub-routes.php';
 $hub = (string) ob_get_clean();
 pt_expect(str_contains($hub, 'Трансферы по Крыму и Югу России'), 'Hub H1 must be rendered');
-pt_expect(str_contains($hub, '/napravleniya/sip-air/yalta/'), 'Hub must link route pages');
+pt_expect(str_contains($hub, '/napravleniya/sip-rail/yalta/'), 'Hub must link route pages');
 
 $sitemap = pt_sitemap_xml($data);
 pt_expect(str_contains($sitemap, '<urlset'), 'Sitemap must be XML');
-pt_expect(str_contains($sitemap, '/napravleniya/sip-air/yalta/'), 'Sitemap must include route pages');
+pt_expect(str_contains($sitemap, '/napravleniya/sip-rail/yalta/'), 'Sitemap must include route pages');
 pt_expect(str_contains($sitemap, '/napravleniya/yalta/kerch/'), 'Sitemap must include Yalta — Kerch');
 
 $llms = pt_llms_text($data, true);

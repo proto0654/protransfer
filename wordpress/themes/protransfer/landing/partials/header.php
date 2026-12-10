@@ -31,7 +31,7 @@ $is_home = $is_home ?? false;
       <a href="<?= pt_url($home) ?>#tariffs" class="transition hover:text-white"><?= esc_html(pt_copy($copy, 'nav_tariffs', 'Тарифы')) ?></a>
       <a href="<?= pt_url($home) ?>#routes" class="transition hover:text-white"><?= esc_html(pt_copy($copy, 'nav_routes', 'Направления')) ?></a>
       <a href="<?= pt_url($home) ?>#how" class="transition hover:text-white"><?= esc_html(pt_copy($copy, 'nav_how', 'Как это работает')) ?></a>
-      <a href="<?= pt_url($home) ?>#reviews" class="transition hover:text-white"><?= esc_html(pt_copy($copy, 'nav_reviews', 'Отзывы')) ?></a>
+      <?php if (!empty($data['reviews'])): ?><a href="<?= pt_url($home) ?>#reviews" class="transition hover:text-white"><?= esc_html(pt_copy($copy, 'nav_reviews', 'Отзывы')) ?></a><?php endif; ?>
       <a href="<?= pt_url($home) ?>#faq" class="transition hover:text-white"><?= esc_html(pt_copy($copy, 'nav_faq_short', 'Вопросы')) ?></a>
     </nav>
 
@@ -82,7 +82,7 @@ $is_home = $is_home ?? false;
     <a href="<?= pt_url($home) ?>#tariffs" @click="mobileOpen = false" class="border-b border-white/10 py-4"><?= esc_html(pt_copy($copy, 'nav_tariffs', 'Тарифы')) ?></a>
     <a href="<?= pt_url($home) ?>#routes" @click="mobileOpen = false" class="border-b border-white/10 py-4"><?= esc_html(pt_copy($copy, 'nav_routes', 'Направления')) ?></a>
     <a href="<?= pt_url($home) ?>#how" @click="mobileOpen = false" class="border-b border-white/10 py-4"><?= esc_html(pt_copy($copy, 'nav_how', 'Как это работает')) ?></a>
-    <a href="<?= pt_url($home) ?>#reviews" @click="mobileOpen = false" class="border-b border-white/10 py-4"><?= esc_html(pt_copy($copy, 'nav_reviews', 'Отзывы')) ?></a>
+    <?php if (!empty($data['reviews'])): ?><a href="<?= pt_url($home) ?>#reviews" @click="mobileOpen = false" class="border-b border-white/10 py-4"><?= esc_html(pt_copy($copy, 'nav_reviews', 'Отзывы')) ?></a><?php endif; ?>
     <a href="<?= pt_url($home) ?>#faq" @click="mobileOpen = false" class="border-b border-white/10 py-4"><?= esc_html(pt_copy($copy, 'nav_faq', 'Вопросы и ответы')) ?></a>
   </nav>
   <div class="container-x mt-8 space-y-3">

@@ -104,14 +104,18 @@ if (!defined('ABSPATH')) {
                   <span class="text-[10px] font-bold uppercase tracking-wider text-white/35" ><?= esc_html(pt_copy($copy, 'contact_phone_label', 'Телефон')) ?></span>
                   <span class="mt-1 block text-[13px] font-bold" ><?= esc_html((string) ($site['phone'] ?? '')) ?></span>
                 </a>
+                <?php if (!empty($site['email'])): ?>
                 <a href="mailto:<?= pt_attr($site['email']) ?>" class="rounded-2xl border border-white/10 bg-white/5 p-4 transition hover:bg-white/10">
                   <span class="text-[10px] font-bold uppercase tracking-wider text-white/35" ><?= esc_html(pt_copy($copy, 'contact_email_label', 'Почта')) ?></span>
                   <span class="mt-1 block truncate text-[13px] font-bold" ><?= esc_html((string) ($site['email'] ?? '')) ?></span>
                 </a>
+                <?php endif; ?>
+                <?php if (!empty($site['address'])): ?>
                 <div class="rounded-2xl border border-white/10 bg-white/5 p-4">
                   <span class="text-[10px] font-bold uppercase tracking-wider text-white/35" ><?= esc_html(pt_copy($copy, 'contact_office_label', 'Офис')) ?></span>
                   <span class="mt-1 block text-[13px] font-bold" ><?= esc_html((string) ($site['address'] ?? '')) ?></span>
                 </div>
+                <?php endif; ?>
                 <div class="rounded-2xl border border-white/10 bg-white/5 p-4">
                   <span class="text-[10px] font-bold uppercase tracking-wider text-white/35" ><?= esc_html(pt_copy($copy, 'contact_hours_label', 'Режим работы')) ?></span>
                   <span class="mt-1 block text-[13px] font-bold" ><?= esc_html((string) ($site['hours'] ?? '')) ?></span>

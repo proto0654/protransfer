@@ -19,7 +19,7 @@
               <a href="#calculator"  class="transition hover:text-white"><?= esc_html(pt_copy($copy, 'nav_calculator', 'Калькулятор')) ?></a>
               <a href="#tariffs"  class="transition hover:text-white"><?= esc_html(pt_copy($copy, 'nav_tariffs', 'Тарифы')) ?></a>
               <a href="<?= pt_url(home_url('/napravleniya/')) ?>" class="transition hover:text-white"><?= esc_html(pt_copy($copy, 'nav_routes', 'Направления')) ?></a>
-              <a href="#reviews"  class="transition hover:text-white"><?= esc_html(pt_copy($copy, 'nav_reviews', 'Отзывы')) ?></a>
+              <?php if (!empty($data['reviews'])): ?><a href="#reviews"  class="transition hover:text-white"><?= esc_html(pt_copy($copy, 'nav_reviews', 'Отзывы')) ?></a><?php endif; ?>
             </nav>
           </div>
 
@@ -29,7 +29,7 @@
               <a href="#faq"  class="transition hover:text-white"><?= esc_html(pt_copy($copy, 'nav_faq', 'Вопросы и ответы')) ?></a>
               <a href="#contacts"  class="transition hover:text-white"><?= esc_html(pt_copy($copy, 'nav_contacts', 'Контакты')) ?></a>
               <a href="tel:<?= pt_attr($site['phoneHref']) ?>" class="transition hover:text-white" ><?= esc_html((string) ($site['phone'] ?? '')) ?></a>
-              <a href="mailto:<?= pt_attr($site['email']) ?>" class="transition hover:text-white" ><?= esc_html((string) ($site['email'] ?? '')) ?></a>
+              <?php if (!empty($site['email'])): ?><a href="mailto:<?= pt_attr($site['email']) ?>" class="transition hover:text-white" ><?= esc_html((string) ($site['email'] ?? '')) ?></a><?php endif; ?>
             </nav>
           </div>
 

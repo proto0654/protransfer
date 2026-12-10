@@ -39,6 +39,29 @@ class PT_CLI_Command
     }
 
     /**
+     * Copy stored order values into missing Carbon editor fields.
+     *
+     * [--apply]
+     * : Copy missing values; preserve conflicts for manual review.
+     *
+     * @subcommand migrate-order-editor
+     * @when after_wp_load
+     */
+    public function migrate_order_editor($args, $assoc_args): void
+    {
+        $orders = get_posts(['post_type' => 'pt_order', 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids']);
+        $total = ['missing' => 0, 'conflicts' => 0, 'failed' => 0];
+        foreach ($orders as $id) {
+            $result = pt_migrate_order_editor_meta((int) $id, !empty($assoc_args['apply']));
+            foreach ($total as $key => $_) $total[$key] += $result[$key];
+        }
+        WP_CLI::log('Orders: ' . count($orders) . '; missing: ' . $total['missing'] . '; conflicts: ' . $total['conflicts'] . '; failures: ' . $total['failed']);
+        if ($total['failed']) WP_CLI::error('Some editor fields could not be copied.');
+        if ($total['conflicts']) WP_CLI::warning('Conflicting editor values were not overwritten. Review them before editing those orders.');
+        WP_CLI::success(empty($assoc_args['apply']) ? 'Preview only.' : 'Missing editor values copied.');
+    }
+
+    /**
      * Import the old bundled site images into missing WordPress media fields.
      * Existing and explicitly cleared fields are never overwritten.
      *

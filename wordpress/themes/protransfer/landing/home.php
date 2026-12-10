@@ -37,7 +37,7 @@ require __DIR__ . '/partials/header.php';
   require __DIR__ . '/partials/routes.php';
   require __DIR__ . '/partials/how.php';
   require __DIR__ . '/partials/services.php';
-  require __DIR__ . '/partials/reviews.php';
+  if (!empty($data['reviews'])) require __DIR__ . '/partials/reviews.php';
   require __DIR__ . '/partials/faq.php';
   require __DIR__ . '/partials/contacts.php';
   ?>

@@ -589,7 +589,7 @@ foreach (pt_order_editor_fields() as $key) {
 }
 update_post_meta($result['id'], '_pt_status', 'confirmed');
 update_post_meta($result['id'], '_pt_phone', '');
-$editor_container = new class { public function get_id() { return 'pt-order-details'; } };
+$editor_container = new class { public function get_id() { return 'carbon_fields_container_pt-order-details'; } };
 pt_sync_order_editor_meta($result['id'], $editor_container);
 expect(get_post_meta($result['id'], 'pt_status') === 'confirmed', 'Editor status must reach the order list');
 expect(get_post_meta($result['id'], 'pt_phone') === '', 'Clearing an editor field must clear the list value');

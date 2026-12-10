@@ -37,7 +37,7 @@ function pt_order_update_field(int $post_id, string $key, string $value): void
 function pt_sync_order_editor_meta(int $post_id, $container): void
 {
     if (get_post_type($post_id) !== 'pt_order' || !is_object($container)
-        || !method_exists($container, 'get_id') || $container->get_id() !== 'pt-order-details') return;
+        || !method_exists($container, 'get_id') || $container->get_id() !== 'carbon_fields_container_pt-order-details') return;
     foreach (pt_order_editor_fields() as $key) {
         update_post_meta($post_id, $key, wp_slash((string) get_post_meta($post_id, '_' . $key, true)));
     }

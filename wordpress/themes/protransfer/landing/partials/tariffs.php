@@ -53,7 +53,7 @@ if (!defined('ABSPATH')) {
                   <div class="flex items-start justify-between gap-3">
                     <h3 class="text-lg font-extrabold"><?= esc_html($name) ?></h3>
                     <div class="text-right">
-                      <div class="text-[9px] font-bold uppercase tracking-wider text-ink/35">Стоимость</div>
+                      <div class="text-[9px] font-bold uppercase tracking-wider text-ink/35"><?= esc_html(pt_copy($copy, 'tariff_cost_label')) ?></div>
                       <div class="text-[13px] font-extrabold leading-tight"><?= esc_html(pt_tariff_price_label($tariff)) ?></div>
                     </div>
                   </div>

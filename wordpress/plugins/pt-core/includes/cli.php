@@ -37,6 +37,48 @@ class PT_CLI_Command
     }
 
     /**
+     * Transfer legacy homepage cards and quick picks to route checkboxes.
+     *
+     * [--apply]
+     * : Save after previewing; retains a backup of both original lists.
+     *
+     * @subcommand migrate-route-lists
+     * @when after_wp_load
+     */
+    public function migrate_route_lists($args, $assoc_args): void
+    {
+        $rows = carbon_get_theme_option('pt_route_overrides') ?: [];
+        $legacy = carbon_get_theme_option('pt_popular_routes') ?: [];
+        $updated = pt_migrate_legacy_route_rows($rows, $legacy);
+        $defaults = $this->read_json(PT_CORE_PATH . 'data/routes.json');
+        foreach ($defaults['overrides'] ?? [] as $route) {
+            if (empty($route['seo']) || empty($route['from']) || empty($route['to'])) continue;
+            $exists = false;
+            foreach ($updated as $row) {
+                if ((($row['from_slug'] ?? '') === $route['from'] && ($row['to_slug'] ?? '') === $route['to'])
+                    || (($row['from_slug'] ?? '') === $route['to'] && ($row['to_slug'] ?? '') === $route['from'])) {
+                    $exists = true;
+                    break;
+                }
+            }
+            if (!$exists) $updated[] = ['from_slug' => $route['from'], 'to_slug' => $route['to']];
+        }
+        WP_CLI::log('Route rows: ' . count($rows) . ' → ' . count($updated) . '; legacy cards: ' . count($legacy));
+        if (empty($assoc_args['apply'])) {
+            WP_CLI::log('Preview only. Use --apply to save.');
+            return;
+        }
+        if (get_option('pt_route_lists_migration_backup', null) !== null) {
+            WP_CLI::error('A route list migration backup already exists; do not repeat the migration.');
+        }
+        if (!add_option('pt_route_lists_migration_backup', ['routes' => $rows, 'popular' => $legacy], '', false)) {
+            WP_CLI::error('Could not save route list backup.');
+        }
+        carbon_set_theme_option('pt_route_overrides', $updated);
+        WP_CLI::success('Route lists transferred.');
+    }
+
+    /**
      * Link unambiguous legacy city names and translate default point types.
      *
      * [--apply]
@@ -374,7 +416,7 @@ class PT_CLI_Command
             }
             $overrides[] = $override;
         }
-        $this->set_theme('pt_popular_routes', $popular, $force);
+        $overrides = pt_migrate_legacy_route_rows($overrides, $popular);
         $this->set_theme('pt_route_overrides', $overrides, $force);
         WP_CLI::log('routes: popular=' . count($popular) . ' overrides=' . count($overrides));
     }

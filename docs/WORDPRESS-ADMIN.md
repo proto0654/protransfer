@@ -82,30 +82,22 @@ Parent choices are published points that do not belong to another point themselv
 
 ## «Контент сайта» → «Популярные направления»
 
-The quickest way to add a homepage card is a route row in «Маршруты»: tick «Карточка на главной» and save. Ticked rows appear first, in the same order as the route list; tick «Быстрый выбор в калькуляторе» on the same row to add a compact button under the calculator, or «Страница направления» to create its SEO landing page.
+Choose «Тариф для цен на карточках» here. Homepage cards and calculator quick picks are selected independently using the corresponding checkboxes in «Маршруты», and follow the route row order. Both points must be published. Use «Изменить заголовок и текст блока» to edit the heading and text.
 
-The separate page still works for extra cards and the card tariff:
-
-1. In «Карточки направлений», add a row and choose published points in «Откуда» and «Куда». Drag the rows to set their order among these extra cards, after the ones ticked in «Маршруты».
-2. Choose «Тариф для цен на карточках» and save. This tariff sets the displayed one-way estimate for both cards and quick-pick buttons. If the tariff is unavailable, the site uses the first available tariff.
-3. Refresh the homepage. Click the card and check that it opens the right pair in the calculator. Both points must be published for the card to appear. A pair that is already ticked in «Маршруты» is not repeated.
-
-The ticks become authoritative as soon as any route row uses one. Until then, the calculator keeps showing the card list, so a site that still relies on the old page alone fills both places. Ticking «Карточка на главной» without any «Быстрый выбор» row leaves the calculator quick list empty.
-
-Use the link «Изменить заголовок и текст блока» to open the «Направления» tab in «Настройки сайта». That tab links back to the cards. The card editor requires the administrator's settings permission, as it did on the former routes page.
+For an existing installation, transfer the old card list during the deployment of this version: preview with `wp pt migrate-route-lists`, then run `wp pt migrate-route-lists --apply` during an explicitly authorized migration. The command keeps a backup in `pt_route_lists_migration_backup`, preserves route prices, distances and bundled route pages, and recreates the old quick picks when no route flags were in use.
 
 ## «Маршруты»
 
 Open «Маршруты» in the main menu. The «Расстояния и цены» tab contains «Км и цены маршрутов», with one row per pair of published points. Each row applies in both directions. The site uses the fallback kilometres until a routing provider supplies a distance.
 
-The row has three output ticks. «Быстрый выбор в калькуляторе» adds the pair to the «Часто заказывают» buttons; «Карточка на главной» adds it to «Популярные направления»; «Страница направления» publishes `/napravleniya/{from}/{to}/` and adds it to the sitemap. They work independently, so a row can feed one list, several or none. The shipped route set also creates the curated pages before an editor ticks anything. A ticked row is kept even with no kilometres or own price, and its state is repeated in the collapsed row heading. The order of ticked cards and buttons follows the row order. See the quick-selection notes under «Популярные направления» for the fallback behaviour.
+«Быстрый выбор в калькуляторе» adds the pair to the «Часто заказывают» buttons; «Карточка на главной» adds it to «Популярные направления». These flags work independently. Each complete route row also has a route page. Rows are retained without kilometres or prices; the order of cards and buttons follows the route rows.
 
 - «Цена за весь маршрут — <тариф> (₽)» sets the final price in whole rubles for that pair and tariff. The amount applies to either crossing mode and takes precedence over the tariff minimum, round-trip multiplier, surcharges, rounding and «Цена по запросу». You can save a fixed price without entering kilometres.
 - With the fixed price left empty, «₽/км — <тариф>» can replace the tariff's kilometre rate while keeping the usual base, minimum and surcharges. When both price fields are empty, the route uses the tariff's own rate.
 
 The «Керченский пролив» tab contains both train stations, the train and transfer times, and the switch for offering a combined car–train–car trip.
 
-Both route editors offer an alphabetical list of published points. If a saved code no longer matches a published point, the list includes a preserving option such as `sip-air — точка не найдена`. Restore the point's publication or select a replacement. Renaming a point's title is safe because its code stays the same. If its code (slug) changes, re-select it in every affected row. Row headers show the selected point names and update when a selection changes. A «Км и цены маршрутов» row also shows its distance and own prices. Publishing a tariff adds its two price fields on the next page load.
+The route editor offers an alphabetical list of published points. If a saved code no longer matches a published point, the list includes a preserving option such as `sip-air — точка не найдена`. Restore the point's publication or select a replacement. Renaming a point's title is safe because its code stays the same. If its code (slug) changes, re-select it in every affected row. Row headers show the selected point names and update when a selection changes. A «Км и цены маршрутов» row also shows its distance and own prices. Publishing a tariff adds its two price fields on the next page load.
 
 The per-row «Цены по тарифам» panel groups the two price fields under each tariff. It opens automatically when the row already has a price. «Показать» and «Скрыть» only change the panel's visibility.
 

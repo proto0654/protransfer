@@ -126,7 +126,7 @@ if (!defined('ABSPATH')) {
 
           <form class="mt-5 space-y-4" @submit.prevent="submitBooking()" @input="submitError = ''">
             <div class="absolute -left-[9999px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
-              <label for="booking-company">Компания</label>
+              <label for="booking-company"><?= esc_html(pt_copy($copy, 'booking_company')) ?></label>
               <input
                 id="booking-company"
                 type="text"

@@ -141,22 +141,21 @@ expect(count($payload) === 3, 'A flags-only route row must reach the bootstrap')
 expect($payload[0] === ['from' => 'sip-air', 'to' => 'yalta', 'quick' => true], 'A quick-only row must carry its flag');
 expect($payload[1] === ['from' => 'sip-air', 'to' => 'sevastopol', 'card' => true], 'A card-only row must carry its flag');
 
-$lists = pt_route_public_lists($payload, [['from' => 'sip-air', 'to' => 'yalta']]);
+$lists = pt_route_public_lists($payload);
 expect($lists['popular'] === [
     ['from' => 'sip-air', 'to' => 'sevastopol'],
     ['from' => 'kerch', 'to' => 'anapa'],
-    ['from' => 'sip-air', 'to' => 'yalta'],
-], 'Flagged cards must come first and legacy cards must not repeat');
-expect($lists['quick'] === [
-    ['from' => 'sip-air', 'to' => 'yalta'],
-    ['from' => 'kerch', 'to' => 'anapa'],
-], 'Quick picks must follow only the quick flags');
-$fallback = pt_route_public_lists([], [['from' => 'a', 'to' => 'b']]);
-expect($fallback['quick'] === [['from' => 'a', 'to' => 'b']], 'Before any route ticks the calculator keeps the card list');
-$cards_only = pt_route_public_lists([['from' => 'a', 'to' => 'b', 'card' => true]], [['from' => 'c', 'to' => 'd']]);
-expect($cards_only['quick'] === [], 'A card-only tick must not fill the quick list once ticks are used');
-expect($cards_only['popular'] === [['from' => 'a', 'to' => 'b'], ['from' => 'c', 'to' => 'd']], 'Legacy cards must stay after the ticked ones');
-$no_reverse = pt_route_public_lists([['from' => 'a', 'to' => 'a', 'card' => '1']], []);
-expect($no_reverse['popular'] === [], 'A row with identical points must stay out of the public lists');
+], 'Cards must follow only the card flags');
+expect(count($lists['quick']) === 2, 'Quick picks must follow only the quick flags');
+expect(pt_route_public_lists([]) === ['popular' => [], 'quick' => []], 'Empty flags produce empty lists');
+$legacy = [['from_slug' => 'sip-air', 'to_slug' => 'yalta'], ['from_slug' => 'a', 'to_slug' => 'b']];
+$migrated = pt_migrate_legacy_route_rows([['from_slug' => 'sip-air', 'to_slug' => 'yalta', 'km' => '50']], $legacy);
+expect($migrated[0]['km'] === '50' && $migrated[0]['card'] === '1' && $migrated[0]['quick'] === '1', 'Migration preserves route data and the legacy quick picks');
+expect($migrated[1]['card'] === '1' && $migrated[1]['quick'] === '1', 'Migration adds missing rows');
+$flagged = pt_migrate_legacy_route_rows([['from_slug' => 'x', 'to_slug' => 'y', 'card' => '1']], $legacy);
+expect(empty($flagged[1]['quick']), 'Migration does not add quick picks when flags already controlled the list');
+$GLOBALS['theme_options']['pt_route_overrides'] = [['from_slug' => 'a', 'to_slug' => 'b', 'route_description' => 'Описание', 'route_faq_question' => 'Вопрос', 'route_faq_answer' => 'Ответ']];
+$text = pt_route_override_payload();
+expect(($text[0]['route_description'] ?? '') === 'Описание' && ($text[0]['route_faq_answer'] ?? '') === 'Ответ', 'Route text reaches the public payload');
 
 echo "Route prices: {$GLOBALS['pt_checks']} checks passed\n";

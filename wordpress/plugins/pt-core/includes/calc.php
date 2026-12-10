@@ -41,12 +41,6 @@ function pt_route_overrides_map(): array
     foreach ($rows as $row) {
         $from = (string) ($row['from_slug'] ?? '');
         $to = (string) ($row['to_slug'] ?? '');
-        foreach (['route_description', 'route_details', 'route_meeting', 'route_faq_question', 'route_faq_answer'] as $field) {
-            $value = trim((string) ($row[$field] ?? ''));
-            if ($value !== '') {
-                $entry[$field] = $value;
-            }
-        }
         $km = (float) ($row['km'] ?? 0);
         if ($from === '' || $to === '' || $km <= 0) {
             continue;
@@ -154,6 +148,13 @@ function pt_route_override_payload(array $tariff_ids = []): array
             continue;
         }
         $entry = ['from' => $from, 'to' => $to];
+        foreach (['route_description', 'route_details', 'route_meeting', 'route_faq_question', 'route_faq_answer'] as $field) {
+            $value = trim((string) ($row[$field] ?? ''));
+            if ($value !== '') {
+                $entry[$field] = $value;
+            }
+        }
+
         // Quick-pick and homepage-card flags let one route row feed both
         // public lists without a second editor screen.
         if (pt_route_flag($row['quick'] ?? '')) {
@@ -187,69 +188,52 @@ function pt_route_override_payload(array $tariff_ids = []): array
     return $rows;
 }
 
-/**
- * Public route lists built from the «Маршруты» row flags. The legacy
- * «Популярные направления» page stays supported: flagged cards come first,
- * then its rows without duplicates. When no row is marked quick, the
- * calculator keeps showing the card list as before.
- *
- * @param array<int,array<string,mixed>> $rows Route payload rows.
- * @param array<int,array<string,string>> $legacy Card rows from the old page.
- * @return array{popular: array<int,array{from:string,to:string}>, quick: array<int,array{from:string,to:string}>}
- */
-function pt_route_public_lists(array $rows, array $legacy = []): array
+/** Convert the old card list to route rows while retaining existing route values. */
+function pt_migrate_legacy_route_rows(array $rows, array $legacy): array
 {
-    $cards = [];
-    $quick = [];
     $has_flags = false;
     foreach ($rows as $row) {
-        if (!is_array($row)) {
-            continue;
-        }
-        $from = (string) ($row['from'] ?? '');
-        $to = (string) ($row['to'] ?? '');
-        if ($from === '' || $to === '' || $from === $to) {
-            continue;
-        }
-        $card = pt_route_flag($row['card'] ?? '');
-        $fast = pt_route_flag($row['quick'] ?? '');
-        $has_flags = $has_flags || $card || $fast;
-        if ($card) {
-            $cards[] = ['from' => $from, 'to' => $to];
-        }
-        if ($fast) {
-            $quick[] = ['from' => $from, 'to' => $to];
-        }
+        $has_flags = $has_flags || pt_route_flag($row['quick'] ?? '') || pt_route_flag($row['card'] ?? '');
     }
-
-    $merge = static function (array ...$lists): array {
-        $out = [];
-        $seen = [];
-        foreach ($lists as $list) {
-            foreach ($list as $item) {
-                $from = (string) ($item['from'] ?? '');
-                $to = (string) ($item['to'] ?? '');
-                if ($from === '' || $to === '') {
-                    continue;
-                }
-                $key = $from . '|' . $to;
-                if (isset($seen[$key])) {
-                    continue;
-                }
-                $seen[$key] = true;
-                $out[] = ['from' => $from, 'to' => $to];
+    foreach ($legacy as $item) {
+        $from = (string) ($item['from_slug'] ?? '');
+        $to = (string) ($item['to_slug'] ?? '');
+        if ($from === '' || $to === '' || $from === $to) continue;
+        $index = null;
+        foreach ($rows as $i => $row) {
+            if (($row['from_slug'] ?? '') === $from && ($row['to_slug'] ?? '') === $to) {
+                $index = $i;
+                break;
             }
         }
-        return $out;
-    };
+        if ($index === null) {
+            $rows[] = ['from_slug' => $from, 'to_slug' => $to];
+            $index = array_key_last($rows);
+        }
+        $rows[$index]['card'] = '1';
+        if (!$has_flags) $rows[$index]['quick'] = '1';
+    }
+    return $rows;
+}
 
-    $popular = $merge($cards, $legacy);
-    return [
-        'popular' => $popular,
-        // Once any row uses the new ticks, they define the quick list; before
-        // that, the calculator keeps showing the legacy card list.
-        'quick' => $has_flags ? $merge($quick) : $popular,
-    ];
+/** Public lists are controlled exclusively by the corresponding route flags. */
+function pt_route_public_lists(array $rows): array
+{
+    $lists = ['popular' => [], 'quick' => []];
+    $seen = ['popular' => [], 'quick' => []];
+    foreach ($rows as $row) {
+        $from = (string) ($row['from'] ?? '');
+        $to = (string) ($row['to'] ?? '');
+        if ($from === '' || $to === '' || $from === $to) continue;
+        foreach (['popular' => 'card', 'quick' => 'quick'] as $list => $flag) {
+            $key = $from . '|' . $to;
+            if (pt_route_flag($row[$flag] ?? '') && !isset($seen[$list][$key])) {
+                $lists[$list][] = ['from' => $from, 'to' => $to];
+                $seen[$list][$key] = true;
+            }
+        }
+    }
+    return $lists;
 }
 
 function pt_haversine_km(array $a, array $b): float

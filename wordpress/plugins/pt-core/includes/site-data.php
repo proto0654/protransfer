@@ -58,23 +58,11 @@ function pt_site_payload(): array
         'order' => 'ASC',
     ]));
 
-    $popular = [];
-    $overrides = [];
-    if (function_exists('carbon_get_theme_option')) {
-        foreach (carbon_get_theme_option('pt_popular_routes') ?: [] as $row) {
-            if (!empty($row['from_slug']) && !empty($row['to_slug'])) {
-                $popular[] = ['from' => $row['from_slug'], 'to' => $row['to_slug']];
-            }
-        }
-
-        // Route rows may set a price without manual kilometres, so a row is kept
-        // when it carries either value.
-        $overrides = pt_route_override_payload(array_map(
-            static fn (array $tariff): string => (string) ($tariff['id'] ?? ''),
-            $tariffs
-        ));
-    }
-    $route_lists = pt_route_public_lists($overrides, $popular);
+    $overrides = pt_route_override_payload(array_map(
+        static fn (array $tariff): string => (string) ($tariff['id'] ?? ''),
+        $tariffs
+    ));
+    $route_lists = pt_route_public_lists($overrides);
 
     $settings_id = pt_settings_id();
     $site = [
@@ -133,10 +121,6 @@ function pt_site_payload(): array
             carbon_get_post_meta($settings_id, 'pt_payments') ?: []
         )));
     }
-
-    // Use the supplied contacts when the editor has not set a value.
-    $site['telegram'] = $site['telegram'] !== '' ? $site['telegram'] : '+79886709904';
-    $site['max'] = $site['max'] !== '' ? $site['max'] : 'https://web.max.ru/888630310';
 
     $site = array_merge($site, [
         'copy' => pt_landing_copy($settings_id),
@@ -219,28 +203,6 @@ function pt_route_cards(array $data, string $list = 'popular'): array
     return $cards;
 }
 
-/**
- * Bundled route pages ship with the plugin so a fresh deployment gets the
- * curated landings before an editor ticks any «Страница направления» boxes.
- *
- * @return array<int,array{from:string,to:string}>
- */
-function pt_route_default_pairs(): array
-{
-    static $pairs;
-    if (is_array($pairs)) {
-        return $pairs;
-    }
-    $data = json_decode((string) file_get_contents(PT_CORE_PATH . 'data/routes.json'), true);
-    $pairs = [];
-    foreach (($data['overrides'] ?? []) as $row) {
-        if (!empty($row['seo']) && !empty($row['from']) && !empty($row['to'])) {
-            $pairs[] = ['from' => (string) $row['from'], 'to' => (string) $row['to']];
-        }
-    }
-    return $pairs;
-}
-
 function pt_duration_label(int $minutes): string
 {
     if ($minutes <= 0) {
@@ -282,7 +244,6 @@ function pt_route_pairs(array $data): array
         $data['routes']['popular'] ?? [],
         $data['routes']['quick'] ?? [],
         array_values(array_filter($data['routes']['overrides'] ?? [], static fn ($row) => !empty($row['card']) || !empty($row['quick']) || !empty($row['seo']))),
-        pt_route_default_pairs(),
         $data['routes']['overrides'] ?? []
     );
 

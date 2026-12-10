@@ -436,7 +436,7 @@ add_action('carbon_fields_register_fields', function () {
         ->set_page_file('pt-popular-routes')
         ->add_fields([
             Field::make('html', 'pt_popular_routes_intro')->set_html(static function (): string {
-                $html = '<p>Выберите, какие карточки показать на главной. Перетащите строки, чтобы изменить их порядок.</p>';
+                $html = '<p>Карточки и быстрый выбор настраиваются галками в разделе «Маршруты». Здесь выбирается тариф для цен на карточках.</p>';
                 $edit_url = get_edit_post_link(pt_settings_id(), 'raw');
                 if ($edit_url) {
                     $html .= '<p><a href="' . esc_url($edit_url . '#pt-settings-napravleniya') . '">Изменить заголовок и текст блока</a></p>';
@@ -445,16 +445,7 @@ add_action('carbon_fields_register_fields', function () {
             }),
             Field::make('select', 'pt_popular_tariff', 'Тариф для цен на карточках')->add_options($route_tariffs)
                 ->set_help_text('По этому тарифу выводится стоимость поездки в одну сторону.'),
-            Field::make('complex', 'pt_popular_routes', 'Карточки направлений')
-                ->setup_labels(['singular_name' => 'направление', 'plural_name' => 'направления'])
-                ->set_help_text($route_points_help)
-                ->add_fields([
-                    Field::make('select', 'from_slug', 'Откуда')->add_options($route_options('pt_popular_routes'))
-                        ->set_width(50),
-                    Field::make('select', 'to_slug', 'Куда')->add_options($route_options('pt_popular_routes'))
-                        ->set_width(50),
-                ])
-                ->set_header_template('<%- from_slug %> → <%- to_slug %>'),
+
         ]);
 
     // One own-price field per published tariff: the client asked for a price

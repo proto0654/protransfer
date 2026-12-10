@@ -958,9 +958,7 @@ export default function app(data) {
     },
 
     get quickRoutes() {
-      // An explicit empty list means the admin turned quick picks off; only
-      // data without the field falls back to the card list.
-      const list = Array.isArray(this.routes.quick) ? this.routes.quick : (this.routes.popular || [])
+      const list = Array.isArray(this.routes.quick) ? this.routes.quick : []
       return this.buildRouteCards(list)
     },
 

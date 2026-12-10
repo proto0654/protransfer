@@ -13,7 +13,7 @@ $home = home_url('/');
 $max = pt_max_href($site);
 $is_home = $is_home ?? false;
 ?>
-<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-ink">К содержанию</a>
+<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-ink"><?= esc_html(pt_copy($copy, 'skip_to_content')) ?></a>
 <header
   class="fixed inset-x-0 top-0 z-50 transition-all duration-300 <?= $is_home ? '' : 'border-b border-white/10 bg-ink/95 shadow-[0_10px_30px_-18px_rgba(0,0,0,.8)] backdrop-blur-md' ?>"
   <?php if ($is_home): ?>:class="scrolled ? 'bg-ink/95 shadow-[0_10px_30px_-18px_rgba(0,0,0,.8)] backdrop-blur-md' : 'bg-transparent'"<?php endif; ?>

@@ -118,23 +118,10 @@ if (docroot !== expectedDocroot) {
   throw new Error('Deployment target must be the documented Protransfer staging docroot')
 }
 const commit = run('git', ['rev-parse', 'HEAD'], { encoding: 'utf8', stdio: 'pipe' }).stdout.trim()
-const releaseId = new Date().toISOString().replace(/[^0-9]/g, '').slice(0, 14) + '-' + commit.slice(0, 7)
-const backup = `${share}/backups/${releaseId}`
 const wp = `php ${shellQuote(share + '/tools/wp-cli.phar')} --path=${shellQuote(docroot)}`
 const composer = `php ${shellQuote(share + '/tools/composer.phar')}`
-console.log('Creating verified rollback backup:', backup)
-ssh(`umask 077
-mkdir -p ${shellQuote(backup)}
-${wp} core is-installed
-${wp} db export ${shellQuote(backup + '/database.sql')} --single-transaction --skip-lock-tables --no-tablespaces=true --column-statistics=0
-gzip ${shellQuote(backup + '/database.sql')}
-gzip -t ${shellQuote(backup + '/database.sql.gz')}
-cd ${shellQuote(docroot)}
-paths=(wp-content wp-config.php)
-if [ -f .htaccess ]; then paths+=(.htaccess); fi
-tar -czf ${shellQuote(backup + '/site.tgz')} "\${paths[@]}"
-tar -tzf ${shellQuote(backup + '/site.tgz')} > /dev/null
-printf '%s\n' ${shellQuote(commit)} > ${shellQuote(backup + '/target-commit')}`)
+console.log('Checking WordPress before upload…')
+ssh(`${wp} core is-installed`)
 
 
 ssh(
@@ -189,4 +176,4 @@ ssh(
   ].join(' && ')
 )
 
-console.log('Deploy OK → https://protransfer.weblaba.ru/', commit, 'Rollback:', backup)
+console.log('Deploy OK → https://protransfer.weblaba.ru/', commit)

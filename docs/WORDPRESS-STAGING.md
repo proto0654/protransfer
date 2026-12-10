@@ -32,7 +32,7 @@ Target: **https://protransfer.weblaba.ru/** (пока единственный �
 
 GitHub Actions: [`.github/workflows/deploy-weblaba.yml`](../.github/workflows/deploy-weblaba.yml) — push to `main` (frontend + wordpress paths) or `workflow_dispatch`.
 
-Pipeline: `npm ci` → `vite build --mode weblaba` → verified current-site database/code backup → upload built assets into child theme `assets/` + PHP templates + `pt-core` + MU → Composer install from lockfile / activate / verify WordPress. Routine deployments do not rerun seed or rewrite permalinks. Homepage, route pages and legal documents are rendered by PHP templates in the child theme.
+Pipeline: `npm ci` → `vite build --mode weblaba` → WordPress installation check → upload built assets into child theme `assets/` + PHP templates + `pt-core` + MU → Composer install from lockfile / activate / verify WordPress. Routine deployments do not rerun seed or rewrite permalinks. Homepage, route pages and legal documents are rendered by PHP templates in the child theme.
 
 GitHub repository secret **`WEBLABA_SSH_PRIVATE_KEY`** holds the `github-actions-weblaba-2026-12` deploy key. Never place the key material in Git or logs.
 
@@ -67,7 +67,7 @@ Run `node --test scripts/calculator.test.js` with PHP and Node installed to comp
 
 Edit **Контент сайта → Настройки сайта** to manage brand, contacts, SEO title/description, the hero image, and grouped landing copy. The content schema in `wordpress/plugins/pt-core/data/content.json` defines labels and initial text for the same fields used by PHP and Vite. An unset field receives its initial text; explicitly saving empty text keeps it empty. The historical files under `mvp` are not modified by content updates.
 
-FAQ, reviews, fleet and points retain their own editors. **Контент сайта → Популярные направления** controls extra cards and their displayed tariff. **Маршруты** holds fallback distances, route prices, the «Быстрый выбор»/«Карточка на главной» ticks and Kerch Strait settings. The passenger limit is derived from fleet capacity. Form control labels, SVG decoration and layout remain template code.
+FAQ, reviews, fleet and points retain their own editors. **Контент сайта → Популярные направления** controls the displayed card tariff; route flags control the lists after the updated code is published. **Маршруты** holds fallback distances, route prices, the «Быстрый выбор»/«Карточка на главной» ticks and Kerch Strait settings. The passenger limit is derived from fleet capacity. Form control labels, SVG decoration and layout remain template code.
 
 The child theme renders the landing, route pages, hub and legal documents in PHP, applies escaped content and SEO metadata, embeds public bootstrap data, and calls `wp_head`, `wp_body_open` and `wp_footer`. The frontend uses that embedded data without a second bootstrap request. Vite builds only JS/CSS assets and a manifest. Route pages use `/napravleniya/{from}/{to}/`; the theme serves `sitemap.xml`, `llms.txt` and `llms-full.txt`.
 
@@ -77,11 +77,11 @@ Additional verification: `node --test scripts/content.test.js` and `php scripts/
 
 ## Deployment backups and rollback
 
-The script accepts only the documented Protransfer docroot. Before any upload it exports the current database, compresses and verifies it, and archives `wp-content`, `wp-config.php` and an existing `.htaccess` into the private `~/.local/share/protransfer/backups/<UTC timestamp>-<commit>/` directory. The backup directory records the target commit; successful publication records `~/.local/share/protransfer/deployed-commit`.
+The script accepts only the documented Protransfer docroot and checks the WordPress installation before uploading. By the site owner's request, routine deployments do not create backup archives on the hosting account. Existing archives are left untouched. Arrange any required backup separately outside the hosting account. The deployed-commit file identifies the source commit; a local deployment may also include uncommitted changes.
 
-GitHub deployments are serialized without cancelling an in-progress upload. SSH scripts are sent through stdin to Bash so shell variables and multiline commands reach the server intact. Failed backups and Composer commands stop deployment. Existing uploads, configuration and editor data are preserved; seed remains a separate, explicit first-install/content-import operation.
+GitHub deployments are serialized without cancelling an in-progress upload. SSH scripts are sent through stdin to Bash so shell variables and multiline commands reach the server intact. Failed WordPress checks and Composer commands stop deployment. Existing uploads, configuration and editor data are preserved; seed remains a separate, explicit first-install/content-import operation.
 
-For rollback, restore the matching code archive from that backup. Restore its database only when required and explicitly authorized; do not use the older pre-WordPress database dump for ordinary rollback. Inspect the backup manifest and archive contents before restoring. Deployment is currently an in-place upload, so review the run log and public responses if a transfer fails midway.
+For rollback, restore a matching independently prepared code archive if one is available. Restore its database only when required and explicitly authorized; do not use the older pre-WordPress database dump for ordinary rollback. Inspect the backup manifest and archive contents before restoring. Deployment is currently an in-place upload, so review the run log and public responses if a transfer fails midway.
 
 The installed WP-CLI needs `--no-tablespaces=true` when exporting with `--column-statistics=0`; the bare `--no-tablespaces` flag was converted to an unsupported `tablespaces=` option. The deployment script uses the explicit form and verifies the compressed result before uploading.
 
@@ -112,3 +112,7 @@ After deploying the updated plugin, run `wp pt migrate-points` for a read-only p
 This stand has already been migrated: 13 point-to-settlement links exist, all five type labels are Russian, and three slugs (`dzhubga`, `min-vody-air`, `nikolaevka`) stay unlinked because the demo seed has no matching settlement point for them. The pre-migration database export is kept under `~/.local/share/protransfer/backups/`, and `wp pt migrate-points --rollback` still reverts the applied values.
 
 Verify `php scripts/point-editor.test.php`, `php scripts/point-migration.test.php`, `node --test scripts/point-map.test.js` and `php scripts/calculator-lab.test.php`, in addition to the existing calculator tests. These tests do not replace an authenticated WordPress browser check of the actual map, Carbon Fields persistence and lab iframe.
+
+## Route list data migration on staging
+
+On 2026-12-10, the seven legacy card pairs were copied into the route rows with both card and quick-pick flags, preserving all 44 original rows. Five pairs required new rows. Fifteen previously bundled SEO route pairs were also added as rows so their pages remain available after the code switches to stored routes. A database export was verified at `~/.local/share/protransfer/backups/route-lists-20261210T193808Z/database.sql.gz`; `pt_route_lists_migration_backup` also stores the original route and legacy card lists. The public bootstrap returned seven cards and seven quick picks after the change. Do not rerun `migrate-route-lists --apply` on this installation: its backup already exists. The corresponding code changes were deployed to staging on 2026-12-10.

@@ -741,5 +741,55 @@
     "label": "Заявка: кнопка «Создать ещё одну заявку»",
     "group": "booking",
     "default": "Создать ещё одну заявку"
+  },
+  "legal_back": {
+    "label": "Кнопка возврата на главную",
+    "group": "footer",
+    "default": "На главную"
+  },
+  "legal_eyebrow": {
+    "label": "Надзаголовок страницы документов",
+    "group": "footer",
+    "default": "Правовая информация"
+  },
+  "legal_privacy_title": {
+    "label": "Заголовок политики",
+    "group": "footer",
+    "default": "Политика конфиденциальности"
+  },
+  "legal_consent_short": {
+    "label": "Короткое название согласия",
+    "group": "footer",
+    "default": "Согласие на обработку"
+  },
+  "legal_consent_title": {
+    "label": "Заголовок согласия",
+    "group": "footer",
+    "default": "Согласие на обработку персональных данных"
+  },
+  "legal_offer_title": {
+    "label": "Заголовок оферты",
+    "group": "footer",
+    "default": "Публичная оферта"
+  },
+  "legal_return": {
+    "label": "Кнопка внизу страницы документов",
+    "group": "footer",
+    "default": "Вернуться на главную"
+  },
+  "booking_company": {
+    "label": "Название поля компании",
+    "group": "booking",
+    "default": "Компания"
+  },
+  "tariff_cost_label": {
+    "label": "Подпись цены тарифа",
+    "group": "tariffs",
+    "default": "Стоимость"
+  },
+  "skip_to_content": {
+    "label": "Ссылка перехода к содержанию",
+    "group": "navigation",
+    "default": "К содержанию"
   }
 }

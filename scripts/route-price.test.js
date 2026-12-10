@@ -94,7 +94,7 @@ test('quick picks and homepage cards use their own route lists', () => {
   assert.equal(view.quickRoutes.length, 0)
   // Older data without the field keeps showing the cards.
   delete view.routes.quick
-  assert.equal(view.quickRoutes[0].from.id, 'a')
+  assert.equal(view.quickRoutes.length, 0)
 })
 
 test('priceBreakdown accepts a per-route rate without mutating the tariff', () => {

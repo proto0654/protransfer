@@ -181,11 +181,12 @@ if (!defined('ABSPATH')) {
             <label class="flex cursor-pointer items-start gap-2.5 text-[11px] leading-relaxed text-ink/50">
               <input type="checkbox" class="mt-0.5 h-4 w-4 shrink-0 rounded accent-ink" x-model="consent" @change="errors.consent = ''" />
               <span>
-                <span ><?= esc_html(pt_copy($copy, 'form_consent_prefix', 'Согласен с')) ?></span>
-                <a href="<?= pt_url(add_query_arg('pt_legal', '1', home_url('/'))) ?>#privacy" target="_blank" class="font-semibold text-ink underline decoration-ink/25 underline-offset-2" ><?= esc_html(pt_copy($copy, 'form_consent_link', 'политикой конфиденциальности')) ?></a>
-                <span ><?= esc_html(pt_copy($copy, 'form_consent_suffix', 'и обработкой персональных данных')) ?></span>
+                <span ><?= esc_html(pt_copy($copy, 'form_consent_prefix', 'Даю')) ?></span>
+                <a href="<?= pt_url(add_query_arg('pt_legal', '1', home_url('/'))) ?>#consent" target="_blank" rel="noopener" class="font-semibold text-ink underline decoration-ink/25 underline-offset-2" ><?= esc_html(pt_copy($copy, 'form_consent_link', 'согласие на обработку персональных данных')) ?></a>
+                <span ><?= esc_html(pt_copy($copy, 'form_consent_suffix', '')) ?></span>
               </span>
             </label>
+            <p class="text-[11px] leading-relaxed text-ink/50">Подробнее об обработке данных — в <a href="<?= pt_url(add_query_arg('pt_legal', '1', home_url('/'))) ?>#privacy" target="_blank" rel="noopener" class="font-semibold underline underline-offset-2">политике конфиденциальности</a>.</p>
             <p x-show="errors.consent" x-cloak class="-mt-2 text-[11px] font-semibold text-red-600" x-text="errors.consent"></p>
 
             <p x-show="submitError" x-cloak role="alert" aria-live="polite" class="text-[12px] font-semibold leading-relaxed text-red-600" x-text="submitError"></p>

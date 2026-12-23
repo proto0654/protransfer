@@ -480,6 +480,7 @@
           </div>
 
           <!-- stats -->
+          <?php if (!empty($site['stats'])): ?>
           <div class="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-ink/10 bg-ink/10 sm:grid-cols-4">
             <?php
 if (!defined('ABSPATH')) {
@@ -492,5 +493,6 @@ if (!defined('ABSPATH')) {
               </div>
             <?php endforeach; ?>
           </div>
+          <?php endif; ?>
         </div>
       </section>
